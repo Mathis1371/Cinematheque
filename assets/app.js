@@ -108,6 +108,7 @@ function build() {
       overview: r.overview || '', poster: r.poster || '', land: r.netflixPoster || '', alt: r.altPoster || '',
       cats: cats.filter(c => fold(c) !== 'wishlist'), tags, tl,
       country: r.country || '', added, ean: r.ean ? String(r.ean) : '', specs,
+      publisher: String(r.publisher || r.editeur || r['éditeur'] || '').trim(),
       wish, soon, owned: !wish && !soon, status: wish ? 'wish' : soon ? 'soon' : 'owned',
       fmt, steel: tl.some(t => t.includes('steel')), amaray: tl.includes('amaray'), imax: tl.includes('imax'),
       hdr: normHdr(specs.hdr), audio: normAudio(specs.audio), res,
@@ -115,7 +116,7 @@ function build() {
     m.decade = m.year ? Math.floor(m.year / 10) * 10 : null;
     m.ed = m.steel ? 'Steelbook' : m.amaray ? 'Amaray' : '';
     m.ftitle = fold(m.title);
-    m.idx = fold([m.title, m.year, ...m.directors, ...m.people, ...m.genres, ...m.cats, ...tags, m.country, m.ean].join(' '));
+    m.idx = fold([m.title, m.year, ...m.directors, ...m.people, ...m.genres, ...m.cats, ...tags, m.country, m.ean, m.publisher].join(' '));
     m.words = uniq(m.idx.split(/[^a-z0-9]+/).filter(w => w.length > 2));
     return m;
   });
@@ -522,9 +523,9 @@ function countdown(d) { const n = daysUntil(d); return n <= 0 ? "aujourd'hui" : 
 /* ==========================================================
    CATALOGUE (Collection & Wishlist)
    ========================================================== */
-const DEF_F = { q: '', genre: '', country: '', decade: '', fmt: '', ed: '', seen: '', dur: '', hdr: '', audio: '', prio: '', min: 0, sort: 'title', dir: 'asc', view: 'grid', group: '', open: false };
+const DEF_F = { q: '', genre: '', country: '', pub: '', decade: '', fmt: '', ed: '', seen: '', dur: '', hdr: '', audio: '', prio: '', min: 0, sort: 'title', dir: 'asc', view: 'grid', group: '', open: false };
 const SORTS = { title: 'Titre', added: "Date d'ajout", year: 'Année', rating: 'Note', mine: 'Ma note', runtime: 'Durée', price: "Prix d'achat", value: 'Valeur estimée', gain: 'Plus-value', score: 'Achat conseillé', prio: 'Priorité' };
-const GROUPS = { '': 'Sans regroupement', director: 'Par réalisateur', genre: 'Par genre', decade: 'Par décennie', year: 'Par année', country: 'Par pays', fmt: 'Par format', ed: 'Par édition' };
+const GROUPS = { '': 'Sans regroupement', director: 'Par réalisateur', genre: 'Par genre', decade: 'Par décennie', year: 'Par année', country: 'Par pays', fmt: 'Par format', ed: 'Par édition', pub: 'Par éditeur' };
 const fOf = scope => (S.ui.filters[scope] = { ...DEF_F, ...(S.ui.filters[scope] || {}) });
 
 function searchMovies(q, arr) {
@@ -546,7 +547,7 @@ function searchMovies(q, arr) {
 function applyFilters(arr, f) {
   const durOk = m => !f.dur || (m.runtime && (f.dur === 's' ? m.runtime < 105 : f.dur === 'm' ? m.runtime >= 105 && m.runtime <= 140 : m.runtime > 140));
   let r = arr.filter(m =>
-    (!f.genre || m.genres.includes(f.genre)) && (!f.country || m.country === f.country) &&
+    (!f.genre || m.genres.includes(f.genre)) && (!f.country || m.country === f.country) && (!f.pub || m.publisher === f.pub) &&
     (!f.decade || m.decade === +f.decade) && (!f.fmt || m.fmt === f.fmt) && (!f.ed || m.ed === f.ed) &&
     (!f.seen || (f.seen === 'yes') === isSeen(m)) && durOk(m) && (!f.hdr || m.hdr === f.hdr) &&
     (!f.audio || m.audio === f.audio) && (!f.min || (m.rating || 0) >= f.min) &&
@@ -594,6 +595,7 @@ function renderCatalog(scope) {
       <div class="fgroup"><label class="fl">Décennie</label>${chips('decade', opts('decade', m => [m.decade]).map(d => [d, `${String(d).slice(2)}s`]))}</div>
       <div class="fgroup"><label class="fl">Genre</label>${sel('genre', opts('genre', m => m.genres))}</div>
       <div class="fgroup"><label class="fl">Pays</label>${sel('country', opts('country', m => [m.country]))}</div>
+      ${opts('pub', m => [m.publisher]).length ? `<div class="fgroup"><label class="fl">Éditeur</label>${sel('pub', opts('pub', m => [m.publisher]))}</div>` : ''}
       ${isWish ? '' : `<div class="fgroup"><label class="fl">HDR</label>${chips('hdr', opts('hdr', m => [m.hdr]).map(v => [v, v]))}</div>
       <div class="fgroup"><label class="fl">Audio</label>${sel('audio', opts('audio', m => [m.audio]))}</div>`}
       <div class="fgroup"><label class="fl">Note minimale : <span style="color:var(--gold)" id="minV">${f.min ? '★ ' + f.min : 'toutes'}</span></label><input type="range" class="range" min="0" max="9" step="0.5" value="${f.min}" id="minR"></div>
@@ -603,7 +605,7 @@ function renderCatalog(scope) {
     const mr = $('#minR');
     if (mr) { mr.oninput = () => { $('#minV').textContent = +mr.value ? '★ ' + mr.value : 'toutes'; }; mr.onchange = () => { f.min = +mr.value; upd(); }; }
   };
-  const LABELS = { fmt: v => v, ed: v => v, seen: v => v === 'yes' ? 'Vus' : 'Pas vus', dur: v => ({ s: '< 1h45', m: '1h45–2h20', l: '> 2h20' })[v], decade: v => `Années ${String(v).slice(2)}`, genre: v => v, country: v => v, hdr: v => v, audio: v => v, min: v => `★ ≥ ${v}`, prio: v => ({ 3: '🔥 Indispensable', 2: '👍 Envie', 1: '💤 Un jour', 0: 'Sans priorité' })[v] };
+  const LABELS = { fmt: v => v, ed: v => v, seen: v => v === 'yes' ? 'Vus' : 'Pas vus', dur: v => ({ s: '< 1h45', m: '1h45–2h20', l: '> 2h20' })[v], decade: v => `Années ${String(v).slice(2)}`, genre: v => v, country: v => v, pub: v => v, hdr: v => v, audio: v => v, min: v => `★ ≥ ${v}`, prio: v => ({ 3: '🔥 Indispensable', 2: '👍 Envie', 1: '💤 Un jour', 0: 'Sans priorité' })[v] };
   const renderResults = () => {
     const res = applyFilters(base, f);
     const act = Object.keys(LABELS).filter(k => f[k]);
@@ -633,11 +635,11 @@ function renderCatalog(scope) {
 
 function groupHTML(res, f, scope) {
   const g = {};
-  const keyOf = { director: m => m.directors.length ? m.directors : ['Inconnu'], genre: m => m.genres.length ? m.genres : ['Non classé'], decade: m => [m.decade ? `Années ${m.decade}` : 'Inconnue'], year: m => [String(m.year || 'Inconnue')], country: m => [m.country || 'Inconnu'], fmt: m => [m.fmt || 'Autre'], ed: m => [m.ed || 'Standard'] }[f.group];
+  const keyOf = { director: m => m.directors.length ? m.directors : ['Inconnu'], genre: m => m.genres.length ? m.genres : ['Non classé'], decade: m => [m.decade ? `Années ${m.decade}` : 'Inconnue'], year: m => [String(m.year || 'Inconnue')], country: m => [m.country || 'Inconnu'], fmt: m => [m.fmt || 'Autre'], ed: m => [m.ed || 'Standard'], pub: m => [m.publisher || 'Non précisé'] }[f.group];
   res.forEach(m => keyOf(m).forEach(k => (g[k] ||= []).push(m)));
   let keys = Object.keys(g);
   if (['decade', 'year'].includes(f.group)) keys.sort((a, b) => b.localeCompare(a));
-  else if (['director', 'genre', 'country'].includes(f.group)) keys.sort((a, b) => g[b].length - g[a].length || a.localeCompare(b, 'fr'));
+  else if (['director', 'genre', 'country', 'pub'].includes(f.group)) keys.sort((a, b) => g[b].length - g[a].length || a.localeCompare(b, 'fr'));
   else keys.sort();
   return keys.map(k => `<div class="group"><h2 class="group-title">${f.group === 'director' && k !== 'Inconnu' ? `<a href="#/personne/${encodeURIComponent(k)}">${esc(k)}</a>` : esc(k)} <small>${g[k].length}</small></h2>
     ${f.view === 'list' ? tableHTML(g[k], scope, f) : `<div class="pgrid" data-ctx>${g[k].map(m => pcard(m)).join('')}</div>`}</div>`).join('');
@@ -777,7 +779,7 @@ function fillFilm(ov, m) {
   const sim = similar(m);
   const g = m.value != null && m.price != null ? m.value - m.price : null;
   const statusPill = m.wish ? '<span class="pill purple">🎁 Wishlist</span>' : m.soon ? `<span class="pill blue">📅 Arrive le ${fmtDate(m.added)}</span>` : '<span class="pill green">✓ Dans ma collection</span>';
-  const specs = [['Format', m.fmt === '4K' ? '4K Ultra HD' : m.fmt], ['Édition', m.ed], ['Master', m.res], ['HDR', m.specs.hdr], ['Audio VO', m.specs.audio], ['Débit', m.specs.bitrate], ['Disque', m.specs.diskType], ['Image', m.specs.aspectRatio], ['EAN', m.ean],
+  const specs = [['Format', m.fmt === '4K' ? '4K Ultra HD' : m.fmt], ['Édition', m.ed], ['Éditeur', m.publisher ? `<span class="plink" data-pub="${esc(m.publisher)}">${esc(m.publisher)}</span>` : ''], ['Master', m.res], ['HDR', m.specs.hdr], ['Audio VO', m.specs.audio], ['Débit', m.specs.bitrate], ['Disque', m.specs.diskType], ['Image', m.specs.aspectRatio], ['EAN', m.ean],
   [m.soon ? 'Arrivée' : 'Ajouté le', fmtDate(m.added)], ["Prix d'achat", m.price != null ? (m.price === 0 ? 'Offert' : money(m.price, 2)) : ''], ['Valeur estimée', m.value != null ? money(m.value, 2) : ''],
   ['Plus-value', g != null && m.price ? `<span class="${g >= 0 ? 'up' : 'down'}">${g >= 0 ? '+' : ''}${money(g, 2)}</span>` : '']].filter(x => x[1]);
   const mine = myRating(m);
@@ -790,7 +792,7 @@ function fillFilm(ov, m) {
       <div class="m-info">
         <h2 class="m-title">${esc(m.title)}</h2>
         <div class="m-meta">${[m.year, fmtRt(m.runtime), m.rating && `<span class="rating">★ ${m.rating}</span>`, esc(m.country)].filter(Boolean).join('<span class="sep"></span>')}</div>
-        <div class="m-pills">${statusPill}${m.fmt ? `<span class="pill ${m.fmt === '4K' ? 'k4' : 'br'}">${m.fmt === '4K' ? '4K UHD' : 'Blu-ray'}</span>` : ''}${m.steel ? '<span class="pill steel">Steelbook</span>' : ''}${m.imax ? '<span class="pill">IMAX</span>' : ''}${m.hdr ? `<span class="pill">${m.hdr}</span>` : ''}${m.audio ? `<span class="pill">${esc(m.audio)}</span>` : ''}</div>
+        <div class="m-pills">${statusPill}${m.fmt ? `<span class="pill ${m.fmt === '4K' ? 'k4' : 'br'}">${m.fmt === '4K' ? '4K UHD' : 'Blu-ray'}</span>` : ''}${m.steel ? '<span class="pill steel">Steelbook</span>' : ''}${m.imax ? '<span class="pill">IMAX</span>' : ''}${m.publisher ? `<span class="pill" role="button" tabindex="0" data-pub="${esc(m.publisher)}" title="Voir tous les films de cet éditeur" style="cursor:pointer">${esc(m.publisher)}</span>` : ''}${m.hdr ? `<span class="pill">${m.hdr}</span>` : ''}${m.audio ? `<span class="pill">${esc(m.audio)}</span>` : ''}</div>
         ${m.wish && typeof wishSheetHTML === 'function' ? wishSheetHTML(m) : ''}
         <div class="m-actions">
           ${m.wish ? '' : `<button class="btn sm${isSeen(m) ? ' on' : ''}" id="mSeen">${ICON.eye} ${isSeen(m) ? 'Vu' : 'Marquer comme vu'}</button>`}
@@ -822,6 +824,7 @@ function fillFilm(ov, m) {
   q('#mNext') && (q('#mNext').onclick = () => navFilm(1));
   $$('.tabs button', ov).forEach(b => b.onclick = () => { $$('.tabs button', ov).forEach(x => x.classList.toggle('on', x === b)); $$('[data-p-t]', ov).forEach(p => p.classList.toggle('hidden', p.dataset.pT !== b.dataset.t)); });
   $$('[data-genre]', ov).forEach(b => b.onclick = () => goCatalog({ genre: b.dataset.genre }));
+  $$('[data-pub]', ov).forEach(b => b.onclick = () => goCatalog({ pub: b.dataset.pub }));
   let alt = false;
   q('#mFlip') && (q('#mFlip').onclick = () => { alt = !alt; const pp = q('#mPoster'); pp.style.transition = 'transform .25s'; pp.style.transform = 'rotateY(90deg)'; setTimeout(() => { pp.innerHTML = img(alt ? [m.alt] : posterSrc(m), m.title); pp.style.transform = ''; }, 200); });
   q('#mSeen') && (q('#mSeen').onclick = () => { if (isSeen(m)) delete S.user.seen[m.key]; else S.user.seen[m.key] = 1; saveUser(); fillFilm(ov, m); refreshBehind(); toast(isSeen(m) ? `« ${m.title} » marqué comme vu` : 'Retiré des films vus'); });
@@ -871,10 +874,12 @@ function openEditor(m, opt = {}) {
       <div class="c2"><label>Pays</label><input class="input" name="country" list="dlCountry" value="${v(r.country)}"></div>
       <div class="c2"><label>Format</label><select class="select" name="fmt"><option value="4K"${tl.includes('4k') ? ' selected' : ''}>4K UHD</option><option value="blu-ray"${tl.some(t => t.includes('blu')) ? ' selected' : ''}>Blu-ray</option><option value=""${!tl.includes('4k') && !tl.some(t => t.includes('blu')) ? ' selected' : ''}>Non précisé</option></select></div>
       <div class="c2"><label>Édition</label><select class="select" name="ed"><option value="steelbook"${tl.some(t => t.includes('steel')) ? ' selected' : ''}>Steelbook</option><option value="amaray"${tl.includes('amaray') ? ' selected' : ''}>Amaray</option><option value=""${!tl.some(t => t.includes('steel')) && !tl.includes('amaray') ? ' selected' : ''}>Autre / non précisé</option></select></div>
+      <div class="c2"><label>Éditeur du Blu-ray</label><input class="input" name="publisher" list="dlPub" placeholder="Carlotta, Studiocanal…" value="${v(r.publisher || r.editeur || r['éditeur'])}"></div>
       <div class="c2"><label>Autres tags</label><input class="input" name="otags" placeholder="IMAX, Collector…" value="${v([...(tl.includes('imax') ? ['IMAX'] : []), ...otherTags].join(', '))}"></div>
       <div class="c2"><label>Prix d'achat (€)</label><input class="input" name="price" type="number" step="0.01" value="${v(r.price)}" ${opt.bought ? 'autofocus' : ''}></div>
       <div class="c2"><label>Valeur estimée (€)</label><input class="input" name="marketValue" type="number" step="0.01" value="${v(r.marketValue)}"></div>
-      <div class="c2"><label>EAN (code-barres)</label><input class="input" name="ean" value="${v(r.ean)}"></div>
+      <div class="c3"><label>EAN (code-barres)</label><input class="input" name="ean" value="${v(r.ean)}"></div>
+      <div class="c3"><label>Identifiant IMDb</label><input class="input" name="id" placeholder="tt1234567" value="${v(r.id)}"></div>
       <div class="c6"><label>Synopsis</label><textarea class="input" name="overview" rows="3">${v(r.overview)}</textarea></div>
       <div class="c3"><label>Réalisateur(s) — séparés par des virgules</label><input class="input" name="directors" value="${v((r.directors || []).join(', '))}"></div>
       <div class="c3"><label>Genres</label><input class="input" name="genres" value="${v((r.genres || []).join(', '))}"></div>
@@ -892,8 +897,8 @@ function openEditor(m, opt = {}) {
       <div class="c2"><label>Débit</label><input class="input" name="bitrate" placeholder="60 Mbps" value="${v(sp.bitrate)}"></div>
       <div class="c2"><label>Disque</label><input class="input" name="diskType" placeholder="BD-100" value="${v(sp.diskType)}"></div>
       <div class="c2"><label>Format image</label><input class="input" name="aspectRatio" placeholder="2.39:1" value="${v(sp.aspectRatio)}"></div>
-      <div class="c2"><label>Identifiant IMDb</label><input class="input" name="id" placeholder="tt1234567" value="${v(r.id)}"></div>
       <datalist id="dlCountry">${uniq(S.movies.map(x => x.country).filter(Boolean)).map(c => `<option>${esc(c)}</option>`).join('')}</datalist>
+      <datalist id="dlPub">${uniq(S.movies.map(x => x.publisher).filter(Boolean)).sort((a, b) => a.localeCompare(b, 'fr')).map(c => `<option>${esc(c)}</option>`).join('')}</datalist>
       <datalist id="dlRes"><option>4K</option><option>2K</option><option>1080p</option></datalist>
       <datalist id="dlHdr"><option>Dolby Vision</option><option>HDR10</option><option>HDR10+</option></datalist>
       <datalist id="dlAudio"><option>Dolby Atmos</option><option>DTS:X</option><option>DTS-HD MA 5.1</option><option>DTS-HD MA 7.1</option><option>Dolby TrueHD 5.1</option></datalist>
@@ -918,12 +923,12 @@ function openEditor(m, opt = {}) {
     if (isW) cats2 = ['wishlist', ...cats2];
     const specs = cleanRaw({ resolution: val('resolution'), hdr: val('hdr'), audio: val('audio'), bitrate: val('bitrate'), diskType: val('diskType'), aspectRatio: val('aspectRatio') });
     const base = { ...r };
-    delete base.technicalSpecs;
+    delete base.technicalSpecs; delete base.editeur; delete base['éditeur'];
     const id = val('id') || r.id || (slug(val('title')) + (val('year') ? '-' + val('year') : ''));
     return cleanRaw({
       ...base, id, title: val('title'), year: num('year'), price: isW ? undefined : num('price'), marketValue: isW ? undefined : num('marketValue'), ean: val('ean'),
       genres: list('genres'), people: list('people'), directors: list('directors'), runtime: num('runtime'), rating: num('rating'), overview: val('overview'),
-      poster: val('poster'), netflixPoster: val('netflixPoster'), altPoster: val('altPoster'), categories: uniq(cats2), technicalSpecs: specs, tags: uniq(tags), country: val('country'), added: val('added') || TODAY,
+      poster: val('poster'), netflixPoster: val('netflixPoster'), altPoster: val('altPoster'), categories: uniq(cats2), technicalSpecs: specs, tags: uniq(tags), country: val('country'), publisher: val('publisher'), added: val('added') || TODAY,
     });
   };
   $('#edCopy', ov).onclick = () => { const o = collect(); if (!o) return; navigator.clipboard?.writeText(JSON.stringify(o, null, 2) + ',').then(() => toast('JSON copié'), () => toast('Copie impossible')); };

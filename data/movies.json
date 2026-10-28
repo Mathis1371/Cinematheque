@@ -24,6 +24,7 @@
       "bitrate": "61 Mbps"
   },
       "tags": ["4K", "steelbook", "IMAX"],
+      "publisher": "Universal",
       "country": "États-Unis",
       "added": "2023-12-25"
     },
@@ -51,6 +52,7 @@
       "bitrate": "56 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Sony Pictures",
       "country": "Royaume-Uni",
       "added": "2025-09-03"
     },
@@ -78,6 +80,7 @@
       "bitrate": "58 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Sony Pictures",
       "country": "États-Unis",
       "added": "2024-02-06"
     },
@@ -105,6 +108,7 @@
       "bitrate": "61 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Metropolitan",
       "country": "États-Unis",
       "added": "2024-04-25"
     },
@@ -113,7 +117,7 @@
       "title": "Drive",
       "year": 2011,
       "price": 35.10,
-      "marketValue": 60.00,
+      "marketValue": 80.00,
       "genres": ["Drame", "Action"],
       "people": ["Ryan Gosling", "Carey Mulligan", "Bryan Cranston", "Albert Brooks", "Oscar Isaac", "Christina Hendricks", "Ron Perlman"],
       "directors": ["Nicolas Winding Refn"],
@@ -132,6 +136,7 @@
       "bitrate": "80 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Wild Side",
       "country": "États-Unis",
       "added": "2024-01-09"
     },
@@ -159,6 +164,7 @@
       "bitrate": "60 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2024-02-16"
     },
@@ -186,6 +192,7 @@
       "bitrate": "51 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2024-07-10"
     },
@@ -213,6 +220,7 @@
       "bitrate": "62 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "Royaume-Uni",
       "added": "2024-08-02"
     },
@@ -240,6 +248,7 @@
       "bitrate": "32 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Sony Pictures",
       "country": "États-Unis",
       "added": "2025-03-24"
     },
@@ -267,6 +276,7 @@
       "bitrate": "57 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Universal",
       "country": "États-Unis",
       "added": "2023-12-13"
     },
@@ -275,7 +285,7 @@
       "title": "Les Affranchis",
       "year": 1990,
       "price": 34.90,
-      "marketValue": 60.00,
+      "marketValue": 65.00,
       "genres": ["Drame", "Gangster", "Crime"],
       "people": ["Robert De Niro", "Ray Liotta", "Joe Pesci", "Lorraine Bracco"],
       "directors": ["Martin Scorsese"],
@@ -294,6 +304,7 @@
       "bitrate": "75 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2025-04-26"
     },
@@ -302,7 +313,7 @@
       "title": "Seven",
       "year": 1995,
       "price": 29.99,
-      "marketValue": 35.00,
+      "marketValue": 40.00,
       "genres": ["Drame", "Mystère", "Thriller", "Crime"],
       "people": ["Brad Pitt", "Morgan Freeman", "Kevin Spacey", "Gwyneth Paltrow"],
       "directors": ["David Fincher"],
@@ -321,6 +332,7 @@
       "bitrate": "70 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2025-01-08"
     },
@@ -343,11 +355,12 @@
 
       "technicalSpecs": {
       "resolution": "2K",
-      "hdr": "HDR 10",
+      "hdr": "HDR10",
       "audio": "Dolby Atmos",
       "bitrate": "51 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2024-12-07"
     },
@@ -375,6 +388,7 @@
       "bitrate": "53 Mbps"
   },
       "tags": ["4K", "amaray"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2023-11-27"
     },
@@ -398,10 +412,11 @@
       "technicalSpecs": {
       "resolution": "4K",
       "hdr": "HDR10",
-      "audio": "DTS-HD MA",
+      "audio": "DTS-HD MA 5.1",
       "bitrate": "52 Mbps"
   },
       "tags": ["4K", "steelbook", "IMAX"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2025-12-01"
     },
@@ -429,6 +444,7 @@
       "bitrate": "67 Mbps"
   },
       "tags": ["4K", "amaray", "IMAX"],
+      "publisher": "Paramount",
       "country": "États-Unis",
       "added": "2024-03-11"
     },
@@ -439,7 +455,7 @@
       "price": 14.99,
       "marketValue": 6.00,
       "genres": ["Science-fiction", "Aventure", "Action"],
-      "people": ["Bruce Willis", "Milla Jovovich", "Gary Oldman", "Chris Tucker", "Maiden", "Luke Perry", "Ian Holm"],
+      "people": ["Bruce Willis", "Milla Jovovich", "Gary Oldman", "Chris Tucker", "Luke Perry", "Ian Holm"],
       "directors": ["Luc Besson"],
       "runtime": 126,
       "rating": 7.6,
@@ -456,6 +472,7 @@
       "bitrate": "68 Mbps"
   },
       "tags": ["4K", "amaray"],
+      "publisher": "Gaumont",
       "country": "France",
       "added": "2024-08-28"
     },
@@ -483,6 +500,7 @@
       "bitrate": "55 Mbps"
   },
       "tags": ["4K", "amaray"],
+      "publisher": "Paramount",
       "country": "États-Unis",
       "added": "2024-03-11"
     },
@@ -510,6 +528,7 @@
       "bitrate": "50 Mbps"
   },
       "tags": ["4K", "amaray"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2023-11-27"
     },
@@ -533,9 +552,10 @@
       "technicalSpecs": {
       "resolution": "2K",
       "hdr": "HDR10",
-      "audio": "DTS X"
+      "audio": "DTS:X"
   },
       "tags": ["4K", "amaray"],
+      "publisher": "M6 Vidéo",
       "country": "États-Unis",
       "added": "2024-08-11"
     },
@@ -563,6 +583,7 @@
       "bitrate": "50 Mbps"
   },
       "tags": ["4K", "amaray"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2024-10-03"
     },
@@ -589,6 +610,7 @@
       "audio": "DTS-HD MA 5.1"
   },
       "tags": ["4K", "amaray"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2024-04-04"
     },
@@ -599,7 +621,7 @@
       "price": 12.09,
       "marketValue": 10.00,
       "genres": ["Thriller", "Drame", "Mystère", "Action", "Crime"],
-      "people": ["Emiliy Blunt", "Josh Brolin", "Benicio Del Toro", "Jon Bernthal", "Jeffrey Donovan", "Raoul Trujillo", "Daniel Kaluuya"],
+      "people": ["Emily Blunt", "Josh Brolin", "Benicio Del Toro", "Jon Bernthal", "Jeffrey Donovan", "Raoul Trujillo", "Daniel Kaluuya"],
       "directors": ["Denis Villeneuve"],
       "runtime": 121,
       "rating": 7.7,
@@ -615,6 +637,7 @@
       "bitrate": "33 Mbps"
   },
       "tags": ["blu-ray", "steelbook"],
+      "publisher": "Metropolitan",
       "country": "États-Unis",
       "added": "2024-01-02"
     },
@@ -625,7 +648,7 @@
       "price": 13.00,
       "marketValue": 12.00,
       "genres": ["Thriller", "Mystère", "Drame", "Crime"],
-      "people": ["Sean Penn", "Tim Robbins", "Kevin Bacon", "Laura Linney", "Laurence Fishburne", "Marica Gay Harden", "Emmy Rossum"],
+      "people": ["Sean Penn", "Tim Robbins", "Kevin Bacon", "Laura Linney", "Laurence Fishburne", "Marcia Gay Harden", "Emmy Rossum"],
       "directors": ["Clint Eastwood"],
       "runtime": 138,
       "rating": 7.9,
@@ -641,6 +664,7 @@
       "bitrate": "26 Mbps"
   },
       "tags": ["blu-ray", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2024-05-02"
     },
@@ -651,7 +675,7 @@
       "price": 19.99,
       "marketValue": 40.00,
       "genres": ["Drame", "Crime"],
-      "people": ["Robert De Niro", "Jodie Foster", "Cybill Shepherd", "Harvey Keitel", "Cybill Shepherd", "Albert Brooks"],
+      "people": ["Robert De Niro", "Jodie Foster", "Cybill Shepherd", "Harvey Keitel", "Albert Brooks"],
       "directors": ["Martin Scorsese"],
       "runtime": 114,
       "rating": 8.2,
@@ -668,6 +692,7 @@
       "bitrate": "72 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Sony Pictures",
       "country": "États-Unis",
       "added": "2024-12-19"
     },
@@ -694,6 +719,7 @@
       "audio": "Dolby Atmos"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2023-12-25"
     },
@@ -704,7 +730,7 @@
       "price": 29.99,
       "marketValue": 25.00,
       "genres": ["Fantastique", "Aventure", "Action", "Drame"],
-      "people": ["Robert Eggers", "Alexander Skarsgard", "Nicole Kidman", "Ethan Hawke", "Anya Taylor-Joy", "Claes Bang", "Willem Dafoe", "Gustav Lindh"],
+      "people": ["Alexander Skarsgard", "Nicole Kidman", "Ethan Hawke", "Anya Taylor-Joy", "Claes Bang", "Willem Dafoe", "Gustav Lindh"],
       "directors": ["Robert Eggers"],
       "runtime": 137,
       "rating": 7.0,
@@ -721,6 +747,7 @@
       "bitrate": "56 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Universal",
       "country": "Royaume-Uni",
       "added": "2024-09-25"
     },
@@ -731,7 +758,7 @@
       "price": 34.99,
       "marketValue": 60.00,
       "genres": ["Drame"],
-      "people": ["Tim Robbins", "Morgan Freeman", "Bob Gunton", "Willem Sadler", "Clancy Brown"],
+      "people": ["Tim Robbins", "Morgan Freeman", "Bob Gunton", "William Sadler", "Clancy Brown"],
       "directors": ["Frank Darabont"],
       "runtime": 142,
       "rating": 9.3,
@@ -748,6 +775,7 @@
       "bitrate": "49 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2024-12-10"
     },
@@ -775,6 +803,7 @@
       "bitrate": "56 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Paramount",
       "country": "États-Unis",
       "added": "2024-04-10"
     },
@@ -783,7 +812,7 @@
       "title": "The Dark Knight",
       "year": 2008,
       "price": 25.07,
-      "marketValue": 90.00,
+      "marketValue": 80.00,
       "genres": ["Drame", "Thriller", "Crime", "Action", "Super héros"],
       "people": ["Christian Bale", "Heath Ledger", "Michael Caine", "Gary Oldman", "Morgan Freeman", "Aaron Eckhart", "Maggie Gyllenhaal", "Cillian Murphy", "Eric Roberts", "Nestor Carbonell", "David Dastmalchian", "William Fichtner"],
       "directors": ["Christopher Nolan"],
@@ -802,6 +831,7 @@
       "bitrate": "47 Mbps"
   },
       "tags": ["4K", "steelbook", "IMAX"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2024-03-12"
     },
@@ -829,6 +859,7 @@
       "bitrate": "56 Mbps"
   },
       "tags": ["4K", "steelbook", "IMAX"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2024-10-19"
     },
@@ -851,11 +882,12 @@
 
       "technicalSpecs": {
       "resolution": "4K",
-      "hdr": "HDR 10",
+      "hdr": "HDR10",
       "audio": "DTS-HD MA 5.1",
       "bitrate": "52 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2024-04-25"
     },
@@ -883,6 +915,7 @@
       "bitrate": "67 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Paramount",
       "country": "États-Unis",
       "added": "2025-04-05"
     },
@@ -910,6 +943,7 @@
       "bitrate": "93 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Pathé",
       "country": "France",
       "added": "2024-12-28"
     },
@@ -920,7 +954,7 @@
       "price": 29.99,
       "marketValue": 30.00,
       "genres": ["Science-fiction", "Aventure", "Action"],
-      "people": ["Arnold Schwartzenegger", "Linda Hamilton", "Michael Biehn", "Earl Boen", "Bill Paxton"],
+      "people": ["Arnold Schwarzenegger", "Linda Hamilton", "Michael Biehn", "Earl Boen", "Bill Paxton"],
       "directors": ["James Cameron"],
       "runtime": 107,
       "rating": 8.1,
@@ -937,6 +971,7 @@
       "bitrate": "67 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2024-11-15"
     },
@@ -964,6 +999,7 @@
       "bitrate": "80 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2025-01-22"
     },
@@ -991,6 +1027,7 @@
       "bitrate": "68 Mbps"
   },
       "tags": ["4K", "steelbook", "IMAX"],
+      "publisher": "Paramount",
       "country": "États-Unis",
       "added": "2025-05-21"
     },
@@ -1018,6 +1055,7 @@
       "bitrate": "56 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Paramount",
       "country": "États-Unis",
       "added": "2025-05-21"
     },
@@ -1045,6 +1083,7 @@
       "bitrate": "66 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Paramount",
       "country": "États-Unis",
       "added": "2025-07-04"
     },
@@ -1055,7 +1094,7 @@
       "price": 29.99,
       "marketValue": 30.00,
       "genres": ["Drame", "Action", "Guerre"],
-      "people": ["Brad Pitt", "Shia LeBeouf", "Logan Lerman", "Michael Peña", "John Bernthal"],
+      "people": ["Brad Pitt", "Shia LaBeouf", "Logan Lerman", "Michael Peña", "Jon Bernthal"],
       "directors": ["David Ayer"],
       "runtime": 134,
       "rating": 7.6,
@@ -1072,6 +1111,7 @@
       "bitrate": "53 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Sony Pictures",
       "country": "États-Unis",
       "added": "2025-07-23"
     },
@@ -1082,7 +1122,7 @@
       "price": 17.19,
       "marketValue": 60.00,
       "genres": ["Science-fiction", "Action", "Aventure", "Super héros"],
-      "people": ["Ben Affleck", "Henry Cavill", "Amy Adams", "Jesse Einsenberg", "Gal Gadot", "Laurence Fishburne"],
+      "people": ["Ben Affleck", "Henry Cavill", "Amy Adams", "Jesse Eisenberg", "Gal Gadot", "Laurence Fishburne"],
       "directors": ["Zack Snyder"],
       "runtime": 151,
       "rating": 6.4,
@@ -1099,6 +1139,7 @@
       "bitrate": "54 Mbps"
   },
       "tags": ["4K", "steelbook", "IMAX"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2025-08-02"
     },
@@ -1126,6 +1167,7 @@
       "bitrate": "53 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2025-08-14"
     },
@@ -1151,6 +1193,7 @@
       "audio": "DTS-HD MA 5.1"
   },
       "tags": ["blu-ray", "amaray"],
+      "publisher": "Ad Vitam",
       "country": "États-Unis",
       "added": "2024-05-20"
     },
@@ -1177,6 +1220,7 @@
       "bitrate": "21 Mbps"
   },
       "tags": ["blu-ray", "amaray"],
+      "publisher": "Blaqout",
       "country": "Danemark",
       "added": "2024-07-02"
     },
@@ -1203,13 +1247,14 @@
       "bitrate": "24 Mbps"
   },
       "tags": ["blu-ray", "amaray"],
+      "publisher": "DreamWorks",
       "country": "États-Unis",
       "added": "2025-02-06"
     },
     {
       "id": "tt1646971",
       "title": "Dragons 2",
-      "year": 2010,
+      "year": 2014,
       "price": 3.54,
       "marketValue": 2.00,
       "genres": ["Fantastique", "Famille", "Aventure", "Animation", "Action", "Comédie"],
@@ -1229,13 +1274,14 @@
       "bitrate": "23 Mbps"
   },
       "tags": ["blu-ray", "amaray"],
+      "publisher": "DreamWorks",
       "country": "États-Unis",
       "added": "2025-02-06"
     },
     {
       "id": "tt2386490",
       "title": "Dragons 3 : Le Monde caché",
-      "year": 2010,
+      "year": 2019,
       "price": 3.55,
       "marketValue": 2.00,
       "genres": ["Fantastique", "Famille", "Aventure", "Animation", "Action", "Comédie", "Drame"],
@@ -1255,6 +1301,7 @@
       "bitrate": "29 Mbps"
   },
       "tags": ["blu-ray", "amaray"],
+      "publisher": "DreamWorks",
       "country": "États-Unis",
       "added": "2025-02-06"
     },
@@ -1277,10 +1324,11 @@
 
       "technicalSpecs": {
       "resolution": "1080p",
-      "audio": "DTD-HD HR 5.1",
+      "audio": "DTS-HD HR 5.1",
       "bitrate": "17 Mbps"
   },
       "tags": ["blu-ray", "amaray"],
+      "publisher": "Gaumont",
       "country": "France",
       "added": "2024-01-19"
     },
@@ -1307,6 +1355,7 @@
       "bitrate": "20 Mbps"
   },
       "tags": ["blu-ray", "amaray"],
+      "publisher": "Gaumont",
       "country": "France",
       "added": "2024-01-19"
     },
@@ -1332,6 +1381,7 @@
       "audio": "DTS-HD MA 5.1"
   },
       "tags": ["blu-ray", "amaray"],
+      "publisher": "Gaumont",
       "country": "France",
       "added": "2024-01-19"
     },
@@ -1359,6 +1409,7 @@
       "bitrate": "72 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2025-09-13"
     },
@@ -1385,6 +1436,7 @@
       "audio": "Dolby Atmos"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "L'atelier d'images",
       "country": "États-Unis",
       "added": "2025-11-08"
     },
@@ -1393,7 +1445,7 @@
       "title": "Tron : L'Héritage",
       "year": 2010,
       "price": 29.99,
-      "marketValue": 55.00,
+      "marketValue": 40.00,
       "genres": ["Science-fiction", "Aventure", "Action"],
       "people": ["Jeff Bridges", "Garrett Hedlund", "Olivia Wilde", "Bruce Boxleitner", "James Frain", "Beau Garrett", "Michael Sheen", "Cillian Murphy"],
       "directors": ["Joseph Kosinski"],
@@ -1412,6 +1464,7 @@
       "bitrate": "38 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Disney",
       "country": "États-Unis",
       "added": "2025-10-08"
     },
@@ -1420,7 +1473,7 @@
       "title": "Mission: Impossible - The Final Reckoning",
       "year": 2025,
       "genres": ["Thriller", "Aventure", "Action", "Espion"],
-      "people": ["Tom Cruise", "Hayley Atwell", "Ving Rhames", "Simon Pegg", "Esai Morales", "Pom Klementieff", "Henry Czerny", "Holt McCallany", "Janet McTeer", "Hannah Waddingham", "Nick Offerman", "Tramell Tillman", "Angel Bassett"],
+      "people": ["Tom Cruise", "Hayley Atwell", "Ving Rhames", "Simon Pegg", "Esai Morales", "Pom Klementieff", "Henry Czerny", "Holt McCallany", "Janet McTeer", "Hannah Waddingham", "Nick Offerman", "Tramell Tillman", "Angela Bassett"],
       "directors": ["Christopher McQuarrie"],
       "runtime": 169,
       "rating": 7.2,
@@ -1430,6 +1483,7 @@
       "altPoster": "https://universeofentertainment.es/cdn/shop/files/misionimposible.jpg?v=1753788598&width=1024",
       "categories": ["wishlist"],
       "tags": ["4K", "steelbook"],
+      "publisher": "Paramount",
       "country": "États-Unis",
       "added": "2025-12-15"
     },
@@ -1456,6 +1510,7 @@
       "audio": "Dolby Atmos"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Sony Pictures",
       "country": "Royaume-Uni",
       "added": "2025-10-22"
     },
@@ -1482,6 +1537,7 @@
       "audio": "Dolby Atmos"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2025-11-17"
     },
@@ -1508,6 +1564,7 @@
       "audio": "DTS-HD MA 5.1"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "ESC",
       "country": "États-Unis",
       "added": "2026-01-21"
     },
@@ -1535,6 +1592,7 @@
       "bitrate": "62 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Universal",
       "country": "États-Unis",
       "added": "2025-12-17"
     },
@@ -1562,6 +1620,7 @@
       "bitrate": "53 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2026-06-18"
     },
@@ -1580,6 +1639,7 @@
       "altPoster": "https://cdn.hmv.com/r/w-640/hmv/files/8a/8a54f319-420b-4d3a-8d93-3cdea97ede56.jpg",
       "categories": ["wishlist"],
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2025-12-10"
     },
@@ -1588,7 +1648,7 @@
       "title": "Les 4 Fantastiques: Premiers pas",
       "year": 2025,
       "genres": ["Science-fiction", "Aventure", "Action", "Super héros"],
-      "people": ["Pedron Pascal", "Vanessa Kirby", "Ebon Moss-Bachrach", "Joseph Quinn", "Ralph Ineson", "Julia Garner"],
+      "people": ["Pedro Pascal", "Vanessa Kirby", "Ebon Moss-Bachrach", "Joseph Quinn", "Ralph Ineson", "Julia Garner"],
       "directors": ["Matt Shakman"],
       "runtime": 114,
       "rating": 7.0,
@@ -1643,6 +1703,7 @@
       "bitrate": "53 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2025-11-17"
     },
@@ -1661,6 +1722,7 @@
       "altPoster": "https://imusic.b-cdn.net/images/item/original/692/7333018031692-2.jpg?beetlejuice-2024-beetlejuice-steelbook-4k-ultra-hd-bd&class=scaled&v=1725407768",
       "categories": ["wishlist"],
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2025-12-31"
     },
@@ -1715,6 +1777,7 @@
       "altPoster": "https://static.fnac-static.com/multimedia/Images/FR/NR/b4/d5/d2/13817268/1507-1/tsp20211102181249/The-Suicide-Squad-Steelbook-Blu-ray-4K-Ultra-HD.jpg",
       "categories": ["wishlist"],
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2025-12-31"
     },
@@ -1796,6 +1859,7 @@
       "altPoster": "https://4k-ultra-hd.fr/wp-content/uploads/2026/01/dunkerque-4k-steelbook-p1.jpg",
       "categories": ["wishlist"],
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2025-12-31"
     },
@@ -1814,6 +1878,7 @@
       "altPoster": "https://static.fnac-static.com/multimedia/Images/FR/NR/cf/e0/ab/11264207/1507-1/tsp20190909123105/Inception-Steelbook-Blu-ray-4K-Ultra-HD.jpg",
       "categories": ["wishlist"],
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2025-12-31"
     },
@@ -1858,6 +1923,7 @@
       "bitrate": "89 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Metropolitan",
       "categories": ["Guerre"],
       "country": "États-Unis",
       "added": "2026-07-01"
@@ -1885,6 +1951,7 @@
       "audio": "DTS-HD MA 5.1"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Metropolitan",
       "country": "États-Unis",
       "added": "2026-01-06"
     },
@@ -1913,7 +1980,7 @@
       "price": 29.99,
       "marketValue": 40.00,
       "genres": ["Thriller", "Crime", "Action"],
-      "people": ["Uma Thurman", "Lucy Liu", "Vivica A. Fox", "Daryl Hannah", "David Carradine", "Michael Madsen", "Julie Dreyfus", "Helen Horton"],
+      "people": ["Uma Thurman", "Lucy Liu", "Vivica A. Fox", "Daryl Hannah", "David Carradine", "Michael Madsen", "Julie Dreyfus"],
       "directors": ["Quentin Tarantino"],
       "runtime": 111,
       "rating": 8.2,
@@ -1921,6 +1988,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/v7TaX8kXMXs5yFFGR41guUDNcnB.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/byGvsjXuTXk0jAm7OxJiCqeRa91.jpg",
       "altPoster": "https://lionsgatelimited.com/cdn/shop/files/Kill-Bill-Vol1-Steelbook-4.webp?v=1739382450&width=3840",
+      "categories": ["Films d'action"],
 
       "technicalSpecs": {
       "resolution": "2K",
@@ -1929,6 +1997,7 @@
       "bitrate": "69 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Studiocanal",
       "country": "États-Unis",
       "added": "2025-12-24"
     },
@@ -1939,7 +2008,7 @@
       "price": 29.99,
       "marketValue": 40.00,
       "genres": ["Thriller", "Crime", "Action"],
-      "people": ["Uma Thurman", "Darryl Hannah", "Vivica A. Fox", "Michael Parks", "Gordon Liu", "David Carradine", "Michael Madsen", "Sonny Chiba", "Lucy Liu", "Samuel L. Jackson"],
+      "people": ["Uma Thurman", "Daryl Hannah", "Vivica A. Fox", "Michael Parks", "Gordon Liu", "David Carradine", "Michael Madsen", "Sonny Chiba", "Lucy Liu", "Samuel L. Jackson"],
       "directors": ["Quentin Tarantino"],
       "runtime": 137,
       "rating": 8,
@@ -1947,6 +2016,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/2yhg0mZQMhDyvUQ4rG1IZ4oIA8L.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/zNg1WpW0XZLyYZPiv4ehOMm7XZM.jpg",
       "altPoster": "https://lionsgatelimited.com/cdn/shop/files/Kill-Bill-Vol2-Steelbook-5.webp?v=1740096809&width=1800",
+      "categories": ["Films d'action"],
 
       "technicalSpecs": {
       "resolution": "2K",
@@ -1955,6 +2025,7 @@
       "bitrate": "67 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Studiocanal",
       "country": "États-Unis",
       "added": "2025-12-24"
     },
@@ -1964,7 +2035,7 @@
       "year": 1997,
       "genres": ["Drame"],
       "price": 29.99,
-      "marketValue": 45.00,
+      "marketValue": 40.00,
       "people": ["Mark Wahlberg", "Burt Reynolds", "Julianne Moore", "Heather Graham", "John C. Reilly", "Don Cheadle", "Philip Seymour Hoffman", "William H. Macy", "Luis Guzman"],
       "directors": ["Paul Thomas Anderson"],
       "runtime": 155,
@@ -1976,11 +2047,12 @@
 
       "technicalSpecs": {
       "resolution": "4K",
-      "hdr": "HDR 10",
+      "hdr": "HDR10",
       "audio": "DTS-HD MA 5.1",
       "bitrate": "59 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "categories": ["Années 90"],
       "country": "États-Unis",
       "added": "2025-12-08"
@@ -2009,6 +2081,7 @@
       "bitrate": "73 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Metropolitan",
       "country": "France",
       "added": "2026-05-21"
     },
@@ -2035,7 +2108,7 @@
       "title": "Les Gardiens de la Galaxie Vol.2",
       "year": 2017,
       "genres": ["Science-fiction", "Comédie", "Aventure", "Action", "Super héros"],
-      "people": ["Chris Pratt", "Zoe Saldana", "Kurt Russell", "Vin Diesel", "Sean Gunn", "Karen Gillan", "Dave Bautista", "Bradley Cooper", "Michael Rooker", "Pom Klementieff", "Elizabeth Debicki", "Sylvester Stalone"],
+      "people": ["Chris Pratt", "Zoe Saldana", "Kurt Russell", "Vin Diesel", "Sean Gunn", "Karen Gillan", "Dave Bautista", "Bradley Cooper", "Michael Rooker", "Pom Klementieff", "Elizabeth Debicki", "Sylvester Stallone"],
       "directors": ["James Gunn"],
       "runtime": 136,
       "rating": 7.6,
@@ -2053,7 +2126,7 @@
       "title": "Les Gardiens de la Galaxie Vol.3",
       "year": 2023,
       "genres": ["Science-fiction", "Comédie", "Aventure", "Action", "Super héros"],
-      "people": ["Chris Pratt", "Zoe Saldana", "Will Poulter", "Vin Diesel", "Sean Gunn", "Karen Gillan", "Dave Bautista", "Bradley Cooper", "Michael Rooker", "Pom Klementieff", "Elizabeth Debicki", "Sylvester Stalone", "Chukwudi Iwuji", "Maria Bakalova", "Daniela Melchior"],
+      "people": ["Chris Pratt", "Zoe Saldana", "Will Poulter", "Vin Diesel", "Sean Gunn", "Karen Gillan", "Dave Bautista", "Bradley Cooper", "Michael Rooker", "Pom Klementieff", "Elizabeth Debicki", "Sylvester Stallone", "Chukwudi Iwuji", "Maria Bakalova", "Daniela Melchior"],
       "directors": ["James Gunn"],
       "runtime": 150,
       "rating": 7.9,
@@ -2163,7 +2236,7 @@
       "genres": ["Fantastique", "Famille", "Aventure", "Animation", "Comédie musicale"],
       "people": ["Tom Hanks", "Eddie Deezen", "Josh Hutcherson", "Michael Jeter", "Nona Gaye", "Daryl Sabara"],
       "directors": ["Robert Zemeckis"],
-      "runtime": 141,
+      "runtime": 100,
       "rating": 6.6,
       "overview": "Un jeune garçon s'embarque dans une aventure magique au Pôle Nord à bord du Polar Express. Au cours de son aventure, il découvrira l'amitié, la bravoure et l'esprit de Noël.",
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/tz4DUBcxU7UowOIJwqvQfdWkU2U.jpg",
@@ -2251,6 +2324,7 @@
       "bitrate": "28 Mbps"
   },
       "tags": ["blu-ray", "amaray"],
+      "publisher": "Disney",
       "country": "États-Unis",
       "added": "2025-11-02"
     },
@@ -2277,6 +2351,7 @@
       "bitrate": "23 Mbps"
   },
       "tags": ["blu-ray", "amaray"],
+      "publisher": "Disney",
       "country": "États-Unis",
       "added": "2025-11-05"
     },
@@ -2303,6 +2378,7 @@
       "bitrate": "30 Mbps"
   },
       "tags": ["blu-ray", "amaray"],
+      "publisher": "Disney",
       "country": "États-Unis",
       "added": "2025-11-05"
     },
@@ -2328,6 +2404,7 @@
       "audio": "DTS-HD MA 5.1"
   },
       "tags": ["blu-ray", "amaray"],
+      "publisher": "Gaumont",
       "country": "France",
       "added": "2025-11-05"
     },
@@ -2338,7 +2415,7 @@
       "price": 0.00,
       "marketValue": 2.00,
       "genres": ["Thriller", "Science-fiction", "Mystère", "Catastrophe"],
-      "people": ["Nicolas Cage", "Rose Bryne", "Chandler Canterbury", "Lara Robinson", "Nadia Townsend", "Liam Hemsworth"],
+      "people": ["Nicolas Cage", "Rose Byrne", "Chandler Canterbury", "Lara Robinson", "Nadia Townsend", "Liam Hemsworth"],
       "directors": ["Alex Proyas"],
       "runtime": 121,
       "rating": 6.2,
@@ -2354,6 +2431,7 @@
       "bitrate": "30 Mbps"
   },
       "tags": ["blu-ray", "amaray"],
+      "publisher": "M6 Vidéo",
       "country": "États-Unis",
       "added": "2025-11-05"
     },
@@ -2379,6 +2457,7 @@
       "audio": "DTS-HD MA 5.1"
   },
       "tags": ["blu-ray", "amaray"],
+      "publisher": "Universal",
       "country": "France",
       "added": "2025-11-05"
     },
@@ -2404,6 +2483,7 @@
       "audio": "DTS-HD MA 5.1"
   },
       "tags": ["blu-ray", "amaray"],
+      "publisher": "Universal",
       "country": "France",
       "added": "2025-11-05"
     },
@@ -2431,6 +2511,7 @@
       "bitrate": "71 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "20th Century Studios",
       "country": "États-Unis",
       "added": "2026-02-11"
     },
@@ -2628,7 +2709,7 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/zjHm3vcSlTCvfQoa9XVPN0d234X.jpg",
       "altPoster": "https://steelbookpro.fr/wp-content/uploads/2026/06/71FN2AL3CzL._AC_SL1500_.jpg",
       "categories": ["wishlist"],
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
       "added": "2026-09-09"
     },
@@ -2651,11 +2732,12 @@
 
       "technicalSpecs": {
       "resolution": "4K",
-      "hdr": "HDR 10",
-      "audio": "DTS X",
+      "hdr": "HDR10",
+      "audio": "DTS:X",
       "bitrate": "37 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Universal",
       "country": "États-Unis",
       "added": "2025-12-24"
     },
@@ -2664,7 +2746,7 @@
       "title": "Zack Snyder's Justice League",
       "year": 2021,
       "genres": ["Fantastique", "Action", "Aventure", "Super héros"],
-      "people": ["Erza Miller", "Henry Cavill", "Jared Leto", "Gal Gadot", "Ben Affleck", "Jason Momoa", "Jesse Einsenberg", "Amy Adams", "Willem Dafoe", "Ray Fisher", "Amber Heard", "Ray Porter", "Billy Crudup", "Ciarán Hinds", "Russell Crowe", "Jeremy Irons", "Diane Lane", "J.K. Simmons"],
+      "people": ["Ezra Miller", "Henry Cavill", "Jared Leto", "Gal Gadot", "Ben Affleck", "Jason Momoa", "Jesse Eisenberg", "Amy Adams", "Willem Dafoe", "Ray Fisher", "Amber Heard", "Ray Porter", "Billy Crudup", "Ciarán Hinds", "Russell Crowe", "Jeremy Irons", "Diane Lane", "J.K. Simmons"],
       "directors": ["Zack Snyder"],
       "runtime": 242,
       "rating": 7.9,
@@ -2674,6 +2756,7 @@
       "altPoster": "https://static.fnac-static.com/multimedia/Images/FR/NR/3a/04/cc/13370426/1507-1/tsp20210323152148/Zack-Snyder-s-Justice-League-Steelbook-Blu-ray-4K-Ultra-HD.jpg",
       "categories": ["wishlist"],
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2026-11-11"
     },
@@ -2692,6 +2775,7 @@
       "altPoster": "https://universeofentertainment.es/cdn/shop/files/shiningfilmvaultsteelbook01.jpg?v=1744620863&width=1024",
       "categories": ["wishlist"],
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2026-11-11"
     },
@@ -2710,6 +2794,7 @@
       "altPoster": "https://static.fnac-static.com/multimedia/Images/FR/NR/95/83/19/18449301/1507-1/tsp20250218145106/Full-Metal-Jacket-Steelbook-Blu-ray-4K-Ultra-HD.jpg",
       "categories": ["wishlist"],
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2026-11-11"
     },
@@ -2791,6 +2876,7 @@
       "bitrate": "73 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Universal",
       "country": "États-Unis",
       "added": "2026-09-29"
     },
@@ -2813,7 +2899,7 @@
 
       "technicalSpecs": {
       "resolution": "2K",
-      "hdr": "HDR 10",
+      "hdr": "HDR10",
       "audio": "Dolby Atmos",
       "bitrate": "77 Mbps"
   },
@@ -2898,7 +2984,7 @@
       "title": "Barry Lyndon",
       "year": 1975,
       "price": 29.99,
-      "marketValue": 35.00,
+      "marketValue": 50.00,
       "genres": ["Aventure", "Drame"],
       "people": ["Ryan O'Neal", "Marisa Berenson", "Leon Vitali", "Patrick Magee", "Murray Melvin", "Hardy Krüger", "Gay Hamilton", "Steve Berkoff", "Leonard Rossiter", "Marie Kean", "David Morley"],
       "directors": ["Stanley Kubrick"],
@@ -3072,11 +3158,11 @@
       "added": "2026-11-11"
     },
     {
-      "id": "tt0469494",
+      "id": "tt0120663",
       "title": "Eyes Wide Shut",
       "year": 1999,
       "price": 34.99,
-      "marketValue": 35.00,
+      "marketValue": 50.00,
       "genres": ["Drame", "Thriller", "Mystère"],
       "people": ["Tom Cruise", "Nicole Kidman", "Sydney Pollack", "Madison Eginton", "Todd Field", "Alan Cumming", "Leelee Sobieski", "Vinessa Shaw", "Sky du Mont"],
       "directors": ["Stanley Kubrick"],
@@ -3130,7 +3216,7 @@
       "year": 2013,
       "genres": ["Science-fiction", "Drame", "Thriller"],
       "people": ["Sandra Bullock", "George Clooney", "Ed Harris"],
-      "directors": ["Alfonso Cuaron"],
+      "directors": ["Alfonso Cuarón"],
       "runtime": 91,
       "rating": 7.7,
       "overview": "Deux astronautes s'unissent pour survivre après un accident les laissant perds dans l'espace.",
@@ -3164,7 +3250,7 @@
       "title": "Vol au-dessus d'un nid de coucou",
       "year": 1975,
       "price": 23.99,
-      "marketValue": 35.00,
+      "marketValue": 45.00,
       "genres": ["Drame"],
       "people": ["Jack Nicholson", "Louise Fletcher", "Danny DeVito", "Will Sampson", "Christopher Lloyd", "Sydney Lassick", "Brad Dourif", "William Redfield", "Lan Fendors"],
       "directors": ["Milos Forman"],
@@ -3178,7 +3264,7 @@
 
       "technicalSpecs": {
       "resolution": "4K",
-      "hdr": "HDR 10",
+      "hdr": "HDR10",
       "audio": "DTS-HD MA 5.1",
       "bitrate": "76 Mbps"
   },
@@ -3270,7 +3356,7 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/nxgf9Cykin9wWEHMtHILDTiNXBE.jpg",
       "altPoster": "https://static.fnac-static.com/multimedia/Images/FR/NR/61/fd/19/18480481/1507-1/tsp20241219150117/Panic-Room-Edition-Limitee-Steelbook-Blu-ray-4K-Ultra-HD.jpg",
       "categories": ["wishlist"],
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
       "added": "2026-06-12"
     },
@@ -3288,7 +3374,7 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/vdqthGdYhH4WzvmkGOcg0Um2Up7.jpg",
       "altPoster": "https://static.blog4ever.com/2018/09/848202/41ur6p2issl_9592715.jpg",
       "categories": ["wishlist"],
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
       "added": "2026-06-12"
     },
@@ -3311,11 +3397,11 @@
 
       "technicalSpecs": {
       "resolution": "4K",
-      "hdr": "HDR 10",
+      "hdr": "HDR10",
       "audio": "DTS-HD MA 5.1",
       "bitrate": "66 Mbps"
   },
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
       "added": "2026-06-17"
     },
@@ -3356,7 +3442,7 @@
       "title": "Il était temps",
       "year": 2013,
       "genres": ["Comédie", "Drame", "Fantastique", "Romance", "Science-fiction"],
-      "people": ["Rachel McAdams", "Domhnall Gleeson", "Bill Night", "Vanessa Kirby", "Margot Robbie", "Lydia Wilson", "Tom Hollander", "Lindsay Duncan", "Will Merrick", "Jenny Rainsford", "Tom Hughes"],
+      "people": ["Rachel McAdams", "Domhnall Gleeson", "Bill Nighy", "Vanessa Kirby", "Margot Robbie", "Lydia Wilson", "Tom Hollander", "Lindsay Duncan", "Will Merrick", "Jenny Rainsford", "Tom Hughes"],
       "directors": ["Richard Curtis"],
       "runtime": 123,
       "rating": 7.8,
@@ -3381,7 +3467,7 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/2vNoxjyGX62JSdJUD3SBnOHsSNN.jpg",
       "altPoster": "https://static.fnac-static.com/multimedia/Images/FR/NR/f5/b7/de/14596085/1507-1/tsp20220725091620/Le-Parrain-Edition-Limitee-Steelbook-Blu-ray-4K-Ultra-HD.jpg",
       "categories": ["wishlist"],
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
       "added": "2026-06-12"
     },
@@ -3399,7 +3485,7 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/8TYCjy9iAFNtJwnW2zgkxqjdliM.jpg",
       "altPoster": "https://static.fnac-static.com/multimedia/Images/FR/NR/f6/b7/de/14596086/1507-1/tsp20220725091125/Le-Parrain-2-Edition-Limitee-Steelbook-Blu-ray-4K-Ultra-HD.jpg",
       "categories": ["wishlist"],
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
       "added": "2026-06-12"
     },
@@ -3647,7 +3733,7 @@
       "id": "tt5363618",
       "title": "Sound of Metal",
       "year": 2019,
-      "genres": ["Drame", "Musique", "Drame"],
+      "genres": ["Drame", "Musique"],
       "people": ["Riz Ahmed", "Olivia Cooke", "Paul Raci", "Lauren Ridloff", "Chris Perfetti", "Mathieu Amalric", "Shaheem Sanchez", "Chelsea Li"],
       "directors": ["Darius Marder"],
       "runtime": 120,
@@ -3797,7 +3883,7 @@
       "categories": ["wishlist"],
       "tags": ["4K", "amaray"],
       "country": "États-Unis",
-      "added": "2026-6-10"
+      "added": "2026-06-10"
     },
     {
       "id": "tt0120737",
@@ -3813,9 +3899,9 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w440_and_h660_face/5OPg6M0yHr21Ovs1fni2H1xpKuF.jpg",
       "altPoster": "https://static.thcdn.com/images/large/original//productimg/1600/1600/17649221-7675294041072215.png",
       "categories": ["wishlist"],
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
-      "added": "2026-6-10"
+      "added": "2026-06-10"
     },
     {
       "id": "tt0167261",
@@ -3831,9 +3917,9 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/2c6kguJrFLk9WhTSL6Aya9NBqGw.jpg",
       "altPoster": "https://bluraymania.com/cdn/shop/files/vlastelin-kolets-dve-kreposti-angl-yazyk-rasshirennaya-teatralnaya-versii-4k-uhd-blu-ray-steelbook-221878.jpg?v=1744283278",
       "categories": ["wishlist"],
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
-      "added": "2026-6-10"
+      "added": "2026-06-10"
     },
     {
       "id": "tt0167260",
@@ -3849,16 +3935,16 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/2kYKNC2yo8l91LQs4xPaI1GNDYL.jpg",
       "altPoster": "https://static.thcdn.com/images/large/original//productimg/1600/1600/17649223-2085294041279857.png",
       "categories": ["wishlist"],
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
-      "added": "2026-6-10"
+      "added": "2026-06-10"
     },
     {
       "id": "tt0482571",
       "title": "Le Prestige",
       "year": 2006,
       "price": 34.99,
-      "marketValue": 30.00,
+      "marketValue": 40.00,
       "rating": 8.5,
       "genres": ["Thriller", "Science-fiction", "Drame", "Mystère"],
       "people": ["Christian Bale", "Hugh Jackman", "Michael Caine", "Scarlett Johansson", "Rebecca Hall", "Piper Perabo", "David Bowie", "Andy Serkis", "Samantha Mahurin", "Ricky Jay", "Daniel Davis", "Roger Rees"],
@@ -3876,7 +3962,7 @@
       "audio": "DTS-HD MA 5.1",
       "bitrate": "55 Mbps"
   },
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
       "added": "2026-03-25"
     },
@@ -3894,7 +3980,7 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/bsXHePiwfXmNeQLcqoPL3S12VGH.jpg",
       "categories": ["wishlist"],
       "country": "États-Unis",
-      "added": "2026-6-10"
+      "added": "2026-06-10"
     },
     {
       "id": "tt14849194",
@@ -3910,7 +3996,7 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/kfStyZMj80027xHVmw8Akfg4Myg.jpg",
       "categories": ["wishlist"],
       "country": "États-Unis",
-      "added": "2026-6-10"
+      "added": "2026-06-10"
     },
     {
       "id": "tt32916440",
@@ -3951,7 +4037,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/qmPD9lbtgvsXPJXduqARccjUwCZ.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/RQqSXCtSxP1tUH9plhW06gNdHy.jpg",
       "altPoster": "https://cdn.chocobonplan.com/medias/120913/projet-derniere-chance-4k-steelbook-visuel-produit_20260701084610.png",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
       "added": "2026-11-25"
     },
@@ -3961,7 +4047,7 @@
       "year": 2011,
       "rating": 7,
       "price": 29.99,
-      "marketValue": 35.00,
+      "marketValue": 30.00,
       "genres": ["Thriller", "Science-fiction", "Action"],
       "people": ["Elle Fanning", "Joel Courtney", "Riley Griffiths", "Ryan Lee", "Gabriel Basso", "Zach Mills", "Kyle Chandler", "Ron Eldard", "Noah Emmerich", "Amanda Michalka"],
       "directors": ["J.J. Abrams"],
@@ -3990,7 +4076,7 @@
       "price": 19.99,
       "marketValue": 35.00,
       "genres": ["Action", "Science-fiction", "Aventure", "Drame"],
-      "people": ["Tom Hardy", "Charlize Theron", "Nicholas Hoult", "Hugh Keats-Byrne", "Zoë Kravitz", "Courtney Eaton", "Riley Keough", "Rosie Huntington-Whiteley", "Nathan Jones", "Megan Gales"],
+      "people": ["Tom Hardy", "Charlize Theron", "Nicholas Hoult", "Hugh Keays-Byrne", "Zoë Kravitz", "Courtney Eaton", "Riley Keough", "Rosie Huntington-Whiteley", "Nathan Jones", "Megan Gales"],
       "directors": ["George Miller"],
       "runtime": 120,
       "overview": "Dans un désert post-apocalyptique, une femme se rebelle contre un dirigeant tyrannique à la recherche de sa patrie avec l'aide d'un groupe de prisonnières, une adoratrice psychotique et un vagabond nommé Max.",
@@ -4001,7 +4087,7 @@
 
       "technicalSpecs": {
       "resolution": "2K",
-      "hdr": "HDR 10",
+      "hdr": "HDR10",
       "audio": "Dolby Atmos",
       "bitrate": "56 Mbps"
   },
@@ -4221,7 +4307,7 @@
       "added": "2026-07-15"
     },
     {
-      "id": "tt0454876",
+      "id": "tt1216475",
       "title": "Cars 2",
       "year": 2011,
       "rating": 6.2,
@@ -4312,7 +4398,7 @@
       "year": 2013,
       "rating": 7.8,
       "genres": ["Thriller", "Crime", "Drame", "Action"],
-      "people": ["Tom Hanks", "Barkhad Abbdi", "Faysal Ahmed", "Mahat M. Ali", "Barkhad Abdirahman", "Catherine Keener", "Michael Chernus", "Max Martini", "Corey Johnson", "Chris Mulkey", "David Warshofsky"],
+      "people": ["Tom Hanks", "Barkhad Abdi", "Faysal Ahmed", "Mahat M. Ali", "Barkhad Abdirahman", "Catherine Keener", "Michael Chernus", "Max Martini", "Corey Johnson", "Chris Mulkey", "David Warshofsky"],
       "directors": ["Paul Greengrass"],
       "runtime": 134,
       "overview": "L'histoire vraie du Capitaine Richard Phillips et du détournement en 2009 par des pirates somaliens du MV Maersk Alabama, le premier navire de fret américain à être détourné en deux cent ans.",
@@ -4414,9 +4500,9 @@
       "added": "2026-07-15"
     },
     {
-      "id": "tt0070047",
+      "id": "tt1211837",
       "title": "Doctor Strange",
-      "year": 1973,
+      "year": 2016,
       "rating": 7.5,
       "genres": ["Science-fiction", "Fantastique", "Aventure", "Action", "Super héros"],
       "people": ["Benedict Cumberbatch", "Benedict Wong", "Rachel McAdams", "Chiwetel Ejiofor", "Tilda Swinton", "Mads Mikkelsen", "Topo Wrensniwiro", "Benjamin Bratt"],
@@ -4450,7 +4536,7 @@
       "added": "2026-07-15"
     },
     {
-      "id": "tt2381249",
+      "id": "tt1229238",
       "title": "Mission: Impossible - Protocole fantôme",
       "year": 2011,
       "rating": 7.4,
@@ -4492,7 +4578,7 @@
       "rating": 8.2,
       "genres": ["Thriller", "Drame", "Crime", "Western"],
       "people": ["Javier Bardem", "Josh Brolin", "Tommy Lee Jones", "Woody Harrelson", "Kelly Macdonald", "Garret Dillahunt", "Tess Harper", "Barry Corbin", "Roger Boyce", "Stephen Root"],
-      "directors": ["Ethan Cohen", "Joel Cohen"],
+      "directors": ["Ethan Coen", "Joel Coen"],
       "runtime": 122,
       "overview": "Violence et chaos surviennent après qu'un chasseur découvre un deal de drogue ayant mal tourné ainsi que plus de deux millions de dollars en espèces près du Rio Grande.",
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/6d5XOczc226jECq0LIX0siKtgHR.jpg",
@@ -4537,7 +4623,7 @@
       "added": "2026-07-15"
     },
     {
-      "id": "tt0316654",
+      "id": "tt0413300",
       "title": "Spider-Man 3",
       "year": 2007,
       "rating": 6.3,
@@ -4576,7 +4662,8 @@
       "audio": "Dolby Atmos",
       "bitrate": "84 Mbps"
   },
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2026-08-17"
     },
@@ -4679,7 +4766,7 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/2p0ks1zhGR2gkPbQiL3Y843VvpQ.jpg",
       "altPoster": "https://static.thcdn.com/productimg/1600/1600/10625676-1824745842424685.jpg",
       "categories": ["wishlist"],
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
       "added": "2026-12-31"
     },
@@ -4697,7 +4784,7 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/dtdxJm3N1ycNr46sfTHjwFD8xHj.jpg",
       "altPoster": "https://m.media-amazon.com/images/I/71tjzpn9wAL._AC_UF894,1000_QL80_.jpg",
       "categories": ["wishlist"],
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
       "added": "2026-12-31"
     },
@@ -4706,7 +4793,7 @@
       "title": "Le Cercle des poètes disparus",
       "year": 1989,
       "rating": 8.1,
-      "genres": ["Drame", "Comédie", "Biopic", "Catastrophe"],
+      "genres": ["Drame", "Comédie"],
       "people": ["Robin Williams", "Ethan Hawke", "Robert Sean Leonard", "Josh Charles", "Gale Hansen", "Dylan Kussman", "Allelon Ruggiero", "James Waterson", "Norman Lloyd"],
       "directors": ["Peter Weir"],
       "runtime": 128,
@@ -4714,7 +4801,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/oHBdsvdlPhzkJZOfax7Oy3X5mm7.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/5x7DkcREMYqN3OuRxuZvVYefXaT.jpg",
       "altPoster": "https://cdn.myshoptet.com/usr/www.blu-shop.cz/user/shop/big/21639_spolecnost-mrtvych-basniku--4k-ultra-hd-blu-ray--steelbook-.png?ff=1&x=1024&y=768&q=85&ts=6a882cba&sg=161563f2",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
       "added": "2026-11-11"
     },
@@ -4825,7 +4912,8 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/efQVbPAfIchr87GCHsmdZaJ3cGM.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/iTsdOfH1h4Nq2pcv6AJjPVFCiV2.jpg",
       "altPoster": "https://static.thcdn.com/productimg/original/17898059-1495356526200095.jpg",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "categories": ["wishlist"],
       "country": "États-Unis",
       "added": "2026-09-23"
@@ -4843,7 +4931,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/pyA3UeWvzDAilWSIBds8YoVhGRe.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/7dyQVR7XRfgDnpcuW2Zc0L4va5.jpg",
       "altPoster": "https://esc-boutique.com/wp-content/uploads/2026/05/3701432024219.png",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "categories": ["wishlist"],
       "country": "Italie",
       "added": "2026-12-31"
@@ -4870,6 +4958,8 @@
       "title": "Disclosure Day",
       "year": 2026,
       "rating": 6.4,
+      "price": 29.99,
+      "marketValue": 30.00,
       "genres": ["Science-fiction", "Thriller", "Action", "Drame"],
       "people": ["Emily Blunt", "Josh O'Connor", "Colman Domingo", "Colin Firth", "Wyatt Russell", "Eve Hewson", "Henry Lloyd-Hughes"],
       "directors": ["Steven Spielberg"],
@@ -4878,9 +4968,16 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/3o5YPjDGDTcTDL5ftDA9NwN9dLd.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/8Ro5iyNNj1mV8Q79qelhe58UqW5.jpg",
       "altPoster": "https://www.zavvi.com/images?url=https://static.thcdn.com/productimg/original/17925977-9595357233531473.jpg&format=webp&auto=avif&width=1000&height=1000&fit=cover&v=2",
-      "tags": ["4K", "Steelbook"],
+
+      "technicalSpecs": {
+      "resolution": "4K",
+      "hdr": "Dolby Vision",
+      "audio": "Dolby Atmos"
+  },
+      "tags": ["4K", "steelbook"],
+      "categories": ["Science-fiction"],
       "country": "États-Unis",
-      "added": "2026-10-21"
+      "added": "2026-10-22"
     },
     {
       "id": "tt1798709",
@@ -5091,15 +5188,25 @@
       "title": "Annihilation",
       "year": 2018,
       "rating": 6.6,
+      "price": 24.99,
+      "marketValue": 35.00,
       "genres": ["Mystère", "Horreur", "Drame", "Aventure"],
-      "people": ["Natalie Portman", "Oscar Issac", "Jennifer Jason Leigh", "Tessa Thompson", "Gina Rodriguez", "Tuva Novotny", "Sonoya Mizuno", "David Gyasi", "Benedict Wong"],
+      "people": ["Natalie Portman", "Oscar Isaac", "Jennifer Jason Leigh", "Tessa Thompson", "Gina Rodriguez", "Tuva Novotny", "Sonoya Mizuno", "David Gyasi", "Benedict Wong"],
       "directors": ["Alex Garland"],
       "runtime": 115,
       "overview": "Un biologiste s'inscrit pour une expédition secrète et dangereuse dans une zone mystérieuse où les lois naturelles ne s'appliquent pas.",
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/4YRplSk6BhH6PRuE9gfyw9byUJ6.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/kOIR6Qqys9C6rRmOlM3n3WPusFS.jpg",
       "altPoster": "https://static.fnac-static.com/multimedia/Images/FR/NR/a5/15/39/20518309/1507-1/tsp20260629144044/Annihilation-Edition-Limitee-SteelBook-Blu-ray-4K-Ultra-HD.jpg",
-      "tags": ["4K", "Steelbook"],
+
+      "technicalSpecs": {
+      "resolution": "4K",
+      "hdr": "HDR10",
+      "audio": "Dolby Atmos"
+  },
+      "tags": ["4K", "steelbook"],
+      "publisher": "Paramount",
+      "categories": ["Science-fiction", "Horreur"],
       "country": "États-Unis",
       "added": "2026-10-14"
     },
@@ -5125,7 +5232,7 @@
       "title": "La Chasse",
       "year": 2012,
       "rating": 8.3,
-      "genres": ["Romance", "Drame", "Comédie"],
+      "genres": ["Drame"],
       "people": ["Mads Mikkelsen", "Annika Wedderkopp", "Thomas Bo Larsen", "Lasse Fogelstrom", "Lars Ranthe", "Alexandra Rapaport", "Sebastian Bull", "Anne Louise Hassing"],
       "directors": ["Thomas Vinterberg"],
       "runtime": 115,
@@ -5201,7 +5308,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/xi8Iu6qyTfyZVDVy60raIOYJJmk.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/kCZLO9MWCuugfmqNxaFVoLXO5Rs.jpg",
       "altPoster": "https://static.blog4ever.com/2018/09/848202/big_61gjducf7pl_10598824.jpg",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "categories": ["wishlist"],
       "country": "États-Unis",
       "added": "2026-12-31"
@@ -5219,7 +5326,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/oTmgVuywId1bgRv1QTYRcA9Jz2g.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/v2GitQLT5Xgw6EK75l8BG4qTRoo.jpg",
       "altPoster": "https://m.media-amazon.com/images/I/81g-88lj-4L._AC_UF894,1000_QL80_.jpg",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "categories": ["wishlist"],
       "country": "États-Unis",
       "added": "2026-12-31"
@@ -5245,7 +5352,7 @@
       "hdr": "Dolby Vision",
       "audio": "Dolby Atmos"
   },
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "categories": ["Horreur"],
       "country": "États-Unis",
       "added": "2026-10-05"
@@ -5255,14 +5362,15 @@
       "title": "L'Odyssée",
       "year": 2026,
       "rating": 8.4,
-      "genres": ["Aventure", "Drame", "Peplum", "Romance", "Fantastique"],
+      "genres": ["Aventure", "Drame", "Péplum", "Romance", "Fantastique"],
       "people": ["Matt Damon", "Tom Holland", "Anne Hathaway", "Robert Pattinson", "Zendaya", "Charlize Theron", "Elliot Page", "Jon Bernthal", "Ben Safdie", "Mia Goth", "Himesh Patel", "Lupita Nyong'o", "John Leguizamo"],
       "directors": ["Christopher Nolan"],
       "runtime": 172,
       "overview": "Après la guerre de Troie, Ulysse affronte un voyage périlleux pour retourner à Ithaque, rencontrant en chemin des créatures comme le Cyclope Polyphème, les Sirènes et Calypso.",
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/6dfr9o52w9AVYJSlSA1IBUlLCyU.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/qaWgqQdJwohmc4XK4iXAiZiPOKH.jpg",
-      "tags": ["4K"],
+      "altPoster": "https://gruv.com/cdn/shop/files/1000864725_3_4653.png?v=1791898816&width=800",
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
       "added": "2026-11-18"
     },
@@ -5278,9 +5386,11 @@
       "overview": "Un garçon robotique très avancé aspire à devenir réel pour pouvoir retrouver l'amour de sa mère humaine.",
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/q9zvQ1WuriRlGDYu5Nip5N2vZRA.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/rGSNs74r1c9XEBYnWByaHXVCKFa.jpg",
-      "tags": ["4K"],
+      "altPoster": "https://cdn.chocobonplan.com/medias/130161/AI-intelligence-artificielle-4k-steelbook-produit-def.png",
+      "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
-      "added": "2026-12-28"
+      "added": "2026-12-16"
     },
     {
       "id": "tt0241527",
@@ -5289,13 +5399,14 @@
       "rating": 7.7,
       "genres": ["Fantastique", "Famille", "Aventure"],
       "people": ["Daniel Radcliffe", "Emma Watson", "Rupert Grint", "Alan Rickman", "Robbie Coltrane", "Tom Felton", "Richard Harris", "Bonnie Wright", "Matthew Lewis", "Maggie Smith", "Fiona Shaw", "Harry Melling", "John Cleese", "Richard Griffiths"],
-      "directors": ["Chris Colombus"],
+      "directors": ["Chris Columbus"],
       "runtime": 152,
       "overview": "Ayant été gardé dans l'ignorance de son passé, Harry Potter rejoint la prestigieuse école de sorcellerie de Poudlard. Avec l'aide de Ron et Hermione, ils découvrent que le château renferme un terrible pouvoir prêt à être libéré.",
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/fbxQ44VRdM2PVzHSNajUseUteem.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/5WCK3djEZlICxhEME4S861n6Vln.jpg",
       "altPoster": "https://edition-collector-production.s3.amazonaws.com/uploads/image/file/87900/HP_steelbook-1.jpg",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "categories": ["wishlist"],
       "country": "Royaume-Uni",
       "added": "2026-12-31"
@@ -5307,13 +5418,14 @@
       "rating": 7.5,
       "genres": ["Fantastique", "Famille", "Aventure", "Mystère"],
       "people": ["Daniel Radcliffe", "Emma Watson", "Rupert Grint", "Kenneth Branagh", "Alan Rickman", "Robbie Coltrane", "Tom Felton", "Jason Issacs", "Richard Harris", "Bonnie Wright", "Matthew Lewis", "Maggie Smith", "Fiona Shaw", "Harry Melling", "John Cleese", "Richard Griffiths"],
-      "directors": ["Chris Colombus"],
+      "directors": ["Chris Columbus"],
       "runtime": 161,
       "overview": "Dobby, un elfe de maison, avertit Harry que sa vie sera en danger s'il rejoint Poudlard. N'écoutant les avertissements, il y retourne et y perçoit une mystérieuse présence, que lui seul peut entendre, qui laisse ses victimes paralysées.",
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/8KpHRokGpiaqEGpjYe0rpywtvUx.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/9s9raMBXsktrauIyw501q71bt1E.jpg",
       "altPoster": "https://edition-collector-production.s3.amazonaws.com/uploads/image/file/87901/HP_steelbook-2.jpg",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "categories": ["wishlist"],
       "country": "Royaume-Uni",
       "added": "2026-12-31"
@@ -5331,7 +5443,8 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/t4P2079IyK19njHDP2GwQrKdvzd.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/4CWsFIOthheEDTURYuAicUGFtkH.jpg",
       "altPoster": "https://cdn.chocobonplan.com/medias/122150/bOnnUbMW1pX6LX6.jpg",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "categories": ["wishlist"],
       "country": "Royaume-Uni",
       "added": "2026-12-31"
@@ -5349,7 +5462,8 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/hBak1pn5pbI4ycAbrgMMn1YI7P1.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/pKUlfwCZvyu4eYI9oLD1qckUkLf.jpg",
       "altPoster": "https://cdn.chocobonplan.com/medias/122149/b3vEMVKNZpl3zFo.jpg",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "categories": ["wishlist"],
       "country": "Royaume-Uni",
       "added": "2026-12-31"
@@ -5359,7 +5473,7 @@
       "title": "Spider-Man: Brand New Day",
       "year": 2026,
       "rating": 8.0,
-      "genres": ["Science-fiction", "Action", "Aventure", "Super-héros"],
+      "genres": ["Science-fiction", "Action", "Aventure", "Super héros"],
       "people": ["Tom Holland", "Sadie Sink", "Zendaya", "Jacob Batalon", "Jon Bernthal", "Krondon", "Michael Mando", "Luke Gross", "Mark Ruffalo", "Florence Pugh", "Angourie Rice"],
       "directors": ["Destin Daniel Cretton"],
       "runtime": 145,
@@ -5367,7 +5481,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/iPOn6DinuVyLY17YM9mKuPofV08.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/f9mM7tDrZ3LlHPQu9I5A6TTxTb9.jpg",
       "altPoster": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1ptew9sZv_nQp4jZ3ZzSnVKGVBgb6vBqiznSl0pAu35iRo6Pm1uMK7-Cm&s=10",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
       "added": "2026-12-16"
     },
@@ -5376,7 +5490,7 @@
       "title": "Spider-Man: Homecoming",
       "year": 2017,
       "rating": 7.4,
-      "genres": ["Science-fiction", "Action", "Aventure", "Super-héros"],
+      "genres": ["Science-fiction", "Action", "Aventure", "Super héros"],
       "people": ["Tom Holland", "Zendaya", "Michael Keaton", "Marisa Tomei", "Laura Harrier", "Robert Downey Jr.", "Donald Glover", "Jacob Batalon", "Tony Revolori", "Angourie Rice", "Jon Favreau"],
       "directors": ["Jon Watts"],
       "runtime": 133,
@@ -5384,7 +5498,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/sd1eByiFLL0arwkip6lV6l25cSj.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/9M3hsllDCXhpceTpAsWDiCWpsbj.jpg",
       "altPoster": "https://static.thcdn.com/productimg/1600/1600/12346340-2674725061028286.jpg",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "categories": ["wishlist"],
       "country": "États-Unis",
       "added": "2026-12-02"
@@ -5394,7 +5508,7 @@
       "title": "Spider-Man: Far from Home",
       "year": 2019,
       "rating": 7.3,
-      "genres": ["Science-fiction", "Action", "Aventure", "Super-héros"],
+      "genres": ["Science-fiction", "Action", "Aventure", "Super héros"],
       "people": ["Tom Holland", "Zendaya", "Jake Gyllenhaal", "Jacob Batalon", "Samuel L. Jackson", "Marisa Tomei", "Jon Favreau", "Remy Hui", "Angourie Rice"],
       "directors": ["Jon Watts"],
       "runtime": 129,
@@ -5402,7 +5516,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/lcq8dVxeeOqHvvgcte707K0KVx5.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/e2onuGqP9Eh3ZZLlPMbWnWsfS1B.jpg",
       "altPoster": "https://www.zavvi.com/images?url=https://static.thcdn.com/productimg/1600/1600/12738146-1144833150890583.jpg&format=webp&auto=avif&width=1000&height=1000&fit=cover&v=2",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "categories": ["wishlist"],
       "country": "États-Unis",
       "added": "2026-12-02"
@@ -5412,7 +5526,7 @@
       "title": "Spider-Man: No Way Home",
       "year": 2021,
       "rating": 8.1,
-      "genres": ["Science-fiction", "Action", "Aventure", "Super-héros"],
+      "genres": ["Science-fiction", "Action", "Aventure", "Super héros"],
       "people": ["Tom Holland", "Zendaya", "Andrew Garfield", "Marisa Tomei", "Tobey Maguire", "Jacob Batalon", "Willem Dafoe", "Jamie Foxx", "Alfred Molina", "Thomas Haden Church", "Tony Revolori", "Benedict Cumberbatch", "J.K. Simmons"],
       "directors": ["Jon Watts"],
       "runtime": 148,
@@ -5420,7 +5534,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/zC3aNwFlLg27rzKuYS38RfpFfjR.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/bHzfk4LMjbyUTukFrku3vSk25Dl.jpg",
       "altPoster": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSw_liCwX7rhCQDwglGzlFsDxTjnf5EtLvhe2ImkDzJAw&s=10",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "categories": ["wishlist"],
       "country": "États-Unis",
       "added": "2026-12-02"
@@ -5438,7 +5552,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/wRvwPOxWXkeBhPFwpuE8v9tmsY9.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/8atC3ghkXK0cr3HutnzsffKWCbR.jpg",
       "altPoster": "https://static-pepper.dealabs.com/threads/raw/vzhBa/3391277_1/re/768x768/qt/60/3391277_1.jpg",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "categories": ["wishlist"],
       "country": "France",
       "added": "2026-11-04"
@@ -5456,7 +5570,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/sfnKVuXQq2wHuAlOqs60FrtJmiz.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/wHdq0odV5ppfXvCYQQ8vlzBpmDH.jpg",
       "altPoster": "https://static-pepper.dealabs.com/threads/raw/vzhBa/3391277_1/re/768x768/qt/60/3391277_1.jpg",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "categories": ["wishlist"],
       "country": "France",
       "added": "2026-11-04"
@@ -5466,10 +5580,10 @@
       "title": "Point Break",
       "year": 1991,
       "rating": 7.3,
-      "price": 16,
+      "price": 16.00,
       "marketValue": 40.00,
-      "genres": ["Thriller", "Crime", "Action", "Biopic"],
-      "people": ["Simon Abkarian", "Niels Schneider", "Anamaria Vartolomei", "Félix Kysyl", "Thierry Lhermitte", "Karim Leklou", "Loïc Corbery", "Campbell Scott", "Simon Russell Beale", "Daniel Betts", "Pip Torrens", "Stephen Campbell Moore"],
+      "genres": ["Thriller", "Crime", "Action"],
+      "people": ["Patrick Swayze", "Keanu Reeves", "Lori Petty", "Gary Busey", "John C. McGinley", "James Le Gros", "Bojesse Christopher", "John Philbin", "Anthony Kiedis"],
       "directors": ["Kathryn Bigelow"],
       "runtime": 122,
       "overview": "Un agent du FBI infiltré tente d'attraper un gang de surfeurs qui sont peut-être braqueurs de banque.",
@@ -5479,17 +5593,17 @@
 
       "technicalSpecs": {
       "resolution": "4K",
-      "hdr": "HDR 10",
+      "hdr": "HDR10",
       "audio": "DTS-HD MA 5.1",
       "bitrate": "56 Mbps"
   },
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "categories": ["Années 90", "Films d'action"],
       "country": "États-Unis",
       "added": "2026-08-25"
     },
     {
-      "id": "tt35856133",
+      "id": "tt0126029",
       "title": "Shrek",
       "year": 2001,
       "rating": 7.9,
@@ -5501,7 +5615,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/iB64vpL3dIObOtMZgX3RqdVdQDc.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/kZy4ApKnFhOekGmOlYtauF2xLWq.jpg",
       "altPoster": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSGLUzuP3Tb3xU72I366htWCH6nA0MB9ywyGyakvZDEuw&s",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
       "added": "2026-12-02"
     },
@@ -5518,7 +5632,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/i7UyjfPio0VFHB9rBUZSFyhOoM8.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/qe7ip5bsuGGdrEfkKuXpZoJ0beK.jpg",
       "altPoster": "https://bluraymania.com/cdn/shop/files/obitel-zla-2026-angl-yazyk-4k-uhd-blu-ray-steelbook-348203.jpg?v=1789746638",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "États-Unis",
       "added": "2027-01-22"
     },
@@ -5535,7 +5649,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/wJZPzTWIqw4nNW6IpiGdokG1gxH.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/gKkW9PIJSuyaTWI8wE3BZfjDaTi.jpg",
       "altPoster": "https://4k-ultra-hd.fr/wp-content/uploads/2026/09/trainspotting-4k-steelbook-1.jpg.webp",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "Royaume-Uni",
       "added": "2026-12-09"
     },
@@ -5546,13 +5660,14 @@
       "rating": 7.3,
       "genres": ["Drame", "Comédie", "Satire"],
       "people": ["Tom Cruise", "Sandra Hüller", "Riz Ahmed", "John Goodman", "Emma D'Arcy", "Jesse Plemons", "Sophie Wilde", "Burn Gorman"],
-      "directors": ["Alejandro G. Iñarritu"],
+      "directors": ["Alejandro G. Iñárritu"],
       "runtime": 129,
       "overview": "L'homme le plus puissant du monde se lance dans une mission frénétique pour prouver qu'il est le sauveur de l'humanité avant que le désastre qu'il a déclenché ne détruise tout.",
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/hw3MKgKWk9ZtpsyI3yX8qALXvF.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/oFPWLrz8WK896SvZoY7dfgFeCTU.jpg",
       "altPoster": "https://collectors-junkies.com/wp-content/uploads/2026/09/Digger.jpg",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2027-02-10"
     },
@@ -5569,9 +5684,60 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/AulQiyP2PMQKW5Vm7PviGrFbpPm.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/uD6oPdLVucNUYJDG1g0mJ3Z4PSb.jpg",
       "altPoster": "https://cdn.cultura.com/cdn-cgi/image/width=830/media/pim/13463793_62946256_35f41",
-      "tags": ["4K", "Steelbook"],
+      "tags": ["4K", "steelbook"],
       "country": "Japon",
       "added": "2026-12-04"
+    },
+    {
+      "id": "tt0095016",
+      "title": "Piège de cristal",
+      "year": 1988,
+      "rating": 8.2,
+      "genres": ["Thriller", "Action", "Catastrophe"],
+      "people": ["Bruce Willis", "Alan Rickman", "Bonnie Bedelia", "Reginald VelJohnson", "William Atherton", "Alexander Godunov", "Paul Gleason"],
+      "directors": ["John McTiernan"],
+      "runtime": 132,
+      "overview": "John McClane, un policier de New York, tente de sauver sa femme Holly Gennaro et un groupe d'autres personnes prises en otage par le terroriste allemand Hans Gruber lors d'une fête de Noël au Nakatomi Plaza de Los Angeles.",
+      "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/5FCm14LThmoLbdzwGA9UPyrW3G6.jpg",
+      "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/ivCYDbk75WdqKsUNf2UqLxTMozd.jpg",
+      "altPoster": "https://cdn.chocobonplan.com/medias/130253/die-hard-piege-de-cristal-4k-steelbook-visuel-produit_20261008204905.png",
+      "tags": ["4K", "steelbook"],
+      "country": "États-Unis",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "tt0075148",
+      "title": "Rocky",
+      "year": 1976,
+      "rating": 8.1,
+      "genres": ["Drame", "Sport"],
+      "people": ["Sylvester Stallone", "Talia Shire", "Carl Weathers", "Burt Young", "Burgess Meredith", "Tony Burton", "Jodi Letizia"],
+      "directors": ["John G. Avildsen"],
+      "runtime": 120,
+      "overview": "Un petit boxeur a la chance rare et ultime de se battre contre un champion des poids lourds dans un combat au cours duquel il s'efforce de parcourir la distance pour se respecter.",
+      "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/raayaQ9WTUGolsYHPWc2bGonu58.jpg",
+      "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/6bjPE7AE6pUc4XiE2zsVmvlNQpi.jpg",
+      "altPoster": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVltFOufWErEYGDPruUTveKt3LckK8tIQeT823VprjNX9y6cPsX_pDEI4&s=10",
+      "tags": ["4K", "steelbook"],
+      "country": "États-Unis",
+      "added": "2026-11-25"
+    },
+    {
+      "id": "tt34890576",
+      "title": "Clayface",
+      "year": 2026,
+      "rating": 7.6,
+      "genres": ["Thriller", "Horreur", "Science-fiction"],
+      "people": ["Tom Rhys Harries", "Naomi Ackie", "Max Minghella", "Eddie Marsan", "David Dencik", "Nancy Carroll", "Joshua James"],
+      "directors": ["James Watkins"],
+      "runtime": 108,
+      "overview": "Matt Hagen, star montante d'Hollywood, devient un horrible monstre plein de vengeance lorsque l'ambition scientifique le prive de son identité et de son humanité.",
+      "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/mP4XfTSMBcJgUS9wJLL9xOg1Knv.jpg",
+      "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/rkeppt4zPmqVS6jm1BMnThziSTs.jpg",
+      "altPoster": "https://gruv.ca/cdn/shop/files/1000861316_2_3278.jpg?v=1792780886&width=900",
+      "tags": ["4K", "steelbook"],
+      "country": "États-Unis",
+      "added": "2027-02-24"
     }
   ]
 }

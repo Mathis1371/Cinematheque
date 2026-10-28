@@ -84,7 +84,7 @@ const referenceSagas = {
        "Retour vers le futur": ["Retour vers le futur", "Retour vers le futur II", "Retour vers le futur III"],
        "28 jours plus tard": ["28 jours plus tard", "28 semaines plus tard", "28 ans plus tard", "28 ans plus tard: Le temple des morts"],
        "DCEU": ["Man of Steel", "Batman v Superman: L'aube de la justice", "Suicide Squad", "Wonder Woman", "Aquaman", "Shazam!", "Birds of Prey", "Wonder Woman 1984", "Zack Snyder's Justice League", "The Suicide Squad", "Black Adam", "Shazam! La Rage des Dieux", "The Flash", "Blue Beetle", "Aquaman et le Royaume perdu"],
-       "DCU": ["Superman", "Supergirl"],
+       "DCU": ["Superman", "Supergirl", "Clayface"],
        "Alien": ["Alien", "Aliens, Le Retour", "Alien 3", "Alien : La Résurrection", "Prometheus", "Alien : Covenant", "Alien : Romulus"],
        "Spider-Man": ["Spider-Man", "Spider-Man 2", "Spider-Man 3", "The Amazing Spider-Man", "The Amazing Spider-Man : Le Destin d'un héros", "Spider-Man: Homecoming", "Spider-Man: New Generation", "Spider-Man: Far From Home", "Spider-Man: No Way Home", "Spider-Man: Across the Spider-Verse", "Spider-Man: Brand New Day"],
        "MCU": ["Iron Man", "L'Incroyable Hulk", "Iron Man 2", "Thor", "Captain America : First Avenger", "Avengers", "Iron Man 3", "Thor : Le Monde des ténèbres", "Captain America : Le Soldat de l'hiver", "Les Gardiens de la Galaxie", "Avengers : L'Ère d'Ultron", "Ant-Man", "Captain America : Civil War", "Doctor Strange", "Les Gardiens de la Galaxie Vol.2", "Spider-Man: Homecoming", "Thor : Ragnarok", "Black Panther", 
