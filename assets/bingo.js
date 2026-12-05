@@ -20,6 +20,7 @@ const BINGO = {
 };
 const BTYPES = Object.keys(BINGO);
 const bid = (type, name) => type + '|' + name;
+const bNames = name => REFS.personAliases?.[name] || [name];   // ex. « Joel & Ethan Coen » → les deux frères
 const bhref = (type, name) => `#/bingo/${type}/${encodeURIComponent(name)}`;
 const avCls = type => type === 'sagas' ? ' sq' : type === 'custom' ? ' emo' : '';
 
@@ -53,8 +54,8 @@ function bFind(title) {
 /* ---------- État d'un défi ---------- */
 function bingoState(type, name) {
   const titles = BINGO[type]?.ref()?.[name] || [];
-  const nk = tkey(name);
-  const credited = m => (type === 'actors' ? m.people : m.directors).some(p => tkey(p) === nk);
+  const nks = bNames(name).map(tkey);
+  const credited = m => (type === 'actors' ? m.people : m.directors).some(p => nks.includes(tkey(p)));
   const pick = (cands, ok) => {
     if (type === 'sagas' || type === 'custom') return cands.find(ok) || null;
     // Réalisateurs : on vérifie le crédit. Acteurs : le casting est souvent partiel,
@@ -105,7 +106,8 @@ function confetti() {
 
 /* ---------- Petits gabarits ---------- */
 function bingoAvatar(type, name, st) {
-  if (type === 'sagas') { const u = REFS.sagaPhotos?.[name]; const own = st?.cells.find(c => c.own)?.own; return img([u, own?.poster], name); }
+  // logo de la saga affiché en entier (classe « fit ») ; à défaut, l'affiche d'un film possédé, recadrée
+  if (type === 'sagas') { const u = REFS.sagaPhotos?.[name]; const own = st?.cells.find(c => c.own)?.own; return img([u, own?.poster], name, u ? 'fit' : ''); }
   if (type === 'custom') { const b = S.user.bingos.find(x => x.name === name); return `<div class="bemo">${esc(b?.ic || '🎯')}</div>`; }
   return avatar(name);
 }
@@ -150,7 +152,7 @@ function bBind(redraw) {
 /* Ajout à la wishlist pré-rempli (titre + réalisateur / acteur du défi) */
 function bWish(title, ids) {
   const st = ids.map(bingoFind).filter(Boolean);
-  const d = st.filter(s => s.type === 'directors').map(s => s.name), p = st.filter(s => s.type === 'actors').map(s => s.name);
+  const d = st.filter(s => s.type === 'directors').flatMap(s => bNames(s.name)), p = st.filter(s => s.type === 'actors').flatMap(s => bNames(s.name));
   openEditor(null, { wish: true, prefill: { title, ...(d.length ? { directors: d } : {}), ...(p.length ? { people: p } : {}) } });
 }
 function bShop(title) {
@@ -219,7 +221,7 @@ function renderBingoHub() {
     return `<a class="hub-card" href="#/bingo/${k}"><div class="mosaic">${posters.slice(i * 8, i * 8 + 8).map(m => img([m.poster], '')).join('')}</div>
       <div style="font-size:34px">${b.ic}</div><h3>${b.t}</h3><p>${st.length ? b.d : 'Crée ta propre liste : un studio, un genre, un thème…'}</p>
       ${st.length ? `<div style="margin-top:12px">${bProg(avg, avg === 100)}</div><div class="hub-pills"><span class="pill">${plural(st.length, 'défi')}</span><span class="pill green">${d} complété${d > 1 ? 's' : ''}</span><span class="pill">${avg} % en moyenne</span></div>`
-        : '<div class="hub-pills"><span class="pill red">+ Créer mon premier défi</span></div>'}</a>`;
+        : `<div class="hub-spacer" aria-hidden="true">${bProg(0, false)}</div><div class="hub-pills"><span class="pill red">+ Créer mon premier défi</span></div>`}</a>`;
   }).join('')}</div>
   ${pins.length ? section('★ Épinglés', `<div class="bgrid">${pins.map(s => bCard(s, true)).join('')}</div>`) : ''}
   ${close.length ? section('🔥 Si près du but', `<div class="bgrid">${close.map(s => bCard(s, true)).join('')}</div>`, 'les défis les plus proches du bingo') : ''}
@@ -261,7 +263,7 @@ function renderBingoList(type) {
   if (!BFILTERS[U.f]) U.f = 'all';
   if (!BSORTS[U.sort]) U.sort = 'pct';
   view.innerHTML = `<div class="page wrap bingo-page">
-  <div class="page-head"><div><a href="#/bingo" class="muted" style="font-size:14px">‹ Bingo</a><h1 class="page-title">${b.ic} ${b.t}</h1>
+  <div class="page-head"><div><a href="#/bingo" class="back-link">‹ Bingo</a><h1 class="page-title">${b.ic} ${b.t}</h1>
     <div class="page-sub">${b.d}${all.length ? ` · ${plural(all.length, 'défi')} · ${done} complété${done > 1 ? 's' : ''} · ${avg} % en moyenne` : ''}</div></div>
     ${type === 'custom' ? '<button class="btn primary" id="bNew">+ Créer un défi</button>' : ''}</div>
   ${all.length ? `<div class="toolbar">
@@ -308,13 +310,13 @@ function renderBingoDetail(type, name) {
   const forId = esc(id);
   if (!['all', 'own', 'pend', 'miss'].includes(U.cf)) U.cf = 'all';
 
-  view.innerHTML = `<div class="page wrap bingo-page"><a href="#/bingo/${type}" class="muted" style="font-size:14px">‹ ${b.t}</a>
+  view.innerHTML = `<div class="page wrap bingo-page"><a href="#/bingo/${type}" class="back-link">‹ ${b.t}</a>
   <div class="bdh${s.done ? ' done' : ''}">
     <div class="person-av${avCls(type)}">${bingoAvatar(type, name, s)}</div>
     <div class="info">
       <div class="kick">${b.ic} ${b.one}</div>
       <h1 class="page-title">${esc(name)}</h1>
-      <div class="page-sub">${s.owned} film${s.owned > 1 ? 's' : ''} sur ${s.total} dans la collection${isPerson ? ` · <a class="plink" href="#/personne/${encodeURIComponent(name)}">voir sa page</a>` : ''}</div>
+      <div class="page-sub">${s.owned} film${s.owned > 1 ? 's' : ''} sur ${s.total} dans la collection${isPerson ? ` · <a class="plink" href="#/personne/${encodeURIComponent(bNames(name)[0])}">voir sa page</a>` : ''}</div>
       <div class="bpills"><span class="pill green">✓ ${s.owned} acquis</span>${s.wish ? `<span class="pill purple">🎁 ${s.wish} en wishlist</span>` : ''}${s.soon ? `<span class="pill blue">📅 ${s.soon} à venir</span>` : ''}${miss.length ? `<span class="pill red">✕ ${miss.length} manquant${miss.length > 1 ? 's' : ''}</span>` : ''}${s.owned ? `<span class="pill">👁 ${s.seen} / ${s.owned} vus</span>` : ''}</div>
       ${bStrip(s)}
       <div class="bacts"><button class="btn sm${pinned ? ' on' : ''}" data-pin="${forId}">${pinned ? '★ Épinglé' : '☆ Épingler'}</button>

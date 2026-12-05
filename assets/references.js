@@ -33,7 +33,26 @@ const referenceFilmographies = {
        "Richard Curtis": ["Love Actually", "Good Morning England", "Il était temps"],
        "Jordan Peele": ["Get Out", "Us", "Nope"],
        "James Mangold": ["Copland", "Une vie volée", "Kate et Léopold", "Identity", "Walk the Line", "3h10 pour Yuma", "Night and Day", "Wolverine : Le Combat de l'immortel", "Logan", "Le Mans '66", "Indiana Jones et le Cadran de la destinée", "Un parfait inconnu"],
-       "Zach Cregger": ["Barbare", "Évanouis", "Resident Evil"]
+       "Zach Cregger": ["Barbare", "Évanouis", "Resident Evil"],
+       // — Ajouts octobre 2026 —
+       "James Gunn": ["Horribilis", "Super", "Les Gardiens de la Galaxie", "Les Gardiens de la Galaxie Vol.2", "The Suicide Squad", "Les Gardiens de la Galaxie Vol.3", "Superman"],
+       "Sam Raimi": ["Evil Dead", "Evil Dead 2", "Darkman", "Evil dead 3 : L'armée des ténèbres", "Mort ou Vif", "Un plan simple", "Pour l'amour du jeu", "Intuitions", "Spider-Man", "Spider-Man 2", "Spider-Man 3", "Jusqu'en enfer", "Le Monde fantastique d’Oz", "Doctor Strange in the Multiverse of Madness", "Send Help"],
+       "Todd Phillips": ["Road trip", "Retour à la Fac", "Starsky & Hutch", "L'École des dragueurs", "Very Bad Trip", "Date Limite", "Very Bad Trip 2", "Very Bad Trip 3", "War Dogs", "Joker", "Joker : Folie à deux"],
+       "Martin McDonagh": ["Bons baisers de Bruges", "7 Psychopathes", "3 Billboards : Les Panneaux de la vengeance", "Les Banshees d'Inisherin"],
+       "Michael Mann": ["Le Solitaire", "Le Sixième Sens", "Le Dernier des Mohicans", "Heat", "Révélations", "Ali", "Collatéral", "Miami Vice : Deux Flics à Miami", "Public Enemies", "Hacker", "Ferrari"],
+       "Joel & Ethan Coen": ["Sang pour sang", "Arizona Junior", "Miller's Crossing", "Barton Fink", "Le grand saut", "Fargo", "The Big Lebowski", "O'Brother", "The Barber : L'Homme qui n'était pas là", "Intolérable cruauté", "Ladykillers", "No Country for Old Men", "Burn After Reading", "A Serious Man", "True Grit", "Inside Llewyn Davis", "Ave, César !", "La Ballade de Buster Scruggs"],
+       "M. Night Shyamalan": ["Sixième Sens", "Incassable", "Signes", "Le Village", "La Jeune Fille de l'eau", "Phénomènes", "Le Dernier Maître de l'air", "After Earth", "The Visit", "Split", "Glass", "Old", "Knock at the Cabin", "Trap"],
+       "Clint Eastwood": ["L'Homme des hautes plaines", "Josey Wales : hors-la-loi", "Pale Rider, le cavalier solitaire", "Impitoyable", "Un Monde parfait", "Sur la route de Madison", "Les Pleins Pouvoirs", "Space Cowboys", "Mystic River", "Million Dollar Baby", "Mémoires de nos pères", "Lettres d'Iwo Jima", "L'Échange", "Gran Torino", "Invictus", "J. Edgar", "American Sniper", "Sully", "La Mule", "Le cas Richard Jewell", "Juré n°2"],
+       "Thomas Vinterberg": ["The Celebration", "La Chasse", "Loin de la foule déchaînée", "Drunk"],
+       "Nicolas Winding Refn": ["Pusher", "Pusher II : Du sang sur les mains", "Bronson", "Le Guerrier silencieux, Valhalla Rising", "Drive", "Only God Forgives", "The Neon Demon"],
+       "Darren Aronofsky": ["Pi", "Requiem for a Dream", "The Fountain", "The Wrestler", "Black Swan", "Noé", "mother !", "The Whale", "Pris au piège - Caught Stealing"],
+       "Yorgos Lanthimos": ["Canine", "The Lobster", "Mise à mort du cerf sacré", "La Favorite", "Pauvres créatures", "Kinds of Kindness", "Bugonia"],
+       "Luca Guadagnino": ["A Bigger Splash", "Call Me by Your Name", "Suspiria", "Bones and All", "Challengers", "Queer"],
+       "Josh Safdie": ["Good Time", "Uncut Gems", "Marty Supreme"],
+       "Kathryn Bigelow": ["Aux frontières de l'aube", "Point Break", "Strange Days", "K-19 : Le Piège des profondeurs", "Démineurs", "Zero Dark Thirty", "Detroit", "A House of Dynamite"],
+       "John McTiernan": ["Predator", "Piège de cristal", "À la poursuite d'Octobre Rouge", "Last Action Hero", "Une Journée en enfer", "Thomas Crown", "Le 13ème Guerrier", "Rollerball", "Basic"],
+       "Sergio Leone": ["Pour une poignée de dollars", "…Et pour quelques dollars de plus", "Le Bon, la Brute et le Truand", "Il était une fois dans l'Ouest", "Il était une fois… la révolution", "Il était une fois en Amérique"],
+       "Hayao Miyazaki": ["Le Château de Cagliostro", "Nausicaä de la vallée du vent", "Le Château dans le ciel", "Mon voisin Totoro", "Kiki la petite sorcière", "Porco Rosso", "Princesse Mononoké", "Le Voyage de Chihiro", "Le Château ambulant", "Ponyo sur la falaise", "Le Vent se lève", "Le Garçon et le Héron"]
    };
 
 const directorPhotos = {
@@ -70,7 +89,26 @@ const directorPhotos = {
        "Richard Curtis": "https://media.themoviedb.org/t/p/w440_and_h660_face/dLhFfcHJvOLzzykO3LYkinXJUA1.jpg",
        "Jordan Peele": "https://media.themoviedb.org/t/p/w440_and_h660_face/kFUKn5g3ebpyZ3CSZZZo2HFWRNQ.jpg",
        "James Mangold": "https://media.themoviedb.org/t/p/w440_and_h660_face/pk0GDjn99crNwR4qgCCEokDYd71.jpg",
-       "Zach Cregger": "https://media.themoviedb.org/t/p/w600_and_h900_face/bpFGFfWYIrZVK7WjwkVLwIoMKEb.jpg"
+       "Zach Cregger": "https://media.themoviedb.org/t/p/w600_and_h900_face/bpFGFfWYIrZVK7WjwkVLwIoMKEb.jpg",
+       // — Ajouts octobre 2026 —
+       "James Gunn": "https://media.themoviedb.org/t/p/w440_and_h660_face/pnKqZub3IlKYbyH9RRTMDOoqEn0.jpg",
+       "Sam Raimi": "https://media.themoviedb.org/t/p/w440_and_h660_face/8gssvwiPrFRuFRlr5ruKx68k1Jl.jpg",
+       "Todd Phillips": "https://media.themoviedb.org/t/p/w440_and_h660_face/A6FPht87DiqXzp456WjakLi2AtP.jpg",
+       "Martin McDonagh": "https://media.themoviedb.org/t/p/w440_and_h660_face/pyDaAVKa8akTLHXzeTyF8oGymXN.jpg",
+       "Michael Mann": "https://media.themoviedb.org/t/p/w440_and_h660_face/gxhquWenkJTLuZpeWEKFzxCKXxz.jpg",
+       "Joel & Ethan Coen": "https://media.themoviedb.org/t/p/w440_and_h660_face/rgVaJNkZCgMarUcZuUAsVfXMWk3.jpg",
+       "M. Night Shyamalan": "https://media.themoviedb.org/t/p/w440_and_h660_face/tOhFWjauKvJgjCVLJFnhbBCZuxZ.jpg",
+       "Clint Eastwood": "https://media.themoviedb.org/t/p/w440_and_h660_face/8TwdCfeOZH7ucRlfLZ6wObxa7cO.jpg",
+       "Thomas Vinterberg": "https://media.themoviedb.org/t/p/w440_and_h660_face/1lChKBPVLqbn7Kl8lHghybBVzgw.jpg",
+       "Nicolas Winding Refn": "https://media.themoviedb.org/t/p/w440_and_h660_face/o1PZZaqPbYt6f6e8PJkES73QKTG.jpg",
+       "Darren Aronofsky": "https://media.themoviedb.org/t/p/w440_and_h660_face/tOjz8mVI2HeQBvU6KNjIExMBsXL.jpg",
+       "Yorgos Lanthimos": "https://media.themoviedb.org/t/p/w440_and_h660_face/dvtv8eV1O8Fl385ctOu3sqO2PbD.jpg",
+       "Luca Guadagnino": "https://media.themoviedb.org/t/p/w440_and_h660_face/A9n74Q8UvDZJkGo04KCC0oER6Qx.jpg",
+       "Josh Safdie": "https://media.themoviedb.org/t/p/w440_and_h660_face/dLvuuFc3kqIsixbZKDOGx9HTalP.jpg",
+       "Kathryn Bigelow": "https://media.themoviedb.org/t/p/w440_and_h660_face/ee1zr5G7L54lvtjGCD2JUyyk4UX.jpg",
+       "John McTiernan": "https://media.themoviedb.org/t/p/w440_and_h660_face/yVfDkVbgQHD1A7JSV8Z47EjB1mU.jpg",
+       "Sergio Leone": "https://media.themoviedb.org/t/p/w440_and_h660_face/2576qoW8l9Z1nKGM10ar60aIwUu.jpg",
+       "Hayao Miyazaki": "https://media.themoviedb.org/t/p/w440_and_h660_face/ouhjt9KugzhWtdEyBPipihB3ic8.jpg"
    };
 
 const referenceSagas = {
@@ -92,8 +130,11 @@ const referenceSagas = {
        "Dragons": ["Dragons", "Dragons 2", "Dragons 3 : Le Monde caché", "Dragons (2025)"],
        "007 Daniel Craig": ["Casino Royale", "Quantum of Solace", "Skyfall", "Spectre", "Mourir peut attendre"],
        "Pixar": ["Toy Story", "1001 pattes", "Toy Story 2", "Monstres & Cie", "Le Monde de Nemo", "Les Indestructibles", "Cars", "Ratatouille", "WALL·E", "Là-haut", "Toy Story 3", "Cars 2", "Rebelle", "Monstres Academy", "Vice-versa", "Le Voyage d'Arlo", "Le Monde de Dory", "Cars 3", "Coco", "Les Indestructibles 2", "Toy Story 4", "En avant", "Soul", "Luca", "Alerte Rouge", "Buzz l'Éclair", "Élémentaire", "Vice-versa 2", "Elio", "Jumpers", "Toy Story 5"],
-       "Mad Max": ["Mad Max", "Mad Max 2 : Le Défi", "Mad Max : Au-delà du dôme du tonnerre", "Mad Max: Fury Road", "Furiosa : Une saga Mad Max"]
-
+       "Mad Max": ["Mad Max", "Mad Max 2 : Le Défi", "Mad Max : Au-delà du dôme du tonnerre", "Mad Max: Fury Road", "Furiosa : Une saga Mad Max"],
+       // — Ajouts octobre 2026 —
+       "Avatar": ["Avatar", "Avatar : La Voie de l'eau", "Avatar: De feu et de cendres"],
+       "Avengers": ["Avengers", "Avengers : L'Ère d'Ultron", "Avengers : Infinity War", "Avengers : Endgame", "Avengers : Doomsday"],
+       "Shrek": ["Shrek", "Shrek 2", "Shrek le troisième", "Shrek 4 : Il était une fin"]
    };
 
 const sagaPhotos = {
@@ -114,7 +155,11 @@ const sagaPhotos = {
        "Dragons": "https://comptoirdugeek.com/cdn/shop/files/Dragons_Dreamworks.png?v=1683806082&width=1500",
        "007 Daniel Craig": "https://i.pinimg.com/736x/40/96/0c/40960ca230dc29c2ca8c38c3ac7cf233.jpg",
        "Pixar": "https://img.icons8.com/androidL/1200/pixar.jpg",
-       "Mad Max": "https://i.pinimg.com/564x/20/c7/cc/20c7cc2d93399fc95f37bde1967682e2.jpg"
+       "Mad Max": "https://i.pinimg.com/564x/20/c7/cc/20c7cc2d93399fc95f37bde1967682e2.jpg",
+       // — Ajouts octobre 2026 —
+       "Avatar": "https://media.themoviedb.org/t/p/w500/uO2yU3QiGHvVp0L5e5IatTVRkYk.jpg",
+       "Avengers": "https://media.themoviedb.org/t/p/w500/qvWDDPlo2MT7YCU4NSVxCgStxqu.jpg",
+       "Shrek": "https://media.themoviedb.org/t/p/w500/qNHZMe92A7Pyl46qUH29hVOtbSK.jpg"
    };
 
 const referenceActors = {
@@ -139,7 +184,29 @@ const referenceActors = {
        "Jack Nicholson": ["Easy Rider", "Chinatown", "Vol au-dessus d'un nid de coucouc", "Shining", "Tendres passions", "Les Sorcières d'Eastwick", "Batman", "Des hommes d'honneur", "Wolf", "Mars Attacks!", "Pour le pire et pour le meilleur", "The Pledge", "Monsieur Schmidt", "Self Control", "Tout peut arriver", "Les Infiltrés", "Sans plus attendre", "Comment savoir"],
        "Timothée Chalamet": ["Interstellar", "Call Me by Your Name", "Lady Bird", "Hostiles", "My Beautiful Boy", "Un jour de pluie à New York", "Le Roi", "Les Filles du docteur March", "The French Dispatch", "Dune : Première Partie", "Don't Look Up", "Bones and All", "Wonka", "Dune : Deuxième Partie", "Un parfait inconnu", "Marty Supreme"],
        "Josh Brolin": ["Les Goonies", "Mimic", "Planète terreur", "No Country for Old Men", "Dans la vallée d'Elah", "American Gangster", "W., l'improbable président", "Harvey Milk", "Vous allez rencontrer un bel et sombre inconnu", "True Grit", "Men in Black 3", "Gangster Squad", "Last Days of Summer", "Sin City : J'ai tué pour elle", "Inherent Vice", "Sicario", "Everest", "Ave, César !", "Line of fire", "Avengers: Infinity War", "Deadpool 2", "Sicario : La Guerre des cartels", "Avengers: Endgame", "Dune : Première Partie", "Dune : Deuxième Partie", "Évanouis", "Wake up dead man: Une histoire à couteaux tirés", "Running Man", "The Dog Stars"],
-       "Scarlett Johansson": ["The Barber: L'Homme qui n'était pas là;", "Ghost World", "Lost in Translation", "La jeune fille à la perle", "Match Point", "The Island", "Scoop", "Le Prestige", "Le journal d'une baby-sitter", "Deux Sœurs pour un roi", "Vicky Cristina Barcelona", "Ce que pensent les hommes", "Iron Man 2", "Nouveau départ", "Avengers", "Hitchcock", "Don Jon", "Under the Skin", "Her", "Chef", "Captain America : Le Soldat de l'hiver", "Lucy", "Avengers : L'Ère d'Ultron", "Ave, César !", "Le Livre de la jungle", "Captain America : Civil War", "Ghost in the Shell", "Avengers : Infinity War", "Avengers : Endgame", "Marriage Story", "Jojo Rabbit", "Black Widow", "Asteroid City", "To the Moon", "The Phoenician Scheme", "Jurassic World: Renaissance", "Paper Tiger"]
+       "Scarlett Johansson": ["The Barber: L'Homme qui n'était pas là;", "Ghost World", "Lost in Translation", "La jeune fille à la perle", "Match Point", "The Island", "Scoop", "Le Prestige", "Le journal d'une baby-sitter", "Deux Sœurs pour un roi", "Vicky Cristina Barcelona", "Ce que pensent les hommes", "Iron Man 2", "Nouveau départ", "Avengers", "Hitchcock", "Don Jon", "Under the Skin", "Her", "Chef", "Captain America : Le Soldat de l'hiver", "Lucy", "Avengers : L'Ère d'Ultron", "Ave, César !", "Le Livre de la jungle", "Captain America : Civil War", "Ghost in the Shell", "Avengers : Infinity War", "Avengers : Endgame", "Marriage Story", "Jojo Rabbit", "Black Widow", "Asteroid City", "To the Moon", "The Phoenician Scheme", "Jurassic World: Renaissance", "Paper Tiger"],
+       // — Ajouts octobre 2026 —
+       "Samuel L. Jackson": ["Do the Right Thing", "Les Affranchis", "Jurassic Park", "True Romance", "Pulp Fiction", "Une Journée en enfer", "Le Droit de tuer ?", "Jackie Brown", "Négociateur", "Star Wars, épisode I : La Menace fantôme", "Incassable", "Star Wars, épisode II : L'Attaque des clones", "Kill Bill: Volume II", "Les Indestructibles", "Star Wars, épisode III : La Revanche des Sith", "Iron Man", "Inglourious Basterds", "Django Unchained", "Avengers", "Captain America : Le Soldat de l'hiver", "Kingsman : Services secrets", "Avengers : L'Ère d'Ultron", "Les 8 Salopards", "Kong : Skull Island", "Avengers : Infinity War", "Glass", "Captain Marvel", "Avengers : Endgame", "Spider-Man: Far from Home"],
+       "Willem Dafoe": ["Platoon", "Mississippi Burning", "La Dernière Tentation du Christ", "Sailor et Lula", "Le Patient anglais", "Les Anges de Boston", "American Psycho", "L'Ombre du vampire", "Spider-Man", "Le Monde de Nemo", "Spider-Man 2", "Aviator", "La Vie aquatique", "Inside Man : L'Homme de l'intérieur", "Spider-Man 3", "Fantastic Mr. Fox", "The Grand Budapest Hotel", "John Wick", "The Florida Project", "At Eternity's Gate", "The Lighthouse", "Zack Snyder's Justice League", "The French Dispatch", "Nightmare Alley", "Spider-Man: No Way Home", "The Northman", "Pauvres créatures", "Kinds of Kindness", "Beetlejuice Beetlejuice", "Nosferatu"],
+       "Bradley Cooper": ["Very Bad Trip", "Limitless", "Very Bad Trip 2", "Happiness Therapy", "The Place Beyond the Pines", "American Bluff", "Very Bad Trip 3", "Les Gardiens de la Galaxie", "American Sniper", "À vif !", "Joy", "War Dogs", "Les Gardiens de la Galaxie Vol.2", "A Star is Born", "Avengers : Infinity War", "La Mule", "Avengers : Endgame", "Nightmare Alley", "Licorice Pizza", "Les Gardiens de la Galaxie Vol.3", "Maestro", "Superman"],
+       "Tom Holland": ["The Impossible", "Locke", "Au cœur de l'Océan", "Captain America : Civil War", "The Lost City of Z", "Spider-Man: Homecoming", "Avengers : Infinity War", "Avengers : Endgame", "Spider-Man: Far from Home", "Les Incognitos", "En avant", "Le Diable, tout le temps", "Cherry", "Chaos Walking", "Spider-Man: No Way Home", "Uncharted", "L'Odyssée", "Spider-Man: Brand New Day"],
+       "Michael Caine": ["Zoulou", "L'or se barre", "La Loi du milieu", "Le Limier", "L'homme qui voulut être roi", "Un pont trop loin", "Pulsions", "Hannah et ses sœurs", "Noël chez les Muppets", "L'Œuvre de Dieu, la part du diable", "Un américain bien tranquille", "Batman Begins", "Les Fils de l'homme", "Le Prestige", "The Dark Knight", "Inception", "Cars 2", "The Dark Knight Rises", "Insaisissables", "Interstellar", "Kingsman : Services secrets", "Youth", "Dunkerque", "Tenet"],
+       "Natalie Portman": ["Léon", "Heat", "Beautiful Girls", "Tout le monde dit I love you", "Mars Attacks!", "Star Wars, épisode I : La Menace fantôme", "Star Wars, épisode II : L'Attaque des clones", "Retour à Cold Mountain", "Garden State", "Closer, entre adultes consentants", "Star Wars, épisode III : La Revanche des Sith", "V pour Vendetta", "À bord du Darjeeling Limited", "Deux sœurs pour un roi", "Black Swan", "Sex Friends", "Thor", "Thor : Le Monde des ténèbres", "Jackie", "Annihilation", "Avengers : Endgame", "Thor : Love and Thunder", "May December"],
+       "Zendaya": ["The Greatest Showman", "Spider-Man: Homecoming", "Spider-Man: Far from Home", "Malcolm & Marie", "Space Jam : Nouvelle Ère", "Dune : Première Partie", "Spider-Man: No Way Home", "Dune : Deuxième Partie", "Challengers", "The Drama", "L'Odyssée", "Spider-Man: Brand New Day"],
+       "Emma Stone": ["SuperGrave", "Bienvenue à Zombieland", "Easy Girl", "Crazy, Stupid, Love", "La Couleur des sentiments", "The Amazing Spider-Man", "Gangster Squad", "Les Croods", "The Amazing Spider-Man : Le Destin d'un héros", "Birdman ou (La Surprenante vertu de l'ignorance)", "Magic in the Moonlight", "L’Homme irrationnel", "La La Land", "Battle of the Sexes", "La Favorite", "Retour à Zombieland", "Cruella", "Pauvres créatures", "Kinds of Kindness", "Eddington", "Bugonia"],
+       "Morgan Freeman": ["Glory", "Miss Daisy et son chauffeur", "Robin des Bois, prince des voleurs", "Impitoyable", "Les Évadés", "Seven", "Le Collectionneur", "Amistad", "Deep Impact", "Bruce tout-puissant", "Million Dollar Baby", "Batman Begins", "La Guerre des mondes", "Slevin", "Gone Baby Gone", "Sans plus attendre", "The Dark Knight", "Wanted : Choisis ton destin", "Invictus", "Red", "The Dark Knight Rises", "Oblivion", "Insaisissables", "Lucy"],
+       "Florence Pugh": ["The Young Lady", "Outlaw King : Le Roi hors-la-loi", "Les Filles du docteur March", "Midsommar", "Une Famille sur le Ring", "Black Widow", "Don't Worry Darling", "The Wonder", "Le Chat Potté 2 : la dernière quête", "Oppenheimer", "A Good Person", "Dune : Deuxième Partie", "L'Amour au présent", "Thunderbolts*", "Spider-Man: Brand New Day"],
+       "Tom Hardy": ["La Chute du faucon noir", "Star Trek: Nemesis", "Layer Cake", "Marie-Antoinette", "RockNRolla", "Bronson", "Inception", "Warrior", "La Taupe", "Des hommes sans loi", "The Dark Knight Rises", "Locke", "Quand vient la nuit", "Mad Max: Fury Road", "Legend", "The Revenant", "Dunkerque", "Venom", "Venom : Let There Be Carnage", "The Bikeriders", "Venom : The Last Dance", "Ravage"],
+       "Margot Robbie": ["Il était temps", "Le Loup de Wall Street", "Diversion", "Suicide Squad", "Tarzan", "Moi, Tonya", "Marie Stuart, reine d'Écosse", "Once Upon a Time in... Hollywood", "Scandale", "Birds of Prey et la fantabuleuse histoire de Harley Quinn", "The Suicide Squad", "Babylon", "Amsterdam", "Barbie", "Asteroid City", "Hurlevent"],
+       "Javier Bardem": ["En chair et en os", "Mar adentro", "Collatéral", "Les Fantômes de Goya", "No Country for Old Men", "Vicky Cristina Barcelona", "Biutiful", "Mange, prie, aime", "Skyfall", "Cartel", "Pirates des Caraïbes : La Vengeance de Salazar", "mother !", "Everybody Knows", "Dune : Première Partie", "La Petite Sirène", "Dune : Deuxième Partie", "F1"],
+       "Kirsten Dunst": ["Entretien avec un vampire", "Les Quatre Filles du docteur March", "Jumanji", "Small Soldiers", "Virgin Suicides", "American Girls", "Spider-Man", "Le Sourire de Mona Lisa", "Eternal Sunshine of the Spotless Mind", "Spider-Man 2", "Rencontres à Elizabethtown", "Marie-Antoinette", "Spider-Man 3", "Melancholia", "Sur la route", "Midnight Special", "Les Figures de l'ombre", "Les Proies", "The Power of the Dog", "Civil War", "Roofman"],
+       "Mads Mikkelsen": ["Pusher", "Pusher II : Du sang sur les mains", "Le Roi Arthur", "Casino Royale", "After the Wedding", "Le Guerrier silencieux, Valhalla Rising", "Le Choc des Titans", "Les Trois Mousquetaires", "Royal Affair", "La Chasse", "Doctor Strange", "Rogue One", "Arctic", "Polar", "Drunk", "Riders of Justice", "Les Animaux fantastiques : Les Secrets de Dumbledore", "Indiana Jones et le Cadran de la destinée", "King's Land"],
+       "Emily Blunt": ["Le Diable s'habille en Prada", "La Guerre selon Charlie Wilson", "Sunshine Cleaning", "Victoria : Les Jeunes Années d'une reine", "Wolfman", "L'Agence", "Looper", "Edge of Tomorrow", "Into the Woods : Promenons-nous dans les bois", "Sicario", "La Fille du train", "Sans un bruit", "Le retour de Mary Poppins", "Sans un bruit 2", "Jungle Cruise", "Oppenheimer", "The Fall Guy", "Smashing Machine", "Le Diable s'habille en Prada 2", "Disclosure Day"],
+       "Jodie Foster": ["Alice n'est plus ici", "Taxi Driver", "Les Accusés", "Le silence des agneaux", "Maverick", "Nell", "Contact", "Anna et le roi", "Panic Room", "Un long dimanche de fiançailles", "Flight Plan", "Inside Man : L'Homme de l'intérieur", "À vif", "Carnage", "Elysium", "Désigné coupable", "Insubmersible"],
+       "Jesse Plemons": ["Paul", "Battleship", "The Master", "Le Pont des espions", "Barry Seal - American Traffic", "Pentagon Papers", "Hostiles", "Game Night", "Vice", "El Camino : Un film \"Breaking Bad\"", "The Irishman", "Je veux juste en finir", "Judas and the Black Messiah", "The Power of the Dog", "Jungle Cruise", "Killers of the Flower Moon", "Civil War", "Kinds of Kindness", "Bugonia", "Digger"],
+       "Vincent Cassel": ["La Haine", "Elizabeth", "Jeanne d'Arc", "Les Rivières pourpres", "Le Pacte des loups", "Shrek", "Irréversible", "Ocean's Twelve", "Les Promesses de l'ombre", "Ocean’s 13", "L'Instinct de mort", "L'Ennemi public n° 1", "Black Swan", "A Dangerous Method", "Trance", "Jason Bourne"],
+       "Anya Taylor-Joy": ["The Witch", "Morgane", "Split", "Le Secret des Marrowbone", "Glass", "Emma.", "Les Nouveaux Mutants", "Last Night in Soho", "The Northman", "Le Menu", "Amsterdam", "Super Mario Bros., le film", "Dune : Deuxième partie", "Furiosa : Une saga Mad Max", "The Gorge", "Super Mario Galaxy, le film"],
+       "Austin Butler": ["The Dead Don't Die", "Once Upon a Time in... Hollywood", "Elvis", "Dune : Deuxième Partie", "The Bikeriders", "Eddington", "Pris au piège - Caught Stealing"]
    };
 
 const actorPhotos = {
@@ -164,6 +231,32 @@ const actorPhotos = {
        "Jack Nicholson": "https://media.themoviedb.org/t/p/w440_and_h660_face/sX2eryfpUdlGsZOzoDlszmQYyPP.jpg",
        "Timothée Chalamet": "https://media.themoviedb.org/t/p/w440_and_h660_face/axENiFIrSz5B7UuWkMT7PDe7CaO.jpg",
        "Josh Brolin": "https://media.themoviedb.org/t/p/w440_and_h660_face/jz8gDYozhRC2Ymd38ydPsW7wm49.jpg",
-       "Scarlett Johansson": "https://media.themoviedb.org/t/p/w440_and_h660_face/9cFuXISrk0jRfPCUCD4qOJGwYpV.jpg"
+       "Scarlett Johansson": "https://media.themoviedb.org/t/p/w440_and_h660_face/9cFuXISrk0jRfPCUCD4qOJGwYpV.jpg",
+       // — Ajouts octobre 2026 —
+       "Samuel L. Jackson": "https://media.themoviedb.org/t/p/w440_and_h660_face/AiAYAqwpM5xmiFrAIeQvUXDCVvo.jpg",
+       "Willem Dafoe": "https://media.themoviedb.org/t/p/w440_and_h660_face/ui8e4sgZAwMPi3hzEO53jyBJF9B.jpg",
+       "Bradley Cooper": "https://media.themoviedb.org/t/p/w440_and_h660_face/5Dhy50qOMOHfR1NZifKIfffjV9X.jpg",
+       "Tom Holland": "https://media.themoviedb.org/t/p/w440_and_h660_face/5OK84Wn1bIEIThFKcVoaN087mLj.jpg",
+       "Michael Caine": "https://media.themoviedb.org/t/p/w440_and_h660_face/bVZRMlpjTAO2pJK6v90buFgVbSW.jpg",
+       "Natalie Portman": "https://media.themoviedb.org/t/p/w440_and_h660_face/edPU5HxncLWa1YkgRPNkSd68ONG.jpg",
+       "Zendaya": "https://media.themoviedb.org/t/p/w440_and_h660_face/qGkBlyn1AwQpuFnRARMRwj0iHZp.jpg",
+       "Emma Stone": "https://media.themoviedb.org/t/p/w440_and_h660_face/ak2Y9wOI3wi2pNQU6OWSvVvWPj5.jpg",
+       "Morgan Freeman": "https://media.themoviedb.org/t/p/w440_and_h660_face/905k0RFzH0Kd6gx8oSxRdnr6FL.jpg",
+       "Florence Pugh": "https://media.themoviedb.org/t/p/w440_and_h660_face/1QfiLnofJFlOJOLCWaxyDpIN03v.jpg",
+       "Tom Hardy": "https://media.themoviedb.org/t/p/w440_and_h660_face/d81K0RH8UX7tZj49tZaQhZ9ewH.jpg",
+       "Margot Robbie": "https://media.themoviedb.org/t/p/w440_and_h660_face/euDPyqLnuwaWMHajcU3oZ9uZezR.jpg",
+       "Javier Bardem": "https://media.themoviedb.org/t/p/w440_and_h660_face/zfRID0jx8DKBluPGU9xtk9sZWUt.jpg",
+       "Kirsten Dunst": "https://media.themoviedb.org/t/p/w440_and_h660_face/yhLKGjuiMMdbGnFrR8AREkCZcVF.jpg",
+       "Mads Mikkelsen": "https://media.themoviedb.org/t/p/w440_and_h660_face/AsX4bdvZ8UCayWTmAf9lAqOA8V7.jpg",
+       "Emily Blunt": "https://media.themoviedb.org/t/p/w440_and_h660_face/5nCSG5TL1bP1geD8aaBfaLnLLCD.jpg",
+       "Jodie Foster": "https://media.themoviedb.org/t/p/w440_and_h660_face/5emVgsLFlU6SmeBIFsF2Y7aqwtG.jpg",
+       "Jesse Plemons": "https://media.themoviedb.org/t/p/w440_and_h660_face/og4I51GsuwohdPgoELOHVMMqMre.jpg",
+       "Vincent Cassel": "https://media.themoviedb.org/t/p/w440_and_h660_face/ivUQfhn5olOmR5hthN8C8GThBV4.jpg",
+       "Anya Taylor-Joy": "https://media.themoviedb.org/t/p/w440_and_h660_face/qYNofOjlRke2MlJVihmJmEdQI4v.jpg",
+       "Austin Butler": "https://media.themoviedb.org/t/p/w440_and_h660_face/atdAs4pFGjUQ4m2W8kJYly7N6cC.jpg"
    };
-window.REFS={referenceFilmographies,directorPhotos,referenceSagas,sagaPhotos,referenceActors,actorPhotos};
+/* Défis à plusieurs noms : le défi est crédité si l'un des noms figure au générique */
+const personAliases = {
+       "Joel & Ethan Coen": ["Joel Coen", "Ethan Coen"]
+   };
+window.REFS={referenceFilmographies,directorPhotos,referenceSagas,sagaPhotos,referenceActors,actorPhotos,personAliases};

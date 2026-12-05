@@ -226,7 +226,8 @@ document.addEventListener('error', e => {
   const t = e.target;
   if (t.tagName !== 'IMG' || !t.classList.contains('img')) return;
   const fb = (t.dataset.fb || '').split('|').filter(Boolean);
-  if (fb.length) { t.removeAttribute('srcset'); t.dataset.fb = fb.slice(1).join('|'); t.src = fb[0]; }
+  // « fit » = photo d'édition / logo affichée en entier : l'image de secours (affiche) reprend le cadrage normal
+  if (fb.length) { t.removeAttribute('srcset'); t.classList.remove('fit'); t.dataset.fb = fb.slice(1).join('|'); t.src = fb[0]; }
   else { t.parentNode && t.parentNode.classList.remove('skel'); t.outerHTML = t.dataset.ph || ph(t.alt); }
 }, true);
 /* Les images TMDB existent en plusieurs tailles : on charge celle qui correspond à l'affichage
@@ -571,6 +572,7 @@ function renderCatalog(scope) {
     <div class="page-head"><div><h1 class="page-title">${isWish ? 'Wishlist' : 'Ma collection'}</h1>
       <div class="page-sub">${isWish ? `${plural(base.length, 'film')} convoité${base.length > 1 ? 's' : ''} · ${base.filter(m => m.steel).length} en steelbook` : `${plural(base.length, 'film')} · ${base.filter(m => m.fmt === '4K').length} en 4K · ${base.filter(m => isSeen(m)).length} vus`}</div></div>
       <div style="display:flex;gap:8px"><button class="btn" id="catRandom">${ICON.dice} Au hasard</button><button class="btn primary" id="catAdd">+ Ajouter</button></div></div>
+    ${isWish ? '<div id="wDash"></div>' : ''}
     <div class="toolbar">
       <div class="field">${ICON.search}<input class="input" id="q" type="search" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Titre, réalisateur, acteur, genre…" value="${esc(f.q)}" autocomplete="off"></div>
       <button class="btn" id="fToggle">${ICON.filter} Filtres <span id="fCount"></span></button>
@@ -647,10 +649,10 @@ function groupHTML(res, f, scope) {
 function tableHTML(res, scope, f) {
   const own = scope !== 'wish';
   const th = (s, l, cls = '') => `<th data-s="${s}" class="${cls}">${l}${f.sort === s ? (f.dir === 'asc' ? ' ↑' : ' ↓') : ''}</th>`;
-  return `<div class="table-wrap"><table class="table"><thead><tr><th></th>${th('title', 'Titre')}${th('year', 'Année')}<th class="hide-sm">Réalisation</th>${th('runtime', 'Durée', 'hide-sm')}<th>Édition</th>${th('rating', 'Note')}${own ? th('mine', 'Ma note', 'hide-sm') + th('price', 'Prix', 'hide-sm') + th('value', 'Valeur', 'hide-sm') + '<th>Vu</th>' : th('prio', 'Priorité') + '<th class="hide-sm">Prix estimé</th>'}</tr></thead>
+  return `<div class="table-wrap"><table class="table"><thead><tr><th></th>${th('title', 'Titre')}${th('year', 'Année')}<th class="hide-sm">Réalisation</th>${th('runtime', 'Durée', 'hide-sm')}<th>Édition</th>${th('rating', 'Note')}${own ? th('mine', 'Ma note', 'hide-sm c') + th('price', 'Prix', 'hide-sm num') + th('value', 'Valeur', 'hide-sm num') + '<th class="c">Vu</th>' : th('prio', 'Priorité') + '<th class="hide-sm num">Prix estimé</th>'}</tr></thead>
   <tbody data-ctx>${res.map(m => `<tr data-k="${esc(m.key)}"><td><div class="thumb">${img(posterSrc(m, SZ.thumb), m.title)}</div></td><td class="t">${esc(m.title)}</td><td>${m.year || ''}</td><td class="hide-sm muted">${esc(m.directors.join(', '))}</td><td class="hide-sm muted">${fmtRt(m.runtime)}</td>
-  <td>${m.fmt ? `<span class="pill ${m.fmt === '4K' ? 'k4' : 'br'}">${m.fmt}</span> ` : ''}${m.steel ? '<span class="pill steel">Steel</span>' : ''}</td><td class="rating">${m.rating ? '★ ' + m.rating : ''}</td>
-  ${own ? `<td class="hide-sm" style="color:var(--gold)">${myRating(m) || ''}</td><td class="hide-sm">${m.price != null ? money(m.price, 2) : ''}</td><td class="hide-sm">${m.value != null ? money(m.value, 0) : ''}</td><td>${isSeen(m) ? '<span style="color:var(--green)">●</span>' : '<span class="dim">○</span>'}</td>` : (typeof prioBtns === 'function' ? `<td>${prioBtns(m)}</td><td class="hide-sm muted">${(p => (p.est ? '≈ ' : '🎯 ') + money(p.v))(wishPrice(m))}</td>` : '<td></td><td></td>')}</tr>`).join('')}</tbody></table></div>`;
+  <td class="ed"><div class="eds">${m.fmt ? `<span class="pill ${m.fmt === '4K' ? 'k4' : 'br'}">${m.fmt}</span>` : ''}${m.steel ? '<span class="pill steel">Steel</span>' : ''}</div></td><td class="rating">${m.rating ? '★ ' + m.rating : ''}</td>
+  ${own ? `<td class="hide-sm c" style="color:var(--gold)">${myRating(m) || ''}</td><td class="hide-sm num">${m.price != null ? money(m.price, 2) : ''}</td><td class="hide-sm num">${m.value != null ? money(m.value, 0) : ''}</td><td class="c">${isSeen(m) ? '<span style="color:var(--green)">●</span>' : '<span class="dim">○</span>'}</td>` : (typeof prioBtns === 'function' ? `<td>${prioBtns(m)}</td><td class="hide-sm muted num">${(p => (p.est ? '≈ ' : '🎯 ') + money(p.v))(wishPrice(m))}</td>` : '<td></td><td></td>')}</tr>`).join('')}</tbody></table></div>`;
 }
 
 /* ==========================================================
@@ -688,7 +690,7 @@ function renderSteel() {
     <div class="steel-head"><div style="position:relative"><h1 class="page-title">Steelbooks</h1><div class="page-sub">Les boîtiers métal, côté face. ${val ? `Valeur estimée de la vitrine : <b style="color:#dfe6ee">${money(val)}</b>` : ''}</div></div>
       <div class="steel-stats">${[['all', 'Total'], ['owned', 'Possédés'], ['soon', 'À venir'], ['wish', 'Wishlist']].map(([k, l]) => `<button class="steel-stat${fl === k ? ' on' : ''}" data-sf="${k}"><b>${cnt[k]}</b><span>${l}</span></button>`).join('')}</div></div>
     ${groups.size ? `<div class="sgrid" data-ctx>${[...groups.values()].map(g => { const m = g[0]; const [c, l] = lab[m.status]; return `
-      <div class="scard" data-k="${esc(m.key)}"><div class="in"><div class="pp skel">${img([m.alt, tm(m.poster, 'w342'), m.poster, m.land], m.title)}</div>
+      <div class="scard" data-k="${esc(m.key)}"><div class="in"><div class="pp skel">${img([m.alt, tm(m.poster, 'w342'), m.poster, m.land], m.title, m.alt ? 'fit' : '')}</div>
       <div class="bt"><div class="t">${esc(g.map(x => x.title).join(' / '))}</div><span class="pill ${c}" style="align-self:flex-start">${l}</span>
       <div class="m"><span>${m.year || ''}${m.fmt ? ' · ' + m.fmt : ''}</span>${sum(g, x => x.value) ? `<span style="color:var(--green)">${money(sum(g, x => x.value))}</span>` : ''}</div></div></div></div>`; }).join('')}</div>`
       : '<div class="empty"><div class="big">🛡️</div><h3>Aucun steelbook ici</h3></div>'}</div>`;
@@ -826,7 +828,7 @@ function fillFilm(ov, m) {
   $$('[data-genre]', ov).forEach(b => b.onclick = () => goCatalog({ genre: b.dataset.genre }));
   $$('[data-pub]', ov).forEach(b => b.onclick = () => goCatalog({ pub: b.dataset.pub }));
   let alt = false;
-  q('#mFlip') && (q('#mFlip').onclick = () => { alt = !alt; const pp = q('#mPoster'); pp.style.transition = 'transform .25s'; pp.style.transform = 'rotateY(90deg)'; setTimeout(() => { pp.innerHTML = img(alt ? [m.alt] : posterSrc(m), m.title); pp.style.transform = ''; }, 200); });
+  q('#mFlip') && (q('#mFlip').onclick = () => { alt = !alt; const pp = q('#mPoster'); pp.style.transition = 'transform .25s'; pp.style.transform = 'rotateY(90deg)'; setTimeout(() => { pp.innerHTML = img(alt ? [m.alt] : posterSrc(m), m.title, alt ? 'fit' : ''); pp.style.transform = ''; }, 200); });
   q('#mSeen') && (q('#mSeen').onclick = () => { if (isSeen(m)) delete S.user.seen[m.key]; else S.user.seen[m.key] = 1; saveUser(); fillFilm(ov, m); refreshBehind(); toast(isSeen(m) ? `« ${m.title} » marqué comme vu` : 'Retiré des films vus'); });
   const stars = q('#mStars');
   if (stars) {
@@ -1112,6 +1114,7 @@ const onScroll = () => { totop.classList.toggle('show', scrollY > 700); document
 window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 totop.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
 document.addEventListener('keydown', e => {
+  if (!e.key) return; // certains navigateurs envoient un keydown sans touche (remplissage automatique)
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); return; }
   if (e.key === 'Escape' && stack.length) { e.preventDefault(); closeOverlay(); return; }

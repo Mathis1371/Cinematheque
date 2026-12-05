@@ -4028,6 +4028,8 @@
       "id": "tt12042730",
       "title": "Projet dernière chance",
       "year": 2026,
+      "price": 49.99,
+      "marketValue": 140.00,
       "rating": 8.2,
       "genres": ["Drame", "Science-fiction", "Thriller"],
       "people": ["Ryan Gosling", "Sandra Hüller", "Milana Vayntrub", "James Ortiz", "Liz Kingsman", "Lionel Boyce"],
@@ -4037,9 +4039,17 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/qmPD9lbtgvsXPJXduqARccjUwCZ.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/RQqSXCtSxP1tUH9plhW06gNdHy.jpg",
       "altPoster": "https://cdn.chocobonplan.com/medias/120913/projet-derniere-chance-4k-steelbook-visuel-produit_20260701084610.png",
+
+      "technicalSpecs": {
+      "resolution": "4K",
+      "hdr": "Dolby Vision",
+      "audio": "Dolby Atmos",
+      "bitrate": "60 Mbps"
+  },
       "tags": ["4K", "steelbook"],
+      "categories": ["Blockbusters", "Science-fiction"],
       "country": "États-Unis",
-      "added": "2026-11-25"
+      "added": "2026-11-23"
     },
     {
       "id": "tt1650062",
@@ -4450,6 +4460,8 @@
       "id": "tt23289160",
       "title": "Godzilla Minus One",
       "year": 2023,
+      "price": 49.99,
+      "marketValue": 60.00,
       "rating": 7.6,
       "genres": ["Monstres", "Kaiju", "Drame", "Science-fiction"],
       "people": ["Minami Hamabe", "Ryunosuke Kamiki", "Yuki Yamada", "Hidetaka Yoshioka", "Sakura Aoki", "Yuki Takao"],
@@ -4459,9 +4471,17 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/2E2WTX0TJEflAged6kzErwqX1kt.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/c1QUaZtw57aRPaVjXPoKBvppw8b.jpg",
       "altPoster": "https://www.zavvi.com/images?url=https://static.thcdn.com/productimg/original/18000811-1655358022871661.jpg&format=webp&auto=avif&width=1000&height=1000&fit=cover&v=2&dpr=2",
+
+      "technicalSpecs": {
+      "resolution": "4K",
+      "hdr": "Dolby Vision",
+      "audio": "Dolby Atmos",
+      "bitrate": "63 Mbps"
+  },
       "tags": ["4K", "steelbook"],
+      "categories": ["Récompensés aux Oscars", "Science-fiction"],
       "country": "Japon",
-      "added": "2026-11-04"
+      "added": "2026-11-11"
     },
     {
       "id": "tt0167404",
@@ -4792,6 +4812,8 @@
       "id": "tt0097165",
       "title": "Le Cercle des poètes disparus",
       "year": 1989,
+      "price": 29.99,
+      "marketValue": 30.00,
       "rating": 8.1,
       "genres": ["Drame", "Comédie"],
       "people": ["Robin Williams", "Ethan Hawke", "Robert Sean Leonard", "Josh Charles", "Gale Hansen", "Dylan Kussman", "Allelon Ruggiero", "James Waterson", "Norman Lloyd"],
@@ -4801,7 +4823,15 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/oHBdsvdlPhzkJZOfax7Oy3X5mm7.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/5x7DkcREMYqN3OuRxuZvVYefXaT.jpg",
       "altPoster": "https://cdn.myshoptet.com/usr/www.blu-shop.cz/user/shop/big/21639_spolecnost-mrtvych-basniku--4k-ultra-hd-blu-ray--steelbook-.png?ff=1&x=1024&y=768&q=85&ts=6a882cba&sg=161563f2",
+
+      "technicalSpecs": {
+      "resolution": "4K",
+      "hdr": "Dolby Vision",
+      "audio": "Dolby Atmos",
+      "bitrate": "45 Mbps"
+  },
       "tags": ["4K", "steelbook"],
+      "categories": ["Récompensés aux Oscars", "Classiques"],
       "country": "États-Unis",
       "added": "2026-11-11"
     },
@@ -4972,7 +5002,8 @@
       "technicalSpecs": {
       "resolution": "4K",
       "hdr": "Dolby Vision",
-      "audio": "Dolby Atmos"
+      "audio": "Dolby Atmos",
+      "bitrate": "64 Mbps"
   },
       "tags": ["4K", "steelbook"],
       "categories": ["Science-fiction"],
@@ -5202,7 +5233,8 @@
       "technicalSpecs": {
       "resolution": "4K",
       "hdr": "HDR10",
-      "audio": "Dolby Atmos"
+      "audio": "Dolby Atmos",
+      "bitrate": "45 Mbps"
   },
       "tags": ["4K", "steelbook"],
       "publisher": "Paramount",
@@ -5350,7 +5382,8 @@
       "technicalSpecs": {
       "resolution": "4K",
       "hdr": "Dolby Vision",
-      "audio": "Dolby Atmos"
+      "audio": "Dolby Atmos",
+      "bitrate": "58 Mbps"
   },
       "tags": ["4K", "steelbook"],
       "categories": ["Horreur"],
@@ -5361,6 +5394,8 @@
       "id": "tt33764258",
       "title": "L'Odyssée",
       "year": 2026,
+      "price": 34.99,
+      "marketValue": 50.00,
       "rating": 8.4,
       "genres": ["Aventure", "Drame", "Péplum", "Romance", "Fantastique"],
       "people": ["Matt Damon", "Tom Holland", "Anne Hathaway", "Robert Pattinson", "Zendaya", "Charlize Theron", "Elliot Page", "Jon Bernthal", "Ben Safdie", "Mia Goth", "Himesh Patel", "Lupita Nyong'o", "John Leguizamo"],
@@ -5370,14 +5405,23 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/6dfr9o52w9AVYJSlSA1IBUlLCyU.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/qaWgqQdJwohmc4XK4iXAiZiPOKH.jpg",
       "altPoster": "https://gruv.com/cdn/shop/files/1000864725_3_4653.png?v=1791898816&width=800",
+
+      "technicalSpecs": {
+      "resolution": "4K",
+      "hdr": "HDR10",
+      "audio": "DTS-HD MA 5.1",
+      "bitrate": "64 Mbps"
+  },
       "tags": ["4K", "steelbook"],
+      "categories": ["Blockbusters"],
       "country": "États-Unis",
-      "added": "2026-11-18"
+      "added": "2026-11-22"
     },
     {
       "id": "tt0212720",
       "title": "A.I. Intelligence artificielle",
       "year": 2001,
+      "price": 34.99,
       "rating": 7.2,
       "genres": ["Drame", "Science-fiction", "Aventure"],
       "people": ["Haley Joel Osment", "Jude Law", "Brendan Gleeson", "Sam Robards", "William Hurt", "Daveigh Chase", "Frances O'Connor", "Ben Kingsley", "Enrico Colantoni", "Hunter King", "Robin Williams"],
@@ -5390,7 +5434,7 @@
       "tags": ["4K", "steelbook"],
       "publisher": "Warner Bros",
       "country": "États-Unis",
-      "added": "2026-12-16"
+      "added": "2026-12-23"
     },
     {
       "id": "tt0241527",
@@ -5472,6 +5516,7 @@
       "id": "tt22084616",
       "title": "Spider-Man: Brand New Day",
       "year": 2026,
+      "price": 32.99,
       "rating": 8.0,
       "genres": ["Science-fiction", "Action", "Aventure", "Super héros"],
       "people": ["Tom Holland", "Sadie Sink", "Zendaya", "Jacob Batalon", "Jon Bernthal", "Krondon", "Michael Mando", "Luke Gross", "Mark Ruffalo", "Florence Pugh", "Angourie Rice"],
@@ -5482,6 +5527,7 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/f9mM7tDrZ3LlHPQu9I5A6TTxTb9.jpg",
       "altPoster": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1ptew9sZv_nQp4jZ3ZzSnVKGVBgb6vBqiznSl0pAu35iRo6Pm1uMK7-Cm&s=10",
       "tags": ["4K", "steelbook"],
+      "publisher": "Sony Pictures",
       "country": "États-Unis",
       "added": "2026-12-16"
     },
@@ -5499,6 +5545,7 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/9M3hsllDCXhpceTpAsWDiCWpsbj.jpg",
       "altPoster": "https://static.thcdn.com/productimg/1600/1600/12346340-2674725061028286.jpg",
       "tags": ["4K", "steelbook"],
+      "publisher": "Sony Pictures",
       "categories": ["wishlist"],
       "country": "États-Unis",
       "added": "2026-12-02"
@@ -5517,6 +5564,7 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/e2onuGqP9Eh3ZZLlPMbWnWsfS1B.jpg",
       "altPoster": "https://www.zavvi.com/images?url=https://static.thcdn.com/productimg/1600/1600/12738146-1144833150890583.jpg&format=webp&auto=avif&width=1000&height=1000&fit=cover&v=2",
       "tags": ["4K", "steelbook"],
+      "publisher": "Sony Pictures",
       "categories": ["wishlist"],
       "country": "États-Unis",
       "added": "2026-12-02"
@@ -5535,6 +5583,7 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/bHzfk4LMjbyUTukFrku3vSk25Dl.jpg",
       "altPoster": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSw_liCwX7rhCQDwglGzlFsDxTjnf5EtLvhe2ImkDzJAw&s=10",
       "tags": ["4K", "steelbook"],
+      "publisher": "Sony Pictures",
       "categories": ["wishlist"],
       "country": "États-Unis",
       "added": "2026-12-02"
@@ -5553,6 +5602,7 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/8atC3ghkXK0cr3HutnzsffKWCbR.jpg",
       "altPoster": "https://static-pepper.dealabs.com/threads/raw/vzhBa/3391277_1/re/768x768/qt/60/3391277_1.jpg",
       "tags": ["4K", "steelbook"],
+      "publisher": "Pathé",
       "categories": ["wishlist"],
       "country": "France",
       "added": "2026-11-04"
@@ -5571,6 +5621,7 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/wHdq0odV5ppfXvCYQQ8vlzBpmDH.jpg",
       "altPoster": "https://static-pepper.dealabs.com/threads/raw/vzhBa/3391277_1/re/768x768/qt/60/3391277_1.jpg",
       "tags": ["4K", "steelbook"],
+      "publisher": "Pathé",
       "categories": ["wishlist"],
       "country": "France",
       "added": "2026-11-04"
@@ -5598,6 +5649,7 @@
       "bitrate": "56 Mbps"
   },
       "tags": ["4K", "steelbook"],
+      "publisher": "Metropolitan",
       "categories": ["Années 90", "Films d'action"],
       "country": "États-Unis",
       "added": "2026-08-25"
@@ -5606,6 +5658,8 @@
       "id": "tt0126029",
       "title": "Shrek",
       "year": 2001,
+      "price": 28.99,
+      "marketValue": 40.00,
       "rating": 7.9,
       "genres": ["Comédie", "Animation"],
       "people": ["Mike Myers", "Eddie Murphy", "Conrad Vernon", "Chris Miller", "John Lithgow", "Christopher Knights", "Cody Cameron", "Aron Warner", "Vincent Cassel"],
@@ -5615,7 +5669,15 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/iB64vpL3dIObOtMZgX3RqdVdQDc.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/kZy4ApKnFhOekGmOlYtauF2xLWq.jpg",
       "altPoster": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSGLUzuP3Tb3xU72I366htWCH6nA0MB9ywyGyakvZDEuw&s",
+
+      "technicalSpecs": {
+      "resolution": "2K",
+      "hdr": "Dolby Vision",
+      "audio": "Dolby Atmos",
+      "bitrate": "85 Mbps"
+  },
       "tags": ["4K", "steelbook"],
+      "categories": ["Animation", "Comédie"],
       "country": "États-Unis",
       "added": "2026-12-02"
     },
@@ -5623,6 +5685,7 @@
       "id": "tt35538033",
       "title": "Resident Evil",
       "year": 2026,
+      "price": 34.99,
       "rating": 7.7,
       "genres": ["Science-fiction", "Horreur", "Action", "Zombies", "Survie"],
       "people": ["Austin Abrams", "Zach Cherry", "Kali Reis", "Paul Walter Hauser", "Will Merick", "Karel Dobry"],
@@ -5633,6 +5696,7 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/qe7ip5bsuGGdrEfkKuXpZoJ0beK.jpg",
       "altPoster": "https://bluraymania.com/cdn/shop/files/obitel-zla-2026-angl-yazyk-4k-uhd-blu-ray-steelbook-348203.jpg?v=1789746638",
       "tags": ["4K", "steelbook"],
+      "publisher": "Metropolitan",
       "country": "États-Unis",
       "added": "2027-01-22"
     },
@@ -5640,6 +5704,7 @@
       "id": "tt0117951",
       "title": "Trainspotting",
       "year": 1996,
+      "price": 29.99,
       "rating": 8.1,
       "genres": ["Drame", "Crime"],
       "people": ["Ewan McGregor", "Jonny Lee Miller", "Ewen Bremner", "Robert Carlyle", "Kelly Macdonald", "Kevin McKidd", "Irvine Welsh", "Shirley Henderson", "James Cosmo", "Peter Mullan"],
@@ -5650,13 +5715,15 @@
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/gKkW9PIJSuyaTWI8wE3BZfjDaTi.jpg",
       "altPoster": "https://4k-ultra-hd.fr/wp-content/uploads/2026/09/trainspotting-4k-steelbook-1.jpg.webp",
       "tags": ["4K", "steelbook"],
+      "publisher": "Sony Pictures",
       "country": "Royaume-Uni",
-      "added": "2026-12-09"
+      "added": "2027-02-03"
     },
     {
       "id": "tt31450459",
       "title": "Digger",
       "year": 2026,
+      "price": 34.99,
       "rating": 7.3,
       "genres": ["Drame", "Comédie", "Satire"],
       "people": ["Tom Cruise", "Sandra Hüller", "Riz Ahmed", "John Goodman", "Emma D'Arcy", "Jesse Plemons", "Sophie Wilde", "Burn Gorman"],
@@ -5676,6 +5743,7 @@
       "title": "Princesse Mononoké",
       "year": 1997,
       "rating": 8.3,
+      "price": 34.99,
       "genres": ["Animé", "Drame", "Aventure"],
       "people": ["Yoji Matsuda", "Yoriko Ishida", "Yukoa Tanaka", "Kaoru Kobayashi", "Masahiko Nishimura", "Tsunehiko Kamijo", "Sumi Shimamoto"],
       "directors": ["Hayao Miyazaki"],
@@ -5686,12 +5754,13 @@
       "altPoster": "https://cdn.cultura.com/cdn-cgi/image/width=830/media/pim/13463793_62946256_35f41",
       "tags": ["4K", "steelbook"],
       "country": "Japon",
-      "added": "2026-12-04"
+      "added": "2026-12-11"
     },
     {
       "id": "tt0095016",
       "title": "Piège de cristal",
       "year": 1988,
+      "price": 19.98,
       "rating": 8.2,
       "genres": ["Thriller", "Action", "Catastrophe"],
       "people": ["Bruce Willis", "Alan Rickman", "Bonnie Bedelia", "Reginald VelJohnson", "William Atherton", "Alexander Godunov", "Paul Gleason"],
@@ -5709,6 +5778,8 @@
       "id": "tt0075148",
       "title": "Rocky",
       "year": 1976,
+      "price": 29.99,
+      "marketValue": 35.00,
       "rating": 8.1,
       "genres": ["Drame", "Sport"],
       "people": ["Sylvester Stallone", "Talia Shire", "Carl Weathers", "Burt Young", "Burgess Meredith", "Tony Burton", "Jodi Letizia"],
@@ -5718,13 +5789,22 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/raayaQ9WTUGolsYHPWc2bGonu58.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/6bjPE7AE6pUc4XiE2zsVmvlNQpi.jpg",
       "altPoster": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVltFOufWErEYGDPruUTveKt3LckK8tIQeT823VprjNX9y6cPsX_pDEI4&s=10",
+
+      "technicalSpecs": {
+      "resolution": "4K",
+      "hdr": "Dolby Vision",
+      "audio": "Dolby Atmos",
+      "bitrate": "57 Mbps"
+  },
       "tags": ["4K", "steelbook"],
+      "categories": ["Classiques"],
       "country": "États-Unis",
       "added": "2026-11-25"
     },
     {
       "id": "tt34890576",
       "title": "Clayface",
+      "price": 9.99,
       "year": 2026,
       "rating": 7.6,
       "genres": ["Thriller", "Horreur", "Science-fiction"],
@@ -5738,6 +5818,79 @@
       "tags": ["4K", "steelbook"],
       "country": "États-Unis",
       "added": "2027-02-24"
+    },
+    {
+      "id": "tt0373889",
+      "title": "Harry Potter et l'Ordre du Phénix",
+      "year": 2007,
+      "rating": 7.5,
+      "genres": ["Fantastique", "Famille", "Aventure"],
+      "people": ["Daniel Radcliffe", "Emma Watson", "Rupert Grint", "Alan Rickman", "Ralph Fiennes", "Emma Thompson", "Helena Bonham Carter", "Maggie Smith", "Brendan Gleeson", "Gary Oldman", "Evanna Lynch", "Michael Gambon", "Imelda Staunton", "Harry Melling", "Katie Leung", "Bonnie Wright"],
+      "directors": ["David Yates"],
+      "runtime": 138,
+      "overview": "Ne voulant croire au retour de Voldemort, le ministère envoi une émissaire à Poudlard afin d'y faire régner l'ordre. Ne pouvant compter sur les cours de défenses pour leur sécurité, les élèves décident de former l'Ordre du Phénix.",
+      "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/9ZfpCVNx0y8jpColnnfdA1HI4Zb.jpg",
+      "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/scBgfNN1Ohg99IfyV4UB0Sxyod2.jpg",
+      "altPoster": "https://cdn.chocobonplan.com/medias/122148/AdVXz53RVVWtFUE.jpg",
+      "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
+      "categories": ["wishlist"],
+      "country": "Royaume-Uni",
+      "added": "2026-12-31"
+    },
+    {
+      "id": "tt0363771",
+      "title": "Le Monde de Narnia : Le Lion, la Sorcière blanche et l'Armoire magique",
+      "year": 2005,
+      "price": 29.99,
+      "rating": 6.9,
+      "genres": ["Fantastique", "Famille", "Aventure"],
+      "people": ["Goergie Henley", "Anna Popplewell", "William Moseley", "Skandar Keynes", "Tilda Swinton", "James McAvoy", "Liam Neeson"],
+      "directors": ["Andrew Adamson"],
+      "runtime": 143,
+      "overview": "Quatre enfants voyagent à travers une armoire au pays de Narnia et apprennent que leur destin est de libérer ce pays avec l'aide d'un lion mystique.",
+      "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/1jMFs9wIuVMNuTxGHJQ3oTBn9SY.jpg",
+      "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/uzFcA1qOhWPyBL5fUXHIxi26Miw.jpg",
+      "altPoster": "https://static.fnac-static.com/multimedia/Images/FR/NR/b5/88/40/21006517/1507-1/tsp20261023091113/Le-Monde-de-Narnia-Chapitre-1-Le-lion-la-sorciere-blanche-et-l-armoire-magique-Edition-Limitee-Steelbook-Blu-ray-4K-Ultra-HD.jpg",
+      "tags": ["4K", "steelbook"],
+      "country": "États-Unis",
+      "added": "2026-12-16"
+    },
+    {
+      "id": "tt0360717",
+      "title": "King Kong",
+      "year": 2005,
+      "price": 29.99,
+      "rating": 7.2,
+      "genres": ["Aventure", "Drame", "Romance"],
+      "people": ["Naomi Watts", "Jack Black", "Adrien Brody", "Andy Serkis", "Jamie Bell", "Colin Hanks", "Thomas Kretschmann", "Kyle Chandler", "Evan Parke"],
+      "directors": ["Peter Jackson"],
+      "runtime": 187,
+      "overview": "À New York en 1933, un producteur de cinéma trop ambitieux oblige ses acteurs et son équipe à se rendre sur la mystérieuse île de Skull Island, un gorille géant immédiatement séduit par Ann Darrow.",
+      "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/6a2HY6UmD7XiDD3NokgaBAXEsD2.jpg",
+      "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/4QRjnMYg3PyATd96bb2kXGvE96S.jpg",
+      "altPoster": "https://static.fnac-static.com/multimedia/Images/FR/NR/42/98/13/18061378/1507-1/tsp20240620111131/King-Kong-Edition-Limitee-Steelbook-Blu-ray-4K-Ultra-HD.jpg",
+      "tags": ["4K", "steelbook"],
+      "country": "États-Unis",
+      "added": "2027-02-03"
+    },
+    {
+      "id": "tt4262980",
+      "title": "Shin Godzilla",
+      "year": 2016,
+      "price": 39.99,
+      "rating": 6.9,
+      "genres": ["Action", "Catastrophe", "Kaiju", "Monstres"],
+      "people": ["Hiroki Hasegawa", "Satomi Ishihara", "Yutaka Takenouchi", "Mikako Ichikawa", "Ren Osugi", "Akira Emoto", "Isshin Inudo"],
+      "directors": ["Hideaki Anno", "Shinji Higuchi"],
+      "runtime": 120,
+      "overview": "Le Japon est plongé dans le chaos après l'apparition d'un monstre géant.",
+      "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/jPNShaWZMpVF0iQ7j1dvTuZLD20.jpg",
+      "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/3jjKlwKpYatTpoEqmlkVAnek0AC.jpg",
+      "altPoster": "https://static.blog4ever.com/2018/09/848202/big_hwc1hvew4aasjy7_10788006.jpg",
+      "tags": ["4K", "steelbook"],
+      "country": "Japon",
+      "added": "2027-04-07"
     }
   ]
 }

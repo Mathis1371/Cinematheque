@@ -1,7 +1,7 @@
 /* Cinémathèque — service worker
    - fichiers du site et movies.json : réseau d'abord (toujours à jour), copie de secours hors ligne
    - affiches TMDB : gardées en cache pour un affichage instantané et hors ligne */
-const SHELL = 'cine-shell-v3', IMG = 'cine-img-v1', FONT = 'cine-font-v1';
+const SHELL = 'cine-shell-v4', IMG = 'cine-img-v1', FONT = 'cine-font-v1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'assets/style.css', 'assets/references.js', 'assets/app.js', 'assets/bingo.js',
   'assets/wishlist.js', 'assets/stats.js', 'assets/mobile.js', 'data/movies.json', 'assets/icons/icon-192.png'];
 const MAX_IMG = 900;
