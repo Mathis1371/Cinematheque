@@ -3046,6 +3046,7 @@
       "id": "tt0066921",
       "title": "Orange mécanique",
       "year": 1971,
+      "price": 29.99,
       "genres": ["Science-fiction", "Crime"],
       "people": ["Malcolm McDowell", "Adrienne Corri", "Patrick Magee", "Warren Clarke", "John Clive", "Michael Bates", "Miriam Karlin", "Clive Francis", "Aubrey Morris"],
       "directors": ["Stanley Kubrick"],
@@ -3054,11 +3055,10 @@
       "overview": "Dans un monde du futur, un chef de gang sadique est emprisonné et se porte volontaire pour une expérience, mais tout ne se passe pas comme prévu.",
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/hfs2NljEaNq5VQlLbLLdp4Elb1V.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/gbYOu3VcD26g5to6I40AgFXdEFr.jpg",
-      "altPoster": "https://universeofentertainment.es/cdn/shop/files/lanaranjamecanica.jpg?v=1742301284&width=1024",
-      "categories": ["wishlist"],
+      "altPoster": "https://m.media-amazon.com/images/I/61ORhazT6wS._AC_UF350,350_QL80_.jpg",
       "tags": ["4K", "steelbook"],
       "country": "Royaume-Uni",
-      "added": "2026-11-11"
+      "added": "2026-12-25"
     },
     {
       "id": "tt18412256",
@@ -3154,6 +3154,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/nuZDiX8okojcwkStdaMjA9LUQAT.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/dmKrdeVAsO9zTc8CHUGQtODY20w.jpg",
       "categories": ["wishlist"],
+      "tags": ["blu-ray", "amarra"],
       "country": "États-Unis",
       "added": "2026-11-11"
     },
@@ -3339,6 +3340,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/tuZhZ6biFMr5n9YSVuHOJnNL1uU.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/9i812De3ZGcY7NBdxv5LdhkPdNT.jpg",
       "categories": ["wishlist"],
+      "tags": ["blu-ray", "amaray"],
       "country": "États-Unis",
       "added": "2026-06-12"
     },
@@ -3418,6 +3420,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/xHeuF5zzlx1YxkULiz0mx1TMBJ7.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/inqexTrvc38ZJFi6zJwbRRRmHh2.jpg",
       "categories": ["wishlist"],
+      "tags": ["4K", "amaray"],
       "country": "États-Unis",
       "added": "2026-06-12"
     },
@@ -3434,6 +3437,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/4k4Yz08WGfbu8ITIjaG99XTeco8.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/yWzy9SWgQBwTm4Nc7akd9sJ1lfJ.jpg",
       "categories": ["wishlist"],
+      "tags": ["blu-ray", "amaray"],
       "country": "États-Unis",
       "added": "2026-06-12"
     },
@@ -3450,6 +3454,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/eoOvm8cUtjxmfHX6i6a3maEhjCj.jpg",
       "netflixPoster": "https://proxymedia.woopic.com/api/v1/images/331%2FILETAITTEMPW0087439_BAN1_2424_NEWTV_HD.jpg",
       "categories": ["wishlist"],
+      "tags": ["blu-ray", "amaray"],
       "country": "Royaume-Uni",
       "added": "2026-06-12"
     },
@@ -3502,6 +3507,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/oUvtATcxAy1u9tRMmK75dxNmLDM.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/u7f9Lvkd40AZpPNxq7if6cfKEsX.jpg",
       "categories": ["wishlist"],
+      "tags": ["4K", "amaray"],
       "country": "États-Unis",
       "added": "2026-06-12"
     },
@@ -3518,6 +3524,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/eycO6M2s38xO1888Gq2gSrXf0A6.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/yzab3bEmKwyxaUmxw1h6VWkj6zf.jpg",
       "categories": ["wishlist"],
+      "tags": ["4K", "amaray"],
       "country": "États-Unis",
       "added": "2026-06-12"
     },
@@ -3534,6 +3541,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/4GIqZUgPZ146BhibsPHMHef2nXX.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/rxqWjnGQJoNchD1sbXYGASCRmcj.jpg",
       "categories": ["wishlist"],
+      "tags": ["4K", "amaray"],
       "country": "États-Unis",
       "added": "2026-06-12"
     },
@@ -3550,6 +3558,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/k5tpS5SMZelIhiptSaGT0QbYowz.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/cSVOf9vaEFrhcFNS3zUwalxJ0JE.jpg",
       "categories": ["wishlist"],
+      "tags": ["blu-ray", "amaray"],
       "country": "États-Unis",
       "added": "2026-06-12"
     },
@@ -3566,6 +3575,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/lAH2HXxIjRWOrFVjwhBSsNr7yGW.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/A9lezV9kggHeRlIFkQZXnDFpUUA.jpg",
       "categories": ["wishlist"],
+      "tags": ["4K", "amaray"],
       "country": "États-Unis",
       "added": "2026-06-12"
     },
@@ -3582,6 +3592,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/w6Sl079QtUcQ9dVQ2RP6aN9NBXx.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/y2uNb4puZ4rvaylKO004UwpJY4H.jpg",
       "categories": ["wishlist"],
+      "tags": ["blu-ray", "amaray"],
       "country": "États-Unis",
       "added": "2026-06-12"
     },
@@ -3598,6 +3609,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/pySivdR845Hom4u4T2WNkJxe6Ad.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/cCc9GdKtgs3fZrqQe6PYbaC38dh.jpg",
       "categories": ["wishlist"],
+      "tags": ["blu-ray", "amaray"],
       "country": "États-Unis",
       "added": "2026-06-12"
     },
@@ -3614,6 +3626,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/m7nZCtHJyDLncBUarfM5h5mrppx.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/xzJ88yv4F2NLEG9uoT5Y9tEowOJ.jpg",
       "categories": ["wishlist"],
+      "tags": ["4K", "amaray"],
       "country": "États-Unis",
       "added": "2026-06-12"
     },
@@ -5518,7 +5531,8 @@
       "title": "Spider-Man: Brand New Day",
       "year": 2026,
       "price": 32.99,
-      "rating": 8.0,
+      "marketValue": 40.00,
+      "rating": 7.8,
       "genres": ["Science-fiction", "Action", "Aventure", "Super héros"],
       "people": ["Tom Holland", "Sadie Sink", "Zendaya", "Jacob Batalon", "Jon Bernthal", "Krondon", "Michael Mando", "Luke Gross", "Mark Ruffalo", "Florence Pugh", "Angourie Rice"],
       "directors": ["Destin Daniel Cretton"],
@@ -5527,10 +5541,18 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/iPOn6DinuVyLY17YM9mKuPofV08.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/f9mM7tDrZ3LlHPQu9I5A6TTxTb9.jpg",
       "altPoster": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1ptew9sZv_nQp4jZ3ZzSnVKGVBgb6vBqiznSl0pAu35iRo6Pm1uMK7-Cm&s=10",
+
+      "technicalSpecs": {
+      "resolution": "4K",
+      "hdr": "Dolby Vision",
+      "audio": "Dolby Atmos",
+      "bitrate": "78 Mbps"
+  },
       "tags": ["4K", "steelbook"],
       "publisher": "Sony Pictures",
+      "categories": ["Blockbusters", "Science-fiction", "Films d'action"],
       "country": "États-Unis",
-      "added": "2026-12-16"
+      "added": "2026-12-15"
     },
     {
       "id": "tt2250912",
