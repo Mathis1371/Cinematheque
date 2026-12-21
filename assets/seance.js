@@ -41,7 +41,7 @@ function openRandom() {
   const o = list('owned');
   const genres = uniq(o.flatMap(m => m.genres)).sort((a, b) => a.localeCompare(b, 'fr'));
   const U = S.ui.tonight ||= { mode: 'one', unseen: true };
-  const ov = overlay(`<div class="editor" style="width:min(560px,100%)"><div class="editor-h"><h2>🎲 Que regarder ce soir ?</h2><button class="icon-btn" data-close aria-label="Fermer">${ICON.x}</button></div>
+  const ov = overlay(`<div class="editor" style="width:min(560px,100%)"><div class="editor-h"><h2>${ico('dice')} Que regarder ce soir ?</h2><button class="icon-btn" data-close aria-label="Fermer">${ICON.x}</button></div>
     <div class="roulette">
       <div class="seg sm wide" id="rMode"><button data-v="one">Un film</button><button data-v="many">Plusieurs films</button></div>
       <div id="rOne"><div class="roul-stage" id="rStage"><div class="ph">?</div></div><div class="roul-title" id="rTitle">Prêt à tirer au sort</div><div class="muted" id="rSub" style="margin-top:6px;min-height:22px"></div></div>

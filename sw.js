@@ -2,7 +2,7 @@
    - fichiers du site et movies.json : on demande au réseau s'il y a du nouveau (rien n'est retéléchargé si
      le fichier n'a pas changé) ; hors ligne, ou si le réseau traîne plus de 3 s, on prend la copie locale
    - affiches TMDB : gardées en cache pour un affichage instantané et hors ligne */
-const SHELL = 'cine-shell-v14', IMG = 'cine-img-v2';
+const SHELL = 'cine-shell-v15', IMG = 'cine-img-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'assets/style.css', 'assets/references.js', 'assets/format.js', 'assets/app.js', 'assets/bingo.js',
   'assets/wishlist.js', 'assets/stats.js', 'assets/seance.js', 'assets/remplir.js', 'assets/mobile.js', 'assets/fonts/inter.woff2', 'assets/fonts/bebas-neue.woff2',
   'data/movies.json', 'assets/icons/icon-192.png'];

@@ -104,8 +104,8 @@ function bindAutofill(box, form, { isNew, refresh }) {
   if (isNew) ['directors', 'people'].forEach(n => { if (F[n].value.trim()) { given[n] = names(F[n].value); F[n].dataset.auto = 1; } });
   const withGiven = (n, v) => { const l = names(v || ''); return [...l, ...given[n].filter(g => !l.some(x => tkey(x) === tkey(g)))].join(', '); };
   box.innerHTML = isNew
-    ? `<label>✨ Remplissage automatique</label><div class="af-row"><input class="input" id="afQ" type="search" placeholder="Tape le titre du film puis Entrée…" autocomplete="off" value="${esc(F.title.value)}"><button type="button" class="btn primary" id="afGo">${ICON.search} Chercher</button></div><div id="afRes"></div>`
-    : `<button type="button" class="btn sm" id="afGo">✨ Compléter les champs vides</button><div id="afRes"></div>`;
+    ? `<label>${ico('spark')} Remplissage automatique</label><div class="af-row"><input class="input" id="afQ" type="search" placeholder="Tape le titre du film puis Entrée…" autocomplete="off" value="${esc(F.title.value)}"><button type="button" class="btn primary" id="afGo">${ICON.search} Chercher</button></div><div id="afRes"></div>`
+    : `<button type="button" class="btn sm" id="afGo">${ico('spark')} Compléter les champs vides</button><div id="afRes"></div>`;
   const q = $('#afQ', box), res = $('#afRes', box), go = $('#afGo', box);
   const say = t => { res.innerHTML = `<div class="af-msg">${t}</div>`; };
   let job = 0;

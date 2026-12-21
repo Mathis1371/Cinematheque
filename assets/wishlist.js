@@ -53,7 +53,7 @@ function openShare() {
   const U = S.ui.share ||= { title: nowD.getMonth() === 11 ? 'Ma liste de Noël' : 'Ma liste de cadeaux', keys: [] };
   const sel = new Set(U.keys.filter(k => S.byKey.get(k)?.wish));
   let q = '', only = '';
-  const ov = overlay(`<div class="editor share" style="width:min(640px,100%)"><div class="editor-h"><h2>🎁 Liste de cadeaux</h2><button class="icon-btn" data-close aria-label="Fermer">${ICON.x}</button></div>
+  const ov = overlay(`<div class="editor share" style="width:min(640px,100%)"><div class="editor-h"><h2>${ico('gift')} Liste de cadeaux</h2><button class="icon-btn" data-close aria-label="Fermer">${ICON.x}</button></div>
     <div class="editor-b"><p class="muted" style="margin:0 0 14px">Coche les films à mettre dans la liste, puis envoie le lien à tes proches : ils voient l'édition exacte et où l'acheter.</p>
       <div class="form-grid"><div class="c6"><label for="shT">Titre de la liste</label><input class="input" id="shT" maxlength="60" value="${esc(U.title)}"></div></div>
       <div class="sh-tools"><div class="field">${ICON.search}<input class="input" id="shQ" type="search" placeholder="Filtrer…" autocomplete="off" aria-label="Filtrer les films"></div>
@@ -95,6 +95,6 @@ function renderShared(title, ids) {
       <div class="tx"><h2>${esc(m.title)}</h2><div class="muted">${[m.year, m.directors[0]].filter(Boolean).map(esc).join(' · ')}</div>
         <div class="ed">${m.fmt ? `<span class="pill ${m.fmt === '4K' ? 'k4' : 'br'}">${m.fmt === '4K' ? '4K Ultra HD' : 'Blu-ray'}</span>` : ''}${m.steel ? '<span class="pill steel">Boîtier métal (Steelbook)</span>' : ''}</div>
         <div class="buy">${shopLinks(m).filter(([n]) => ['Fnac', 'Amazon', 'Leboncoin', 'Vinted'].includes(n)).map(([n, u]) => `<a class="btn sm" href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div></article>`).join('')}</div>
-    ${got.length ? `<div class="section-title">Déjà trouvés</div><div class="gift-got">${got.map(m => `<span>✓ ${esc(m.title)}</span>`).join('')}</div>` : ''}
+    ${got.length ? `<div class="section-title">Déjà trouvés</div><div class="gift-got">${got.map(m => `<span>${ico('check')} ${esc(m.title)}</span>`).join('')}</div>` : ''}
     <a class="gift-back" href="#/wishlist">Ouvrir toute la Cinémathèque ›</a></div>`;
 }

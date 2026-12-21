@@ -13,10 +13,10 @@ S.user.bingoDone ??= {};   // défis complétés : { 'type|nom': 'AAAA-MM-JJ' }
 S.ui.bingo = { q: '', f: 'all', sort: 'pct', cf: 'all', ...(S.ui.bingo || {}) };
 
 const BINGO = {
-  directors: { t: 'Réalisateurs', one: 'Réalisateur', ic: '🎬', ref: () => REFS.referenceFilmographies || {}, d: 'Complète les filmographies cultes' },
-  sagas: { t: 'Sagas', one: 'Saga', ic: '🍿', ref: () => REFS.referenceSagas || {}, d: 'Rassemble les grandes franchises' },
-  actors: { t: 'Acteurs', one: 'Acteur', ic: '⭐', ref: () => REFS.referenceActors || {}, d: 'Collectionne les films des stars' },
-  custom: { t: 'Mes défis', one: 'Défi perso', ic: '✨', ref: () => Object.fromEntries(S.user.bingos.map(b => [b.name, b.titles])), d: 'Tes propres listes à compléter' },
+  directors: { t: 'Réalisateurs', one: 'Réalisateur', ic: ico('clap'), ref: () => REFS.referenceFilmographies || {}, d: 'Complète les filmographies cultes' },
+  sagas: { t: 'Sagas', one: 'Saga', ic: ico('layers'), ref: () => REFS.referenceSagas || {}, d: 'Rassemble les grandes franchises' },
+  actors: { t: 'Acteurs', one: 'Acteur', ic: ico('user'), ref: () => REFS.referenceActors || {}, d: 'Collectionne les films des stars' },
+  custom: { t: 'Mes défis', one: 'Défi perso', ic: ico('plan'), ref: () => Object.fromEntries(S.user.bingos.map(b => [b.name, b.titles])), d: 'Tes propres listes à compléter' },
 };
 const BTYPES = Object.keys(BINGO);
 const bid = (type, name) => type + '|' + name;
@@ -48,7 +48,7 @@ function bFind(title) {
   const hit = I.map.get(k);
   if (hit) return hit;
   if (k.length < 9) return [];
-  if (!I.near.has(k)) I.near.set(k, I.keys.find(x => Math.abs(x.length - k.length) <= 1 && digits(x) === digits(k) && lev(x, k) <= 1) || null);
+  if (!I.near.has(k)) I.near.set(k, I.keys.find(x => near1(x, k) && digits(x) === digits(k)) || null);
   const n = I.near.get(k);
   return n ? I.map.get(n) : [];
 }
@@ -127,7 +127,7 @@ function bAnimate() {
   }));
 }
 const bStrip = s => `<div class="bstrip" aria-hidden="true">${s.cells.map(c => `<i class="${c.own ? 'o' : c.pend ? (c.pend.wish ? 'w' : 's') : ''}" title="${esc(c.title)}"></i>`).join('')}</div>`;
-const bStatus = s => s.done ? '🏆 Complété' : !s.owned ? 'Pas commencé' : s.left === 1 ? '🔥 Plus qu’un film !' : s.left <= 3 ? `🔥 Plus que ${s.left} films` : `${s.left} films restants`;
+const bStatus = s => s.done ? ico('trophy') + ' Complété' : !s.owned ? 'Pas commencé' : s.left === 1 ? ico('flame') + ' Plus qu’un film !' : s.left <= 3 ? `${ico('flame')} Plus que ${s.left} films` : `${s.left} films restants`;
 function bCard(s, showType) {
   const pinned = S.user.bingoPins.includes(bid(s.type, s.name));
   const miss = !s.done && s.owned && s.left <= 3 ? s.cells.filter(c => !c.own).map(c => c.title) : [];
@@ -158,7 +158,7 @@ function bWish(title, ids) {
   openEditor(null, { wish: true, prefill: { title, ...(d.length ? { directors: d } : {}), ...(p.length ? { people: p } : {}) } });
 }
 function bShop(title) {
-  const ov = overlay(`<div class="editor" style="width:min(520px,100%)"><div class="editor-h"><h2>🛒 ${esc(title)}</h2><button class="icon-btn" data-close>${ICON.x}</button></div>
+  const ov = overlay(`<div class="editor" style="width:min(520px,100%)"><div class="editor-h"><h2>${ico('cart')} ${esc(title)}</h2><button class="icon-btn" data-close>${ICON.x}</button></div>
     <div class="editor-b"><p class="muted" style="margin-top:0">Chercher une édition 4K / steelbook :</p>
     <div class="shops">${shopLinks({ title, steel: true, fmt: '4K' }).map(([n, u, c]) => `<a class="shop" href="${u}" target="_blank" rel="noopener" style="color:${c}">${n}${ICON.ext}</a>`).join('')}</div></div></div>`);
   $$('[data-close]', ov).forEach(b => b.onclick = () => closeOverlay(ov));
@@ -192,7 +192,7 @@ function bRecent(all) {
   return [...map.values()].filter(e => e.m.added).sort((a, b) => b.m.added.localeCompare(a.m.added)).slice(0, 16);
 }
 function renderBingoHub() {
-  rowId = 0;
+  resetRows();
   const all = bingoAll(); bingoSync(all);
   const tot = sum(all, s => s.total), own = sum(all, s => s.owned);
   const done = all.filter(s => s.done), near = all.filter(s => !s.done && s.owned && s.left <= 3);
@@ -212,30 +212,30 @@ function renderBingoHub() {
   <div class="bhero">
     ${bRing(tot ? Math.floor(own / tot * 100) : 0, 150, 12, 'des cases cochées')}
     <div class="kpis">
-      ${kpi('🏆', 'Défis complétés', `${done.length}<small>/ ${all.length}</small>`, lastDone ? `dernier : ${esc(lastDone.name)}` : done.length ? 'bravo !' : 'le premier t’attend')}
-      ${kpi('✅', 'Cases cochées', `${own}<small>/ ${tot}</small>`, `${tot - own} films encore à trouver`)}
-      ${kpi('🔥', 'Presque finis', near.length, 'à 3 films ou moins du bingo')}
-      ${kpi('⏳', 'En attente', pend, 'cases en wishlist ou précommandées')}
+      ${kpi(ico('trophy'), 'Défis complétés', `${done.length}<small>/ ${all.length}</small>`, lastDone ? `dernier : ${esc(lastDone.name)}` : done.length ? 'bravo !' : 'le premier t’attend')}
+      ${kpi(ico('check'), 'Cases cochées', `${own}<small>/ ${tot}</small>`, `${tot - own} films encore à trouver`)}
+      ${kpi(ico('flame'), 'Presque finis', near.length, 'à 3 films ou moins du bingo')}
+      ${kpi(ico('hour'), 'En attente', pend, 'cases en wishlist ou précommandées')}
     </div></div>
   <div class="hub">${BTYPES.map((k, i) => {
     const b = BINGO[k], st = all.filter(s => s.type === k);
     const d = st.filter(s => s.done).length, avg = Math.round(sum(st, s => s.pct) / Math.max(1, st.length));
     return `<a class="hub-card" href="#/bingo/${k}"><div class="mosaic">${posters.slice(i * 8, i * 8 + 8).map(m => img([tm(m.poster, SZ.mid), m.poster], '')).join('')}</div>
-      <div style="font-size:34px">${b.ic}</div><h3>${b.t}</h3><p>${st.length ? b.d : 'Crée ta propre liste : un studio, un genre, un thème…'}</p>
+      <div class="hub-ic">${b.ic}</div><h3>${b.t}</h3><p>${st.length ? b.d : 'Crée ta propre liste : un studio, un genre, un thème…'}</p>
       ${st.length ? `<div style="margin-top:12px">${bProg(avg, avg === 100)}</div><div class="hub-pills"><span class="pill">${plural(st.length, 'défi')}</span><span class="pill green">${d} complété${d > 1 ? 's' : ''}</span><span class="pill">${avg} % en moyenne</span></div>`
         : `<div class="hub-spacer" aria-hidden="true">${bProg(0, false)}</div><div class="hub-pills"><span class="pill red">+ Créer mon premier défi</span></div>`}</a>`;
   }).join('')}</div>
   ${pins.length ? section('★ Épinglés', `<div class="bgrid">${pins.map(s => bCard(s, true)).join('')}</div>`) : ''}
-  ${close.length ? section('🔥 Si près du but', `<div class="bgrid">${close.map(s => bCard(s, true)).join('')}</div>`, 'les défis les plus proches du bingo') : ''}
-  ${strat.length ? section('🛒 Achats stratégiques', `<div class="strat">${strat.map((e, i) => `<div class="srow">
+  ${close.length ? section(ico('flame') + ' Si près du but', `<div class="bgrid">${close.map(s => bCard(s, true)).join('')}</div>`, 'les défis les plus proches du bingo') : ''}
+  ${strat.length ? section(ico('cart') + ' Achats stratégiques', `<div class="strat">${strat.map((e, i) => `<div class="srow">
       <span class="rk">${i + 1}</span>
       <div class="th">${e.film ? `<div data-k="${esc(e.film.key)}" style="height:100%">${img(posterSrc(e.film, SZ.mid), '')}</div>` : '<div class="ph" style="font-size:22px">📼</div>'}</div>
       <div class="tx"><div class="tt">${esc(e.title)}${e.film?.wish ? ' <span class="pill purple">Wishlist</span>' : ''}</div>
-        <div class="ts">Fait avancer ${plural(e.chals.length, 'défi')}${e.fin.length ? ` · <b class="gold">🏆 complète ${e.fin.map(s => esc(s.name)).join(', ')}</b>` : ''}</div>
+        <div class="ts">Fait avancer ${plural(e.chals.length, 'défi')}${e.fin.length ? ` · <b class="gold">${ico('trophy')} complète ${e.fin.map(s => esc(s.name)).join(', ')}</b>` : ''}</div>
         <div class="chs">${e.chals.map(s => bChip(s)).join('')}</div></div>
       <div class="ac">${e.film?.wish ? '' : `<button class="btn sm" data-wish="${esc(e.title)}" data-for="${esc(e.chals.map(s => bid(s.type, s.name)).join('¦'))}">+ Wishlist</button>`}<button class="btn sm" data-shop="${esc(e.title)}" title="Où l’acheter ?">${ICON.cart}</button></div></div>`).join('')}</div>`, 'les films qui font avancer plusieurs défis d’un coup') : ''}
   ${recent.length ? rowHTML('Dernières cases cochées', recent.map(r => r.m), 'poster', { extra: m => `<span class="ok-names">✓ ${esc(rNames.get(m.key).join(', '))}</span>` }) : ''}
-  ${done.length ? section('🏆 Palmarès', `<div class="palm">${[...done].sort((a, b) => (D[bid(b.type, b.name)] || '').localeCompare(D[bid(a.type, a.name)] || '')).map(s => { const dt = D[bid(s.type, s.name)]; return `<a class="medal" href="${bhref(s.type, s.name)}"><div class="av${avCls(s.type)}">${bingoAvatar(s.type, s.name, s)}</div><div class="nm">${esc(s.name)}</div><div class="sc">${BINGO[s.type].one} · ${s.total} films</div><div class="dt">${dt && dt !== '?' ? 'le ' + fmtDate(dt) : 'complété'}</div></a>`; }).join('')}</div>`, `${done.length} / ${all.length}`) : ''}
+  ${done.length ? section(ico('trophy') + ' Palmarès', `<div class="palm">${[...done].sort((a, b) => (D[bid(b.type, b.name)] || '').localeCompare(D[bid(a.type, a.name)] || '')).map(s => { const dt = D[bid(s.type, s.name)]; return `<a class="medal" href="${bhref(s.type, s.name)}"><div class="av${avCls(s.type)}">${bingoAvatar(s.type, s.name, s)}</div><div class="nm">${esc(s.name)}</div><div class="sc">${BINGO[s.type].one} · ${s.total} films</div><div class="dt">${dt && dt !== '?' ? 'le ' + fmtDate(dt) : 'complété'}</div></a>`; }).join('')}</div>`, `${done.length} / ${all.length}`) : ''}
   </div>`;
   initRows(view);
   bBind(renderBingoHub);
@@ -273,13 +273,13 @@ function renderBingoList(type) {
       <select class="select" id="bsort" style="width:auto">${Object.entries(BSORTS).map(([k, [l]]) => `<option value="${k}"${U.sort === k ? ' selected' : ''}>Trier : ${l}</option>`).join('')}</select></div>
     <div class="chips" id="bf" style="margin-bottom:18px">${Object.entries(BFILTERS).map(([k, [l, fn]]) => `<button class="chip${U.f === k ? ' on' : ''}" data-f="${k}">${l} <span class="dim">${all.filter(fn).length}</span></button>`).join('')}</div>
     <div id="bres"></div>`
-    : `<div class="empty"><div class="big">✨</div><h3>Aucun défi perso pour l’instant</h3><p>Crée ta propre liste à compléter : les films d’un studio, un genre, ta liste de Noël…</p><button class="btn primary" id="bNew2">+ Créer mon premier défi</button></div>`}
+    : `<div class="empty"><div class="big">${ico('plan')}</div><h3>Aucun défi perso pour l’instant</h3><p>Crée ta propre liste à compléter : les films d’un studio, un genre, ta liste de Noël…</p><button class="btn primary" id="bNew2">+ Créer mon premier défi</button></div>`}
   </div>`;
   const draw = () => {
     const q = fold(U.q.trim());
     const res = all.filter(BFILTERS[U.f][1]).filter(s => !q || fold(s.name).includes(q) || s.cells.some(c => fold(c.title).includes(q))).sort(BSORTS[U.sort][1]);
     $('#bres').innerHTML = res.length ? `<div class="bgrid">${res.map(s => bCard(s)).join('')}</div>`
-      : `<div class="empty"><div class="big">🔍</div><h3>Aucun défi ne correspond</h3><p>Essaie un autre filtre ou une autre recherche.</p></div>`;
+      : `<div class="empty"><div class="big">${ico('search')}</div><h3>Aucun défi ne correspond</h3><p>Essaie un autre filtre ou une autre recherche.</p></div>`;
     bBind(draw);
   };
   if (all.length) {
@@ -319,21 +319,21 @@ function renderBingoDetail(type, name) {
       <div class="kick">${b.ic} ${b.one}</div>
       <h1 class="page-title">${esc(name)}</h1>
       <div class="page-sub">${s.owned} film${s.owned > 1 ? 's' : ''} sur ${s.total} dans la collection${isPerson ? ` · <a class="plink" href="#/personne/${encodeURIComponent(bNames(name)[0])}">voir sa page</a>` : ''}</div>
-      <div class="bpills"><span class="pill green">✓ ${s.owned} acquis</span>${s.wish ? `<span class="pill purple">🎁 ${s.wish} en wishlist</span>` : ''}${s.soon ? `<span class="pill blue">📅 ${s.soon} à venir</span>` : ''}${miss.length ? `<span class="pill red">✕ ${miss.length} manquant${miss.length > 1 ? 's' : ''}</span>` : ''}${s.owned ? `<span class="pill">👁 ${s.seen} / ${s.owned} vus</span>` : ''}</div>
+      <div class="bpills"><span class="pill green">${ico('check')} ${s.owned} acquis</span>${s.wish ? `<span class="pill purple">${ico('gift')} ${s.wish} en wishlist</span>` : ''}${s.soon ? `<span class="pill blue">${ico('cal')} ${s.soon} à venir</span>` : ''}${miss.length ? `<span class="pill red">✕ ${miss.length} manquant${miss.length > 1 ? 's' : ''}</span>` : ''}${s.owned ? `<span class="pill">${ico('eye')} ${s.seen} / ${s.owned} vus</span>` : ''}</div>
       ${bStrip(s)}
       <div class="bacts"><button class="btn sm${pinned ? ' on' : ''}" data-pin="${forId}">${pinned ? '★ Épinglé' : '☆ Épingler'}</button>
-        ${miss.length ? '<button class="btn sm" id="bCopy">📋 Copier les manquants</button>' : ''}
+        ${miss.length ? '<button class="btn sm" id="bCopy">Copier les manquants</button>' : ''}
         ${type === 'custom' ? `<button class="btn sm" id="bEdit">${ICON.edit} Modifier</button><button class="btn sm danger" id="bDel">${ICON.trash} Supprimer</button>` : ''}</div>
     </div>
     ${bRing(s.pct, 150, 12, s.done ? 'BINGO !' : `${s.left} restant${s.left > 1 ? 's' : ''}`)}
   </div>
-  ${s.done ? `<div class="bbanner gold">🏆 <span><b>Bingo complété${doneAt && doneAt !== '?' ? ` le ${fmtDate(doneAt)}` : ''}</b> — toute la liste est dans ta collection.${s.seen < s.owned ? ` Prochaine étape : tout regarder (${s.seen} / ${s.owned}).` : ' Et tout est vu. Respect. 👑'}</span></div>`
-    : s.owned && s.left <= 3 ? `<div class="bbanner">🔥 <span><b>Plus que ${plural(s.left, 'film')}</b> : ${s.cells.filter(c => !c.own).map(c => esc(c.title)).join(' · ')}</span></div>` : ''}
-  ${next.length ? `<div class="bnext" data-k="${esc(next[0].key)}"><div class="th">${img(posterSrc(next[0], SZ.thumb), '')}</div><div style="flex:1;min-width:0"><div class="k">👁 Marathon · ${s.seen} / ${s.owned} vus</div><div class="t">À regarder ensuite : <b>${esc(next[0].title)}</b>${next[0].year ? ` <span class="dim">(${next[0].year})</span>` : ''}</div>${bProg(Math.floor(s.seen / s.owned * 100), s.seen === s.owned, 4)}</div><span class="go">${ICON.play}</span></div>` : ''}
+  ${s.done ? `<div class="bbanner gold">${ico('trophy')} <span><b>Bingo complété${doneAt && doneAt !== '?' ? ` le ${fmtDate(doneAt)}` : ''}</b> — toute la liste est dans ta collection.${s.seen < s.owned ? ` Prochaine étape : tout regarder (${s.seen} / ${s.owned}).` : ' Et tout est vu. Respect. 👑'}</span></div>`
+    : s.owned && s.left <= 3 ? `<div class="bbanner">${ico('flame')} <span><b>Plus que ${plural(s.left, 'film')}</b> : ${s.cells.filter(c => !c.own).map(c => esc(c.title)).join(' · ')}</span></div>` : ''}
+  ${next.length ? `<div class="bnext" data-k="${esc(next[0].key)}"><div class="th">${img(posterSrc(next[0], SZ.thumb), '')}</div><div style="flex:1;min-width:0"><div class="k">${ico('eye')} Marathon · ${s.seen} / ${s.owned} vus</div><div class="t">À regarder ensuite : <b>${esc(next[0].title)}</b>${next[0].year ? ` <span class="dim">(${next[0].year})</span>` : ''}</div>${bProg(Math.floor(s.seen / s.owned * 100), s.seen === s.owned, 4)}</div><span class="go">${ICON.play}</span></div>` : ''}
   <div class="bdet-tools"><div class="seg sm" id="bcf">${[['all', 'Tous', s.total], ['own', 'Acquis', s.owned], ['pend', 'En attente', s.pending], ['miss', 'Manquants', miss.length]].map(([k, l, n]) => `<button data-v="${k}" class="${U.cf === k ? 'on' : ''}"${n || k === 'all' ? '' : ' disabled'}>${l} · ${n}</button>`).join('')}</div>
     <span class="dim" style="font-size:13px">Numérotés dans l’ordre de la liste</span></div>
   <div class="pgrid bcells" data-ctx id="bcells"></div>
-  ${rel.length ? section('🔗 Défis liés', `<div class="chips">${rel.map(({ o, n }) => bChip(o, `${n} en commun · ${o.pct} %`)).join('')}</div>`, 'ils partagent des films avec celui-ci') : ''}
+  ${rel.length ? section(ico('link') + ' Défis liés', `<div class="chips">${rel.map(({ o, n }) => bChip(o, `${n} en commun · ${o.pct} %`)).join('')}</div>`, 'ils partagent des films avec celui-ci') : ''}
   </div>`;
 
   const cell = c => {
@@ -342,10 +342,10 @@ function renderBingoDetail(type, name) {
       <div class="pt">${esc(c.own.title)}</div><div class="pm" style="color:var(--green)">${['Acquis', c.own.year, c.own.fmt].filter(Boolean).join(' · ')}</div></div>`;
     if (c.pend) {
       const w = c.pend.wish;
-      return `<div class="pcard" data-k="${esc(c.pend.key)}"><div class="bcell pend ${w ? 'wish' : 'soon'}">${img(posterSrc(c.pend, SZ.mid), '')}${n}<div style="font-size:30px">${w ? '🎁' : '📅'}</div><div class="lab">${w ? 'Wishlist' : 'Prochainement'}</div>${!w && c.pend.added ? `<div class="dim" style="font-size:12px">${countdown(c.pend.added)}</div>` : ''}</div>
+      return `<div class="pcard" data-k="${esc(c.pend.key)}"><div class="bcell pend ${w ? 'wish' : 'soon'}">${img(posterSrc(c.pend, SZ.mid), '')}${n}<div class="bic">${ico(w ? 'gift' : 'cal')}</div><div class="lab">${w ? 'Wishlist' : 'Prochainement'}</div>${!w && c.pend.added ? `<div class="dim" style="font-size:12px">${countdown(c.pend.added)}</div>` : ''}</div>
         <div class="pt">${esc(c.title)}</div><div class="pm">${w ? 'Dans ta wishlist' : 'Arrive le ' + fmtDate(c.pend.added)}</div></div>`;
     }
-    return `<div class="pcard"><div class="bcell miss">${n}<div style="font-size:30px;opacity:.45">📼</div><div class="lab">Manquant</div>
+    return `<div class="pcard"><div class="bcell miss">${n}<div class="bic off">${ico('film')}</div><div class="lab">Manquant</div>
       <div class="bma"><button class="btn sm" data-wish="${esc(c.title)}" data-for="${forId}">+ Wishlist</button><button class="btn sm" data-shop="${esc(c.title)}">${ICON.cart} Acheter</button></div></div>
       <div class="pt muted">${esc(c.title)}</div></div>`;
   };
@@ -460,5 +460,5 @@ function bingoSearch(q) {
 function bingoForFilm(m) {
   const hits = bingoAll().filter(s => s.cells.some(c => c.own === m || c.pend === m));
   if (!hits.length) return '';
-  return `<div class="bfilm"><span class="lbl">🎯 Bingo</span><div class="chips">${hits.map(s => bChip(s, `${s.owned}/${s.total}`)).join('')}</div></div>`;
+  return `<div class="bfilm"><span class="lbl">${ico('target')} Bingo</span><div class="chips">${hits.map(s => bChip(s, `${s.owned}/${s.total}`)).join('')}</div></div>`;
 }

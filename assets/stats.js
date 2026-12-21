@@ -107,7 +107,7 @@ let D = null; // données de la page en cours : { tab, P, o (films de la périod
 
 function renderStats(tab = 'vue', still = false) {
   const all = list('owned');
-  if (!all.length) { view.innerHTML = '<div class="page wrap"><div class="empty"><div class="big">📊</div><h3>Pas encore de statistiques</h3><p>Elles apparaîtront avec ton premier film.</p></div></div>'; return; }
+  if (!all.length) { view.innerHTML = `<div class="page wrap"><div class="empty"><div class="big">${ico('chart')}</div><h3>Pas encore de statistiques</h3><p>Elles apparaîtront avec ton premier film.</p></div></div>`; return; }
   // « Vus & notes » n'apparaît que si tu t'en sers
   const tabs = ST_TABS.filter(([id]) => id !== 'vus' || all.some(m => isSeen(m) || myRating(m)));
   const cur = tabs.find(t => t[0] === tab) || tabs[0];
@@ -116,7 +116,7 @@ function renderStats(tab = 'vue', still = false) {
   const P = periodOf(S.ui.statsP), scoped = !['wishlist', 'trophees'].includes(cur[0]);
   D = { tab: cur[0], P, all, o: all.filter(m => inP(m, P)), prev: P.prev && all.filter(m => inP(m, P.prev)), narrow: innerWidth < 620 };
   SETS = [];
-  const body = scoped && !D.o.length ? '<div class="empty"><div class="big">🗓️</div><h3>Aucun achat sur cette période</h3><p>Choisis une autre période.</p></div>' : cur[2]();
+  const body = scoped && !D.o.length ? `<div class="empty"><div class="big">${ico('cal')}</div><h3>Aucun achat sur cette période</h3><p>Choisis une autre période.</p></div>` : cur[2]();
   view.innerHTML = `<div class="page wrap stats-page${still ? ' still' : ''}">
     <div class="page-head"><h1 class="page-title">Statistiques</h1></div>
     <div class="st-bar"><nav class="st-tabs no-sb" aria-label="Sections des statistiques">${tabs.map(([id, l]) => `<button${id === cur[0] ? ' class="on" aria-current="page"' : ''} data-tab="${id}">${l}</button>`).join('')}</nav></div>
@@ -307,7 +307,7 @@ function tabSeen() {
 /* ---------- 6. Wishlist & précommandes ---------- */
 function tabWish() {
   const w = list('wish'), soon = list('soon').sort((a, b) => a.added.localeCompare(b.added)), own = D.all, next = soon[0];
-  if (!w.length && !soon.length) return '<div class="empty"><div class="big">🎁</div><h3>Ta wishlist est vide</h3></div>';
+  if (!w.length && !soon.length) return `<div class="empty"><div class="big">${ico('gift')}</div><h3>Ta wishlist est vide</h3></div>`;
   const cost = f => sum(f, m => wishPrice(m).v), ed = groupBy(w, combo);
   // deux ensembles de tailles différentes : on compare des parts, pas des nombres
   const pair = (get, keys) => keys.map(k => { const a = own.filter(m => [].concat(get(m)).includes(k)), b = w.filter(m => [].concat(get(m)).includes(k)); return { k, a, b, pa: pct(a.length, own.length), pb: pct(b.length, w.length) }; });

@@ -25,7 +25,13 @@ const fmtDate = d => { if (!d) return ''; const [y, m, j] = d.split('-').map(Num
 const daysUntil = d => Math.round((new Date(d + 'T00:00:00') - new Date(TODAY + 'T00:00:00')) / 864e5);
 function normDate(s) { const m = String(s || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? `${m[1]}-${pad(m[2])}-${pad(m[3])}` : ''; }
 function hashColor(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return `hsl(${Math.abs(h) % 360} 45% 38%)`; }
-function lev(a, b) { if (Math.abs(a.length - b.length) > 1) return 2; const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+/* Vrai si les deux mots diffèrent d'au plus une lettre (ajoutée, oubliée ou remplacée) */
+function near1(a, b) {
+  if (a.length > b.length) [a, b] = [b, a];
+  if (b.length - a.length > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  return a.length === b.length ? a.slice(i + 1) === b.slice(i + 1) : a.slice(i) === b.slice(i + 1);
+}
 
 const ICON = {
   eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -48,8 +54,29 @@ const ICON = {
   dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>',
   ul: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V9M7 14l5-5 5 5M4 3h16"/></svg>',
   gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10.5 3 7.5 3 5 6 7 7.2 12 8 12 8zM12 8s1.5-5 4.5-5S19 6 17 7.2 12 8 12 8z"/></svg>',
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg>',
+  target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
+  film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7.5 4v16M16.5 4v16M3 9.5h4.5M3 14.5h4.5M16.5 9.5H21M16.5 14.5H21"/></svg>',
+  euro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6.2A7.2 7.2 0 1 0 18 17.8M3.5 10.5H13M3.5 13.5h8.5"/></svg>',
+  flame: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3c.4 3.2 5.8 5.2 5.8 11A5.8 5.8 0 0 1 12 21a5.8 5.8 0 0 1-5.8-6.4c.2-2.1 1.3-3.3 2.3-4.6.4 1.3 1 2 1.9 2.4C11 9.5 10.4 6 12 3z"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1.2 4.7 3.4 5M17 6h3c0 3-1.2 4.7-3.4 5M12 15v5M8 20h8"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  hour: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7.5 3c0 5 4.5 5.5 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 5.5-4.5 9s4.5 4 4.5 9"/></svg>',
+  clap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5h18V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10.5 2.3 6.8 19.9 3.3l.8 3.7zM8 5.7l2.7 3.3M13.5 4.6l2.7 3.3"/></svg>',
+  layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 4.8-9 4.8-9-4.8zM3 12.3l9 4.8 9-4.8M3 16.8l9 4.8 9-4.8"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.2 3.9-6.5 8-6.5s7.4 2.3 8 6.5"/></svg>',
+  plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h15M4 12h9M4 18h6M18 13v8M14 17h8"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8 7.5 9.5 4.4-1.5 7.5-4.9 7.5-9.5V6z"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M6 17v-6M12 17V4M18 17v-9"/></svg>',
+  sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>',
+  keys: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>',
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.5 0l3-3A4.6 4.6 0 0 0 13 4.5l-1 1M14 10a4.5 4.5 0 0 0-6.5 0l-3 3a4.6 4.6 0 0 0 6.5 6.5l1-1"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M11 4c.8 4.7 2.3 6.2 7 7-4.7.8-6.2 2.3-7 7-.8-4.7-2.3-6.2-7-7 4.7-.8 6.2-2.3 7-7zM19 15.5v5M16.5 18h5"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
 };
+/* Icône à la taille du texte qui l'entoure */
+const ico = n => ICON[n].replace('<svg ', '<svg class="ico" aria-hidden="true" ');
 
 /* ---------- État ---------- */
 const LS = { col: 'cine.collection.v1', user: 'cine.user.v1', ui: 'cine.ui.v1' };
@@ -298,25 +325,32 @@ document.addEventListener('error', e => {
    media.themoviedb.org redirige chaque image vers image.tmdb.org : on y va directement. */
 const TMR = /^https?:\/\/(?:media\.themoviedb\.org|www\.themoviedb\.org|image\.tmdb\.org)\/t\/p\/([^/]+)\//;
 const tm = (u, sz) => u && TMR.test(u) ? u.replace(TMR, (_, s0) => `https://image.tmdb.org/t/p/${sz || s0}/`) : u;
-const SZ = { thumb: 'w94_and_h141_bestv2', mid: 'w220_and_h330_face', big: 'w440_and_h660_face', land: 'w780', landS: 'w500_and_h282_face', hero: 'w1920_and_h800_multi_faces' };
+const SZ = { thumb: 'w94_and_h141_bestv2', mid: 'w220_and_h330_face', big: 'w440_and_h660_face', land: 'w780', landS: 'w500_and_h282_face', hero: 'w1920_and_h1080_face' };
 const posterSrc = (m, sz) => [tm(m.poster, sz), m.poster, m.alt, m.land];
 const landSrc = (m, sz = SZ.land) => [tm(m.land, sz), m.land, m.poster];
 const HD = devicePixelRatio > 1.3; // écran Retina : images en double définition
 const posterImg = m => img(posterSrc(m, HD ? SZ.big : SZ.mid), m.title);
 const landImg = m => img(landSrc(m, HD ? SZ.land : SZ.landS), m.title);
-/* Photos d'édition : Amazon, Zavvi et les boutiques Shopify savent servir une version réduite (l'originale pèse
+/* Photos d'édition : Amazon, Zavvi, eBay, Son-Vidéo et les boutiques Shopify savent servir une version réduite (l'originale pèse
    parfois 2 Mo). Si la version réduite échoue, l'image d'origine prend le relais. */
 function editionSrc(u) {
   if (!u) return u;
   if (/^https:\/\/m\.media-amazon\.com\/images\/I\//.test(u)) return u.replace(/(\/images\/I\/[^./]+)(?:\.[^/]*)?\.(jpe?g|png|webp)$/i, '$1._AC_SY600_QL80_.$2');
   const thg = u.match(/^https:\/\/static\.thcdn\.com\/.+/) || u.match(/^https:\/\/main\.thgimages\.com\/?\?url=([^&]+)/);
   if (thg) return `https://main.thgimages.com/?url=${(thg[1] || thg[0]).replace(/\/images\/large\/original\/+productimg\/\d+\/\d+\//, '/productimg/original/')}&format=avif&width=500`;
+  if (/\/\/i\.ebayimg\.com\//.test(u)) return u.replace(/s-l\d+/, 's-l500');
+  if (/\/\/www\.son-video\.com\//.test(u)) return u.split('?')[0] + '?p=500';
+  if (/\/\/scale\.coolshop-cdn\.com\//.test(u)) return u.split('?')[0] + '?width=480';
+  if (/\/\/weenjoi\.se\//.test(u)) return u.replace(/(\.\w+)$/, '-300x300$1');
   if (u.includes('/cdn/shop/')) return u.replace(/[?&]width=\d+/, '') + (u.replace(/[?&]width=\d+/, '').includes('?') ? '&' : '?') + 'width=600';
   return u;
 }
+/* Bannière en 16/9 complet, avec derrière elle ses propres couleurs floutées (effet « Ambilight ») */
 function heroImg(m, first) {
-  const set = TMR.test(m.land) ? ` srcset="${esc(tm(m.land, 'w780'))} 780w, ${esc(tm(m.land, 'w1280'))} 1280w, ${esc(tm(m.land, SZ.hero))} 1920w" sizes="100vw"` : '';
-  return `<img class="img" src="${esc(tm(m.land, SZ.hero))}"${set} data-fb="${esc(uniq([m.land, m.poster].filter(Boolean)).join('|'))}" alt="${esc(m.title)}" ${first ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('ok')">`;
+  const tmdb = TMR.test(m.land), base = tmdb ? tm(m.land, 'w1280') : m.land;
+  const set = tmdb ? ` srcset="${esc(tm(m.land, 'w780'))} 780w, ${esc(base)} 1280w, ${esc(tm(m.land, SZ.hero))} 1920w" sizes="(max-width:820px) 100vw, 1340px"` : '';
+  return `<div class="amb" style="background-image:url(&quot;${esc(encodeURI(tmdb ? tm(m.land, 'w300') : m.land).replace(/%25/g, '%'))}&quot;)"></div>
+    <img class="img" src="${esc(base)}"${set} data-fb="${esc(uniq([m.land, m.poster].filter(Boolean)).join('|'))}" alt="${esc(m.title)}"${first ? ' fetchpriority="high"' : ''} decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('ok')">`;
 }
 
 function avatar(name) {
@@ -330,11 +364,8 @@ function avatar(name) {
 
 /* ---------- Gabarits de cartes ---------- */
 function minis(m) {
-  const l = [], r = [];
-  if (m.fmt === '4K') l.push('<span class="mini k4">4K</span>');
-  if (m.steel) l.push('<span class="mini steel">STEEL</span>');
-  if (isSeen(m)) r.push('<span class="mini seen" title="Vu">VU</span>');
-  return (l.length ? `<div class="corner l">${l.join('')}</div>` : '') + (r.length ? `<div class="corner r">${r.join('')}</div>` : '');
+  const l = [m.fmt === '4K' && '<span class="k4">4K</span>', m.steel && '<span class="steel">STEEL</span>'].filter(Boolean).join('');
+  return (l && `<div class="corner l"><span class="mini">${l}</span></div>`) + (isSeen(m) ? '<div class="corner r"><span class="mini seen" title="Vu">VU</span></div>' : '');
 }
 function pcard(m, extra = '') {
   return `<div class="pcard" data-k="${esc(m.key)}" tabindex="0" role="button"><div class="pp skel">${posterImg(m)}${minis(m)}</div>
@@ -349,24 +380,36 @@ function tcard(m, n) {
   return `<div class="tcard" data-k="${esc(m.key)}" tabindex="0" role="button"><span class="num">${n}</span><div class="tp skel">${posterImg(m)}</div></div>`;
 }
 let rowId = 0;
+/* Rangées : les 3 premières sont écrites tout de suite, les autres quand elles approchent de l'écran */
+const lazyRows = new Map();
+const rowIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) fillRow(e.target); }), { rootMargin: '700px 0px' });
+const resetRows = () => { rowId = 0; lazyRows.clear(); rowIO.disconnect(); };
+function fillRow(sc) {
+  rowIO.unobserve(sc);
+  const cards = lazyRows.get(sc.id);
+  if (!cards) return;
+  lazyRows.delete(sc.id);
+  sc.innerHTML = cards(); sc.classList.remove('lz'); sc._upd?.();
+}
 function rowHTML(title, items, kind = 'land', opts = {}) {
   if (!items.length) return '';
-  const id = 'row' + (++rowId);
-  const cards = items.map((m, i) => kind === 'top' ? tcard(m, i + 1) : kind === 'poster' ? pcard(m, opts.extra?.(m)).replace('class="pcard"', 'class="pcard slim"') : lcard(m)).join('');
+  const id = 'row' + (++rowId), lazy = rowId > 3;
+  const cards = () => items.map((m, i) => kind === 'top' ? tcard(m, i + 1) : kind === 'poster' ? pcard(m, opts.extra?.(m)).replace('class="pcard"', 'class="pcard slim"') : lcard(m)).join('');
+  if (lazy) lazyRows.set(id, cards);
   return `<section class="row"><div class="row-head"><h2 class="row-title">${opts.link ? `<a href="${opts.link}">${esc(title)} ›</a>` : esc(title)}</h2>${opts.sub ? `<span class="row-sub">${esc(opts.sub)}</span>` : ''}</div>
-  <div class="row-wrap"><button class="arrow left" data-row="${id}" data-d="-1" aria-label="Précédent" disabled>${ICON.l}</button>
-  <div class="scroller no-sb" id="${id}" data-ctx>${cards}</div>
-  <button class="arrow right" data-row="${id}" data-d="1" aria-label="Suivant">${ICON.r}</button></div></section>`;
+  <div class="row-wrap"><button class="arrow left" data-row="${id}" data-d="-1" aria-label="Précédent" tabindex="-1" disabled>${ICON.l}</button>
+  <div class="scroller no-sb${lazy ? ` lz ${kind}` : ''}" id="${id}" data-ctx>${lazy ? '' : cards()}</div>
+  <button class="arrow right" data-row="${id}" data-d="1" aria-label="Suivant" tabindex="-1">${ICON.r}</button></div></section>`;
 }
 function initRows(root = document) {
   $$('.scroller', root).forEach(sc => {
-    const upd = () => {
-      const l = root.querySelector(`.arrow.left[data-row="${sc.id}"]`), r = root.querySelector(`.arrow.right[data-row="${sc.id}"]`);
+    const l = root.querySelector(`.arrow.left[data-row="${sc.id}"]`), r = root.querySelector(`.arrow.right[data-row="${sc.id}"]`);
+    sc._upd = () => {
       if (l) l.disabled = sc.scrollLeft < 10;
       if (r) r.disabled = sc.scrollLeft > sc.scrollWidth - sc.clientWidth - 10;
     };
-    sc.addEventListener('scroll', debounce(upd, 60), { passive: true });
-    requestAnimationFrame(upd);
+    sc.addEventListener('scroll', debounce(sc._upd, 60), { passive: true });
+    if (sc.classList.contains('lz')) rowIO.observe(sc); else requestAnimationFrame(sc._upd);
   });
 }
 document.addEventListener('click', e => {
@@ -467,7 +510,7 @@ function route() {
   location.hash = '#/';
 }
 function setNav(r) {
-  $$('#nav a, #tabbar a').forEach(a => a.classList.toggle('active', a.dataset.r === r));
+  $$('#nav a, #tabbar a').forEach(a => { const on = a.dataset.r === r; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   $('#tabMore')?.classList.toggle('active', !['home', 'collection', 'wishlist', 'bingo'].includes(r));
 }
 /* Transition douce entre les pages (navigateurs récents), sinon simple fondu CSS */
@@ -519,7 +562,7 @@ function renderNotice() {
    « retour » ou quand la page se redessine derrière une fiche (sinon tout bougerait sous les yeux) */
 let homeOrder = [];
 function renderHome() {
-  rowId = 0;
+  resetRows();
   const owned = list('owned');
   const heroes = shuffle(owned.filter(m => m.land)).slice(0, 7);
   const rows = [];
@@ -554,7 +597,7 @@ function renderHome() {
   });
   rows.push(rowHTML('Envies du moment', shuffle(list('wish')).slice(0, 18), 'poster', { link: '#/wishlist' }));
 
-  view.innerHTML = `${heroes.length ? `<section class="hero" id="hero">${heroes.map((m, i) => `<div class="hero-slide${i ? '' : ' on'}">${heroImg(m, !i)}</div>`).join('')}
+  view.innerHTML = `${heroes.length ? `<section class="hero" id="hero">${heroes.map((m, i) => `<div class="hero-slide${i ? '' : ' on'}">${i ? '' : heroImg(m, true)}</div>`).join('')}
     <div class="hero-info"><div class="wrap" id="heroInfo"></div></div>
     <div class="hero-dots">${heroes.map((_, i) => `<button data-i="${i}" class="${i ? '' : 'on'}" aria-label="Film ${i + 1}"><i></i></button>`).join('')}</div></section>` : '<div style="height:30px"></div>'}
     <div class="rows wrap"><div class="spots" id="spots">${spotsHTML(soon, owned)}</div>${rows.join('')}</div>`;
@@ -562,12 +605,16 @@ function renderHome() {
   bindSpots(owned);
   if (!heroes.length) return;
   let cur = 0;
+  const slides = $$('.hero-slide', view);
+  // une seule bannière chargée à la fois, puis la suivante juste avant son tour
+  const fill = i => { i %= heroes.length; if (slides[i].isConnected && !slides[i].firstChild) slides[i].innerHTML = heroImg(heroes[i]); };
   const show = i => {
     cur = (i + heroes.length) % heroes.length;
+    fill(cur); setTimeout(fill, 3000, cur + 1);
     const m = heroes[cur];
-    $$('.hero-slide', view).forEach((s, j) => s.classList.toggle('on', j === cur));
+    slides.forEach((s, j) => s.classList.toggle('on', j === cur));
     $$('.hero-dots button', view).forEach((s, j) => s.classList.toggle('on', j === cur));
-    $('#heroInfo').innerHTML = `<div class="hero-kicker">${m.steel ? 'Steelbook' : 'Édition'} ${m.fmt || ''} · Dans ma collection${m.added ? ` depuis ${MONTHS[+m.added.slice(5, 7) - 1]} ${m.added.slice(0, 4)}` : ''}</div>
+    $('#heroInfo').innerHTML = `<div class="hero-kicker">${m.steel ? 'Steelbook' : 'Édition'} ${m.fmt || ''}<span class="since"> · Dans ma collection${m.added ? ` depuis ${MONTHS[+m.added.slice(5, 7) - 1]} ${m.added.slice(0, 4)}` : ''}</span></div>
       <h1 class="hero-title${m.title.length > 26 ? ' long' : ''}">${esc(m.title)}</h1>
       <div class="hero-meta">${m.rating ? `<span class="rating">★ ${m.rating}</span>` : ''}${m.year ? `<span>${m.year}</span>` : ''}${m.runtime ? `<span>${fmtRt(m.runtime)}</span>` : ''}<span>${esc(m.genres.slice(0, 3).join(' · '))}</span>${m.hdr ? `<span class="pill">${m.hdr}</span>` : ''}${isSeen(m) ? '<span class="pill green">Vu</span>' : ''}</div>
       <p class="hero-overview">${esc(m.overview)}</p>
@@ -592,10 +639,10 @@ function spotsHTML(soon, owned, tonight) {
     <div class="in"><div class="kick">${kick}</div>${big ? `<div class="big">${big}</div>` : ''}<div class="t">${esc(title)}</div><div class="s">${sub}</div>${extra}</div></div>` : '';
   const n = next ? daysUntil(next.added) : 0;
   return [
-    tile(next, 'arrive', '📦 Prochaine arrivée', n <= 0 ? 'Aujourd’hui' : n === 1 ? 'Demain' : `J-${n}`, next?.title || '', next ? [fmtDate(next.added), next.fmt, next.steel && 'Steelbook'].filter(Boolean).join(' · ') : '',
+    tile(next, 'arrive', `${ico('box')} Prochaine arrivée`, n <= 0 ? 'Aujourd’hui' : n === 1 ? 'Demain' : `J-${n}`, next?.title || '', next ? [fmtDate(next.added), next.fmt, next.steel && 'Steelbook'].filter(Boolean).join(' · ') : '',
       soon.length > 1 ? `<a class="more" href="#/prochainement">+ ${soon.length - 1} autre${soon.length > 2 ? 's' : ''} en route ›</a>` : ''),
     bingoSpot(),
-    tile(tonight, 'tonight', '🍿 Idée pour ce soir', '', tonight?.title || '', tonight ? [tonight.year, fmtRt(tonight.runtime), tonight.genres[0], isSeen(tonight) ? 'déjà vu' : 'jamais vu'].filter(Boolean).join(' · ') : '',
+    tile(tonight, 'tonight', `${ico('film')} Idée pour ce soir`, '', tonight?.title || '', tonight ? [tonight.year, fmtRt(tonight.runtime), tonight.genres[0], isSeen(tonight) ? 'déjà vu' : 'jamais vu'].filter(Boolean).join(' · ') : '',
       `<div class="acts"><button class="btn sm glass" id="spotAgain">${ICON.dice} Autre idée</button></div>`),
   ].join('');
 }
@@ -607,7 +654,7 @@ function bingoSpot() {
   if (!s) return '';
   const bg = shuffle(s.cells.filter(c => c.own?.land))[0]?.own;
   return `<a class="spot buy" href="${bhref(s.type, s.name)}"><div class="bg">${bg ? img(landSrc(bg), '') : ''}</div>
-    <div class="in"><div class="kick">🎯 Bingo presque fini</div><div class="t">${esc(s.name)}</div><div class="s">${s.owned} films sur ${s.total}</div>
+    <div class="in"><div class="kick">${ico('target')} Bingo presque fini</div><div class="t">${esc(s.name)}</div><div class="s">${s.owned} films sur ${s.total}</div>
     <div class="s"><span class="why">Manque : ${s.cells.filter(c => !c.own).map(c => esc(c.title)).join(' · ')}</span></div></div></a>`;
 }
 function bindSpots(owned) {
@@ -666,7 +713,7 @@ function searchMovies(q, arr) {
   };
   let out = arr.filter(m => toks.every(t => m.idx.includes(t))).map(m => [score(m, toks), m]);
   if (!out.length) { // tolérance aux fautes de frappe
-    out = arr.filter(m => toks.every(t => m.idx.includes(t) || (t.length >= 4 && m.words.some(w => lev(t, w) <= 1)))).map(m => [score(m, toks), m]);
+    out = arr.filter(m => toks.every(t => m.idx.includes(t) || (t.length >= 4 && m.words.some(w => near1(t, w))))).map(m => [score(m, toks), m]);
   }
   return out.sort((a, b) => b[0] - a[0]).map(x => x[1]);
 }
@@ -735,7 +782,7 @@ function renderCatalog(scope) {
     $$('[data-rm]').forEach(b => b.onclick = () => { const k = b.dataset.rm; f[k] = k === 'min' ? 0 : f[k].filter(x => x !== b.dataset.v); upd(); });
     const rr = $('#fReset'); if (rr) rr.onclick = () => { Object.assign(f, { ...DEF_F, sort: f.sort, dir: f.dir, view: f.view, group: f.group, open: f.open }); $('#q').value = ''; upd(); };
     const out = $('#results');
-    if (!res.length) { out.innerHTML = `<div class="empty"><div class="big">🎞️</div><h3>Aucun film ne correspond</h3><p>Essaie d'enlever un filtre ou de changer ta recherche.</p></div>`; return; }
+    if (!res.length) { out.innerHTML = `<div class="empty"><div class="big">${ico('film')}</div><h3>Aucun film ne correspond</h3><p>Essaie d'enlever un filtre ou de changer ta recherche.</p></div>`; return; }
     out.innerHTML = f.group ? groupHTML(res, f, scope) : (f.view === 'list' ? tableHTML(res, scope, f) : `<div class="pgrid" data-ctx>${res.map(m => pcard(m)).join('')}</div>`);
     $$('th[data-s]', out).forEach(th => th.onclick = () => { const s = th.dataset.s; if (f.sort === s) f.dir = f.dir === 'asc' ? 'desc' : 'asc'; else { f.sort = s; f.dir = s === 'title' ? 'asc' : 'desc'; } $('#sort').value = f.sort; $('#dir').textContent = f.dir === 'asc' ? '↑' : '↓'; upd(); });
   };
@@ -789,7 +836,7 @@ function renderUpcoming() {
         <div class="cd">${daysUntil(m.added)} <small>jour${daysUntil(m.added) > 1 ? 's' : ''}</small></div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">${m.fmt ? `<span class="pill ${m.fmt === '4K' ? 'k4' : 'br'}">${m.fmt}</span>` : ''}${m.steel ? '<span class="pill steel">Steelbook</span>' : ''}${m.price ? `<span class="pill">${money(m.price, 2)}</span>` : ''}</div>
       </div></div>`).join('')}</div></div>`; }).join('')}</div>`
-      : `<div class="empty"><div class="big">📅</div><h3>Rien à l'horizon</h3><p>Ajoute un film avec une date d'ajout future : il apparaîtra ici jusqu'à sa sortie.</p></div>`}</div>`;
+      : `<div class="empty"><div class="big">${ico('cal')}</div><h3>Rien à l'horizon</h3><p>Ajoute un film avec une date d'ajout future : il apparaîtra ici jusqu'à sa sortie.</p></div>`}</div>`;
 }
 
 /* ==========================================================
@@ -803,7 +850,7 @@ function renderSteel() {
   const groups = new Map();
   shown.forEach(m => { const k = m.alt || m.poster || m.key; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); });
   const val = sum(all.filter(m => m.owned), m => m.value);
-  const lab = { owned: ['green', '✓ Collection'], soon: ['blue', '📅 Prochainement'], wish: ['purple', '🎁 Wishlist'] };
+  const lab = { owned: ['green', ico('check') + ' Collection'], soon: ['blue', ico('cal') + ' À venir'], wish: ['purple', ico('gift') + ' Wishlist'] };
   view.innerHTML = `<div class="page wrap">
     <div class="steel-head"><div style="position:relative"><h1 class="page-title">Steelbooks</h1><div class="page-sub">Les boîtiers métal, côté face. ${val ? `Valeur estimée de la vitrine : <b style="color:#dfe6ee">${money(val)}</b>` : ''}</div></div>
       <div class="steel-stats">${[['all', 'Total'], ['owned', 'Possédés'], ['soon', 'À venir'], ['wish', 'Wishlist']].map(([k, l]) => `<button class="steel-stat${fl === k ? ' on' : ''}" data-sf="${k}"><b>${cnt[k]}</b><span>${l}</span></button>`).join('')}</div></div>
@@ -811,7 +858,7 @@ function renderSteel() {
       <div class="scard" data-k="${esc(m.key)}" tabindex="0" role="button"><div class="in"><div class="pp skel">${img([editionSrc(m.alt), m.alt, tm(m.poster, 'w342'), m.poster, m.land], m.title, m.alt ? 'fit' : '')}</div>
       <div class="bt"><div class="t">${esc(g.map(x => x.title).join(' / '))}</div><span class="pill ${c}" style="align-self:flex-start">${l}</span>
       <div class="m"><span>${m.year || ''}${m.fmt ? ' · ' + m.fmt : ''}</span>${sum(g, x => x.value) ? `<span style="color:var(--green)">${money(sum(g, x => x.value))}</span>` : ''}</div></div></div></div>`; }).join('')}</div>`
-      : '<div class="empty"><div class="big">🛡️</div><h3>Aucun steelbook ici</h3></div>'}</div>`;
+      : `<div class="empty"><div class="big">${ico('shield')}</div><h3>Aucun steelbook ici</h3></div>`}</div>`;
   $$('[data-sf]', view).forEach(b => b.onclick = () => { S.ui.steel = b.dataset.sf; saveUI(); renderSteel(); });
 }
 
@@ -850,7 +897,7 @@ function renderPerson(name) {
   view.innerHTML = `<div class="page wrap"><div class="person-head"><div class="person-av">${avatar(name)}</div>
     <div style="flex:1;min-width:240px"><h1 class="page-title">${esc(name)}</h1><div class="page-sub">${roles}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><span class="pill">${owned.length} dans la collection</span><span class="pill green">${owned.filter(isSeen).length} vus</span>${rated.length ? `<span class="pill" style="color:var(--gold)">★ ${(sum(rated, m => m.rating) / rated.length).toFixed(1)} de moyenne</span>` : ''}
-      ${bs ? `<a class="pill red" href="#/bingo/${bingoT}/${encodeURIComponent(name)}">🎯 Bingo : ${bs.pct} %</a>` : ''}</div>
+      ${bs ? `<a class="pill red" href="#/bingo/${bingoT}/${encodeURIComponent(name)}">${ico('target')} Bingo : ${bs.pct} %</a>` : ''}</div>
       ${collab.length ? `<div style="margin-top:14px;font-size:14px"><span class="dim">Travaille souvent avec :</span> ${collab.map(([p, c]) => `<span class="plink" data-p="${esc(p)}">${esc(p)}</span> <span class="dim">(${c})</span>`).join(', ')}</div>` : ''}
     </div></div>
     ${sec('Dans ma collection', owned)}${sec('Prochainement', films.filter(m => m.soon))}${sec('Dans ma wishlist', films.filter(m => m.wish))}</div>`;
@@ -900,7 +947,7 @@ function fillFilm(ov, m) {
   const pos = ctx.indexOf(m.key);
   const sim = similar(m);
   const g = m.value != null && m.price != null ? m.value - m.price : null;
-  const statusPill = m.wish ? '<span class="pill purple">🎁 Wishlist</span>' : m.soon ? `<span class="pill blue">📅 Arrive le ${fmtDate(m.added)}</span>` : '<span class="pill green">✓ Dans ma collection</span>';
+  const statusPill = m.wish ? `<span class="pill purple">${ico('gift')} Wishlist</span>` : m.soon ? `<span class="pill blue">${ico('cal')} Arrive le ${fmtDate(m.added)}</span>` : `<span class="pill green">${ico('check')} Dans ma collection</span>`;
   const specs = [['Format', m.fmt === '4K' ? '4K Ultra HD' : m.fmt], ['Édition', m.ed], ['Éditeur', m.publisher ? `<span class="plink" data-pub="${esc(m.publisher)}">${esc(m.publisher)}</span>` : ''], ['Master', m.res], ['HDR', m.specs.hdr], ['Audio VO', m.specs.audio], ['Débit', m.specs.bitrate], ['Disque', m.specs.diskType], ['Image', m.specs.aspectRatio], ['EAN', m.ean],
   [m.soon ? 'Arrivée' : 'Ajouté le', fmtDate(m.added)], ["Prix d'achat", m.price != null ? (m.price === 0 ? 'Offert' : money(m.price, 2)) : ''], ['Valeur estimée', m.value != null ? money(m.value, 2) : ''],
   ['Plus-value', g != null && m.price ? `<span class="${g >= 0 ? 'up' : 'down'}">${g >= 0 ? '+' : ''}${money(g, 2)}</span>` : '']].filter(x => x[1]);
@@ -1097,7 +1144,7 @@ function openPalette() {
   const people = {};
   S.movies.forEach(m => [...m.directors, ...m.people].forEach(p => people[p] = (people[p] || 0) + 1));
   const hl = (t, q) => { if (!q) return esc(t); const i = fold(t).indexOf(fold(q)); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
-  const stPill = { owned: '<span class="pill green">✓ Tu l\'as</span>', soon: '<span class="pill blue">📅 Précommandé</span>', wish: '<span class="pill purple">🎁 Wishlist</span>' };
+  const stPill = { owned: `<span class="pill green">${ico('check')} Tu l'as</span>`, soon: `<span class="pill blue">${ico('cal')} Précommandé</span>`, wish: `<span class="pill purple">${ico('gift')} Wishlist</span>` };
   const go = fn => items.push(() => { closeOverlay(ov); fn(); }) - 1;
   const render = () => {
     const q = inp.value.trim();
@@ -1121,8 +1168,8 @@ function openPalette() {
     if (films.some(m => tkey(m.title) === k)) return '';
     const row = (i, ic, t, s) => `<div class="pal-item" data-i="${i}"><div class="av ic">${ic}</div><div class="tx"><div class="tt">${t}</div><div class="ts">${s}</div></div></div>`;
     let h = '';
-    if (miss.length) h += '<div class="pal-sec">Il te manque</div>' + miss.map(x => row(go(() => bWish(x.title, x.ids)), '📼', hl(x.title, q), `Bingo ${esc(x.names.join(', '))} · ajouter à la wishlist`)).join('');
-    if (!films.length && !miss.length) h += `<div class="pal-sec">« ${esc(q)} » n'est pas dans ta base</div>` + row(go(() => openEditor(null, { wish: true, prefill: { title: q } })), '🎁', 'Ajouter à ma wishlist', 'les infos du film se remplissent toutes seules') + row(go(() => openEditor(null, { prefill: { title: q } })), '💿', 'Ajouter à ma collection', 'je viens de l\'acheter');
+    if (miss.length) h += '<div class="pal-sec">Il te manque</div>' + miss.map(x => row(go(() => bWish(x.title, x.ids)), ico('film'), hl(x.title, q), `Bingo ${esc(x.names.join(', '))} · ajouter à la wishlist`)).join('');
+    if (!films.length && !miss.length) h += `<div class="pal-sec">« ${esc(q)} » n'est pas dans ta base</div>` + row(go(() => openEditor(null, { wish: true, prefill: { title: q } })), ico('gift'), 'Ajouter à ma wishlist', 'les infos du film se remplissent toutes seules') + row(go(() => openEditor(null, { prefill: { title: q } })), '💿', 'Ajouter à ma collection', 'je viens de l\'acheter');
     return h;
   };
   const paint = () => $$('.pal-item', box).forEach(el => el.classList.toggle('sel', +el.dataset.i === sel)) || $(`.pal-item[data-i="${sel}"]`, box)?.scrollIntoView({ block: 'nearest' });
@@ -1172,7 +1219,7 @@ async function checkImages() {
     }
   }));
   if (!btn.isConnected) return;
-  btn.disabled = false; btn.textContent = '🔎 Revérifier les images';
+  btn.disabled = false; btn.innerHTML = ico('search') + ' Revérifier les images';
   box.innerHTML = Object.entries(bad).map(([t, films]) => issueHTML({ ic: '🔗', t: `${t} introuvable`, films, hint: t.startsWith('Photo') ? "Le site montre l'affiche à la place. Remplace le lien dans « Modifier »." : 'Remplace le lien dans « Modifier ».' })).join('') || `<div class="issue"><span class="ic">✨</span><div><b>Les ${jobs.length} images s'affichent toutes.</b></div></div>`;
 }
 function renderSettings() {
@@ -1181,16 +1228,16 @@ function renderSettings() {
   const src = { file: 'Fichier <code>data/movies.json</code>', local: 'Copie enregistrée dans ce navigateur', none: 'Aucune donnée chargée' }[S.source];
   view.innerHTML = `<div class="page wrap"><div class="page-head"><div><h1 class="page-title">Données & réglages</h1><div class="page-sub">Source actuelle : ${src} · ${plural(S.movies.length, 'film')}</div></div></div>
   <div class="set-grid">
-    <div class="set-card"><h3>📦 Ma collection</h3><p>${S.canSave ? '<b class="ok">✓ Enregistrement automatique.</b> Tes ajouts et modifications sont écrits directement dans <code>data/movies.json</code>. Une copie du jour est gardée dans <code>data/sauvegardes</code>.' : 'Les ajouts et modifications faits ici sont gardés dans ce navigateur. Exporte <code>movies.json</code> puis remplace celui du dossier <code>data/</code>, ou modifie ta collection sur le Mac avec « Lancer le site » : tout s\'enregistre alors tout seul.'}</p>
+    <div class="set-card"><h3>${ico('box')} Ma collection</h3><p>${S.canSave ? '<b class="ok">✓ Enregistrement automatique.</b> Tes ajouts et modifications sont écrits directement dans <code>data/movies.json</code>. Une copie du jour est gardée dans <code>data/sauvegardes</code>.' : 'Les ajouts et modifications faits ici sont gardés dans ce navigateur. Exporte <code>movies.json</code> puis remplace celui du dossier <code>data/</code>, ou modifie ta collection sur le Mac avec « Lancer le site » : tout s\'enregistre alors tout seul.'}</p>
       <div class="btns"><button class="btn${S.canSave ? '' : ' primary'}" id="sExp">${ICON.dl} Exporter movies.json</button><button class="btn" id="sImp">${ICON.ul} Importer un JSON</button>${S.canSave ? '<button class="btn" id="sNotes">★ Mettre à jour les notes IMDb</button>' : ''}
       ${S.source === 'local' && S.fileAvailable ? '<button class="btn danger" id="sReset">Revenir au fichier data/movies.json</button>' : ''}</div><p id="sNotesRes" class="dim" style="font-size:13px;margin:10px 0 0" aria-live="polite"></p></div>
-    <div class="set-card"><h3>👁️ Mes données perso</h3><p>${nSeen} films vus, ${nRat} notes personnelles, ${plural((S.user.bingos || []).length, 'défi')} Bingo perso et ${Object.keys(S.user.wish || {}).length} prix visés, gardés dans ce navigateur. Fais une sauvegarde pour les retrouver sur un autre appareil.</p>
+    <div class="set-card"><h3>${ico('eye')} Mes données perso</h3><p>${nSeen} films vus, ${nRat} notes personnelles, ${plural((S.user.bingos || []).length, 'défi')} Bingo perso et ${Object.keys(S.user.wish || {}).length} prix visés, gardés dans ce navigateur. Fais une sauvegarde pour les retrouver sur un autre appareil.</p>
       <div class="btns"><button class="btn" id="sUExp">${ICON.dl} Sauvegarder</button><button class="btn" id="sUImp">${ICON.ul} Restaurer</button></div></div>
-    <div class="set-card kb-only"><h3>⌨️ Raccourcis</h3><p style="line-height:2"><span class="kbd">Ctrl K</span> ou <span class="kbd">/</span> rechercher · <span class="kbd">R</span> film au hasard · <span class="kbd">N</span> ajouter un film · <span class="kbd">← →</span> film précédent / suivant · <span class="kbd">Échap</span> fermer</p></div>
+    <div class="set-card kb-only"><h3>${ico('keys')} Raccourcis</h3><p style="line-height:2"><span class="kbd">Ctrl K</span> ou <span class="kbd">/</span> rechercher · <span class="kbd">R</span> film au hasard · <span class="kbd">N</span> ajouter un film · <span class="kbd">← →</span> film précédent / suivant · <span class="kbd">Échap</span> fermer</p></div>
   </div>
   <div class="section-title">Qualité des données · ${iss.length ? plural(iss.length, 'point') + ' à vérifier' : 'tout est propre ✨'}</div>
   <div>${iss.map(issueHTML).join('')}</div>
-  <div id="imgRes"></div><button class="btn sm" id="sImg" style="margin-top:8px">🔎 Vérifier les images</button></div>`;
+  <div id="imgRes"></div><button class="btn sm" id="sImg" style="margin-top:8px">${ico('search')} Vérifier les images</button></div>`;
   $('#sExp').onclick = exportCollection;
   $('#sImp').onclick = pickFile;
   $('#sNotes') && ($('#sNotes').onclick = async e => {
@@ -1232,7 +1279,7 @@ $('#openAdd').onclick = () => openEditor(null);
 /* Menu « Plus » de la barre d'onglets (téléphone) */
 function openMore() {
   const c = { soon: list('soon').length };
-  const it = [['#/prochainement', '📅', 'Prochainement', c.soon ? plural(c.soon, 'précommande') : ''], ['#/steelbooks', '🛡️', 'Steelbooks', ''], ['#/stats', '📊', 'Statistiques', ''], ['#/reglages', '⚙️', 'Données & réglages', '']];
+  const it = [['#/prochainement', ico('cal'), 'Prochainement', c.soon ? plural(c.soon, 'précommande') : ''], ['#/steelbooks', ico('shield'), 'Steelbooks', ''], ['#/stats', ico('chart'), 'Statistiques', ''], ['#/reglages', ico('sliders'), 'Données & réglages', '']];
   const ov = overlay(`<div class="more-sheet"><div class="grab"></div>
     <div class="more-acts"><button data-a="search">${ICON.search}<span>Rechercher</span></button><button data-a="random">${ICON.dice}<span>Ce soir ?</span></button><button data-a="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg><span>Ajouter</span></button></div>
     ${it.map(([h, ic, t, s]) => `<a class="more-item" href="${h}"><span class="ic">${ic}</span><span class="t">${t}</span>${s ? `<span class="s">${s}</span>` : ''}${ICON.r}</a>`).join('')}</div>`);
@@ -1249,6 +1296,12 @@ document.addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); return; }
   if (e.key === 'Escape' && stack.length) { e.preventDefault(); closeOverlay(); return; }
+  if (e.key === 'Tab' && stack.length) { // la tabulation reste dans la fenêtre ouverte
+    const top = stack[stack.length - 1], f = $$('a[href],button:not([disabled]),input,select,textarea,[tabindex="0"]', top).filter(x => x.offsetParent);
+    const cur = document.activeElement, out = !top.contains(cur) || cur === top || cur === top.firstElementChild;
+    if (f.length && (out || cur === (e.shiftKey ? f[0] : f[f.length - 1]))) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); }
+    return;
+  }
   if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
   if (filmOv && stack[stack.length - 1] === filmOv) {
     if (e.key === 'ArrowLeft') { navFilm(-1); e.preventDefault(); return; }
@@ -1259,6 +1312,13 @@ document.addEventListener('keydown', e => {
   if (e.key === '/') { e.preventDefault(); openPalette(); }
   else if (e.key.toLowerCase() === 'r' && S.movies.length) openRandom();
   else if (e.key.toLowerCase() === 'n') openEditor(null);
+});
+
+/* Appli restée ouverte depuis la veille : on recharge pour que « J-2 », « demain »… restent justes */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || stack.length) return;
+  const d = new Date();
+  if (`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` !== TODAY) location.reload();
 });
 
 (async () => {
