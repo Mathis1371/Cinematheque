@@ -1,344 +1,399 @@
 /* ==========================================================
    Cinémathèque — onglet Statistiques
-   (utilise les fonctions et l'état définis dans app.js)
+   Une section affichée à la fois (#/stats, #/stats/achats…) : la page reste courte et rapide.
+   Partout, un clic sur une barre, une case ou une ligne ouvre la liste des films concernés.
    ========================================================== */
 'use strict';
 
-/* Palette validée (fond sombre #16161a, daltonisme & contraste OK) */
-const VZ = { v1: '#3987e5', v2: '#d95926', v3: '#199e70', v4: '#c98500', gain: '#3987e5', loss: '#e66767', neutral: '#6b6b78', track: 'rgba(255,255,255,.07)' };
+/* Couleurs vérifiées sur fond #16161a (daltonisme, contraste). Une couleur = un sens :
+   bleu = la collection, orange = la wishlist, gris = le reste ; bleu ▲ / rouge ▼ = gain / perte. */
+const VZ = { own: '#3987e5', wish: '#d95926', loss: '#e66767', rest: '#6b6b78', paid: '#9b9ba8' };
 const HEAT = ['rgba(255,255,255,.04)', '#184f95', '#256abf', '#3987e5', '#6da7ec', '#9ec5f4'];
 const MON_S = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
-/* ---------- Infobulle globale ---------- */
+/* ---------- Infobulle ---------- */
 const tipEl = document.createElement('div');
 tipEl.className = 'tip';
 document.body.appendChild(tipEl);
-document.addEventListener('mouseover', e => {
-  const t = e.target.closest?.('[data-tip]');
-  if (!t) { tipEl.classList.remove('on'); return; }
-  tipEl.innerHTML = t.getAttribute('data-tip');
-  tipEl.classList.add('on');
-});
-document.addEventListener('mousemove', e => {
-  if (!tipEl.classList.contains('on')) return;
+function tipAt(x0, y0) {
   const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
-  let x = e.clientX + 14, y = e.clientY - h - 12;
-  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
-  if (y < 8) y = e.clientY + 18;
+  let x = x0 + 14, y = y0 - h - 12;
+  if (x + w > innerWidth - 8) x = Math.max(8, x0 - w - 14);
+  if (y < 8) y = y0 + 18;
   tipEl.style.transform = `translate(${x}px,${y}px)`;
-});
-window.addEventListener('scroll', () => tipEl.classList.remove('on'), { passive: true });
+}
+const tipOff = () => tipEl.classList.remove('on');
+function tipOn(html, x, y) { tipEl.innerHTML = html; tipEl.classList.add('on'); tipAt(x, y); }
+document.addEventListener('mouseover', e => { const t = e.target.closest?.('[data-tip]'); if (t) tipOn(t.dataset.tip, e.clientX, e.clientY); else if (!e.target.closest?.('.ln')) tipOff(); });
+document.addEventListener('mousemove', e => { if (tipEl.classList.contains('on')) tipAt(e.clientX, e.clientY); });
+document.addEventListener('focusin', e => { const t = e.target.closest?.('[data-tip]'); if (t && t.matches(':focus-visible')) { const r = t.getBoundingClientRect(); tipOn(t.dataset.tip, r.right, r.top); } else tipOff(); });
+document.addEventListener('click', tipOff, true);
+addEventListener('scroll', tipOff, { passive: true });
 
 /* ---------- Petits outils ---------- */
-function niceMax(v) {
-  if (v <= 0) return 1;
-  const p = Math.pow(10, Math.floor(Math.log10(v)));
-  for (const k of [1, 2, 2.5, 5, 10]) if (k * p >= v) return k * p;
-  return 10 * p;
-}
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const eur = v => money(v, 0);
+const dec1 = v => v.toFixed(1).replace('.', ',');
 const median = a => { const s = [...a].sort((x, y) => x - y); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0; };
+const avg = (a, f) => a.length ? sum(a, f) / a.length : 0;
 const bitrate = m => parseFloat(String(m.specs.bitrate || '').replace(',', '.')) || 0;
-const titlesTip = arr => arr.slice(0, 4).map(m => '· ' + esc(m.title)).join('<br>') + (arr.length > 4 ? `<br><span class="dim">+ ${arr.length - 4} autres</span>` : '');
-function monthRange(from, to) { // 'YYYY-MM' inclus
-  const out = []; let [y, m] = from.split('-').map(Number); const [ey, em] = to.split('-').map(Number);
-  while (y < ey || (y === ey && m <= em)) { out.push(`${y}-${pad(m)}`); m++; if (m > 12) { m = 1; y++; } }
-  return out;
+const tip = (title, films, more = '') => `<b>${esc(title)}</b><br>${plural(films.length, 'film')}${more ? ' · ' + more : ''}${films.length ? '<br>' + films.slice(0, 4).map(m => '· ' + esc(m.title)).join('<br>') + (films.length > 4 ? `<br><span class="dim">+ ${films.length - 4} autres</span>` : '') : ''}`;
+/* Graduation ronde : 2 à 4 intervalles, sans gaspiller la moitié du graphique */
+function scale(max) {
+  for (let p = 1; ; p *= 10) for (const k of [1, 2, 5]) { const step = k * p, n = Math.ceil(max / step); if (n <= 4) return { step, top: Math.max(1, n) * step, n: Math.max(1, n) }; }
+}
+/* Groupe des films : { clé: [films] }, du plus fourni au moins fourni */
+function groupBy(films, get) { const g = new Map(); films.forEach(m => [].concat(get(m)).filter(Boolean).forEach(k => { if (!g.has(k)) g.set(k, []); g.get(k).push(m); })); return [...g].sort((a, b) => b[1].length - a[1].length || String(a[0]).localeCompare(String(b[0]), 'fr')); }
+function monthRange(from, to) { const out = []; let [y, m] = from.split('-').map(Number); const [ey, em] = to.split('-').map(Number); while (y < ey || (y === ey && m <= em)) { out.push(`${y}-${pad(m)}`); if (++m > 12) { m = 1; y++; } } return out; }
+const combo = m => m.fmt && m.ed ? `${m.fmt} ${m.ed}` : m.fmt ? `${m.fmt}, boîtier non précisé` : m.ed || 'Non précisé';
+
+/* ---------- Liste des films derrière un chiffre ---------- */
+let SETS = [];
+const set = (title, films) => films.length ? ` data-set="${SETS.push([title, films]) - 1}" tabindex="0" role="button"` : '';
+document.addEventListener('click', e => { const t = e.target.closest('[data-set]'); if (t && !e.target.closest('a,[data-k],[data-p]')) openSet(...SETS[t.dataset.set]); });
+function openSet(title, films) {
+  const paid = sum(films, m => m.price), worth = sum(films, m => m.value);
+  const ov = overlay(`<div class="editor set"><div class="editor-h"><div><h2>${esc(title)}</h2><div class="dim">${[plural(films.length, 'film'), paid && `payé ${eur(paid)}`, worth && `vaut ${eur(worth)}`].filter(Boolean).join(' · ')}</div></div><button class="icon-btn" data-close aria-label="Fermer">${ICON.x}</button></div>
+    <div class="editor-b"><div class="pgrid" data-ctx>${[...films].sort((a, b) => b.added.localeCompare(a.added) || a.ftitle.localeCompare(b.ftitle)).map(m => pcard(m)).join('')}</div></div></div>`);
+  $('[data-close]', ov).onclick = () => closeOverlay(ov);
 }
 
-/* Histogramme vertical HTML avec axe Y unique et infobulles */
-function colChart(series, { fmt = v => v, color = VZ.v1, h = 180, xEvery = 1 } = {}) {
-  const max = niceMax(Math.max(0, ...series.map(s => s.v)));
-  return `<div class="cc" style="--h:${h}px">
-    <div class="cc-plot">
-      ${[1, .5, 0].map(t => `<div class="cc-gl" style="bottom:${t * 100}%"><span>${fmt(max * t)}</span></div>`).join('')}
-      <div class="cc-bars">${series.map(s => `<div class="cc-col${s.attrs ? ' click' : ''}" data-tip="${esc(s.tip || '')}"${s.attrs || ''}><div class="cc-bar${s.hl ? ' hl' : ''}" style="height:${s.v / max * 100}%;background:${s.color || color}"></div></div>`).join('')}</div>
-    </div>
-    <div class="cc-x">${series.map((s, i) => `<span>${s.tick ?? (i % xEvery ? '' : s.label)}</span>`).join('')}</div></div>`;
+/* ---------- Gabarits ---------- */
+const kpi = (k, v, unit, s = '', cls = '') => `<div class="kpi ${cls}"><div class="k">${k}</div><div class="v">${v}${unit ? `<small>${unit}</small>` : ''}</div><div class="s">${s}</div></div>`;
+const card = (title, body, cls = '', tools = '') => `<div class="card ${cls}"><h3><span>${title}</span>${tools}</h3>${body}</div>`;
+const note = t => `<div class="note">${t}</div>`;
+/* Petit sélecteur dans une carte ; le choix est mémorisé */
+const pick = (name, opts) => { if (!opts.some(o => o[0] === S.ui[name])) S.ui[name] = opts[0][0]; return `<span class="seg sm" role="group">${opts.map(([k, l]) => `<button data-ui="${name}" data-v="${k}" class="${S.ui[name] === k ? 'on' : ''}" aria-pressed="${S.ui[name] === k}">${l}</button>`).join('')}</span>`; };
+const gain = v => `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : 'dim'}">${v > 0 ? '▲ +' : v < 0 ? '▼ −' : '= '}${eur(Math.abs(v))}</span>`;
+const delta = (cur, prev, lbl) => cur === prev ? `autant qu'en ${lbl}` : `${cur > prev ? '▲ +' : '▼ −'}${Math.abs(cur - prev)} par rapport à ${lbl}`;
+
+/* Colonnes : peu de barres → la valeur au-dessus de chacune ; beaucoup → un axe gradué */
+function colChart(series, { fmt = v => v, h = 170, caps = series.length <= 9 } = {}) {
+  const max = Math.max(0, ...series.map(s => s.v)), sc = caps ? { top: max || 1, n: 0 } : scale(max);
+  return `<div class="cc${caps ? ' caps' : ''}" style="--h:${h}px"><div class="cc-plot">
+    ${caps ? '' : Array.from({ length: sc.n + 1 }, (_, i) => `<div class="cc-gl" style="bottom:${i / sc.n * 100}%"><span>${fmt(sc.step * i)}</span></div>`).join('')}
+    <div class="cc-bars">${series.map(s => `<div class="cc-col${s.films?.length ? ' click' : ''}" data-tip="${esc(s.tip)}"${set(s.title || s.label, s.films || [])}>${caps ? `<span class="cap">${s.v ? fmt(s.v) : ''}</span>` : ''}<div class="cc-bar" style="--v:${s.v / sc.top}"></div></div>`).join('')}</div></div>
+    <div class="cc-x">${series.map(s => `<span>${s.tick ?? s.label}</span>`).join('')}</div></div>`;
 }
-/* Barres horizontales, une seule couleur, cliquables */
-function hList(entries, { n = 10, color = VZ.v1, attr, fmt = v => v, sub } = {}) {
-  const top = entries.slice(0, n); const max = Math.max(1, ...top.map(e => e[1]));
-  if (!top.length) return '<div class="dim">Pas assez de données.</div>';
-  return top.map(([k, v]) => `<div class="hbar${attr ? ' click' : ''}" ${attr ? `data-${attr}="${esc(k)}"` : ''} data-tip="${esc(`<b>${esc(k)}</b><br>${fmt(v)}${sub ? ' · ' + sub(k, v) : ''}`)}"><span class="n">${esc(k)}</span><div class="t"><div class="f" style="width:${v / max * 100}%;background:${color}"></div></div><span class="c">${fmt(v)}</span></div>`).join('');
+/* Barres horizontales */
+function hList(groups, { n = 8, fmt = v => v, more } = {}) {
+  if (!groups.length) return '<div class="dim">Pas assez de données.</div>';
+  const top = groups.slice(0, n), max = top[0][1].length;
+  return top.map(([k, f]) => `<div class="hbar click" data-tip="${esc(tip(k, f, more?.(f)))}"${set(k, f)}><span class="n">${esc(k)}</span><div class="t"><div class="f" style="width:${f.length / max * 100}%"></div></div><span class="c">${fmt(f.length)}</span></div>`).join('');
 }
-/* Barre de répartition (segments séparés par un espace de 2px) */
-function splitBar(parts) {
-  const tot = sum(parts, p => p[1]) || 1;
-  return `<div class="split2">${parts.filter(p => p[1]).map(([l, v, c]) => `<div style="flex:${v};background:${c}" data-tip="${esc(`<b>${esc(l)}</b><br>${v} films · ${pct(v, tot)} %`)}"></div>`).join('')}</div>
-  <div class="legend">${parts.map(([l, v, c]) => `<span><i style="background:${c}"></i>${esc(l)} <b class="lv">${v}</b> <span class="dim">${pct(v, tot)} %</span></span>`).join('')}</div>`;
+/* Répartition d'un tout : la part principale en bleu, le reste en gris, les pourcentages dans la barre */
+function shareBar(title, total, parts) {
+  parts = parts.filter(p => p[1].length);
+  return `<div class="share"><div class="sub">${title}</div><div class="share-bar">${parts.map(([l, f], i) => { const p = pct(f.length, total); return `<div class="p${Math.min(i, 2)}" style="flex:${f.length}" data-tip="${esc(tip(l, f, p + ' %'))}"${set(l, f)}>${p >= 12 ? p + ' %' : ''}</div>`; }).join('')}</div>
+    <div class="legend">${parts.map(([l, f], i) => `<span><i class="p${Math.min(i, 2)}"></i>${esc(l)} <b>${f.length}</b></span>`).join('')}</div></div>`;
 }
-const kpi = (k, v, unit, s, cls = '') => `<div class="kpi ${cls}"><div class="k">${k}</div><div class="v">${v}${unit ? `<small>${unit}</small>` : ''}</div><div class="s">${s || ''}</div></div>`;
-const card = (title, body, cls = '', extra = '') => `<div class="card ${cls}"><h3><span>${title}</span>${extra}</h3>${body}</div>`;
-const delta = (cur, prev, lbl) => prev == null ? '' : cur === prev ? `= ${lbl}` : `<span class="${cur > prev ? 'up' : 'down'}">${cur > prev ? '▲' : '▼'} ${cur > prev ? '+' : ''}${cur - prev}</span> vs ${lbl}`;
+const people = (films, get, n) => leaders(groupBy(films, get).map(([k, f]) => [k, f.length]), n);
 
 /* ---------- Période ---------- */
 function periodOf(key) {
-  if (key === '12m') { const d = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10); return { from: d, to: TODAY, label: '12 derniers mois', prev: { from: new Date(Date.now() - 730 * 864e5).toISOString().slice(0, 10), to: d, label: 'les 12 mois d\'avant' } }; }
+  const ago = d => new Date(Date.now() - d * 864e5).toISOString().slice(0, 10);
+  if (key === '12m') return { from: ago(365), to: TODAY, label: 'les 12 derniers mois', prev: { from: ago(730), to: ago(366), label: 'l’année d’avant' } };
   if (/^\d{4}$/.test(key)) return { from: `${key}-01-01`, to: `${key}-12-31`, label: key, prev: { from: `${key - 1}-01-01`, to: `${key - 1}-12-31`, label: String(key - 1) } };
-  return { from: '0000', to: '9999', label: 'Toute la collection', prev: null };
+  return { from: '0000', to: '9999', label: '', prev: null };
 }
 const inP = (m, p) => m.added >= p.from && m.added <= p.to;
 
 /* ==========================================================
-   RENDU
+   PAGE
    ========================================================== */
-function renderStats() {
-  const allOwned = list('owned');
-  if (!allOwned.length) { view.innerHTML = '<div class="page wrap"><div class="empty"><div class="big">📊</div><h3>Pas encore de statistiques</h3></div></div>'; return; }
-  S.ui.statsP ??= 'all'; S.ui.statsM ??= 'count';
-  const years = uniq(allOwned.map(m => m.added.slice(0, 4)).filter(Boolean)).sort().reverse();
-  if (S.ui.statsP !== 'all' && S.ui.statsP !== '12m' && !years.includes(S.ui.statsP)) S.ui.statsP = 'all';
-  const P = periodOf(S.ui.statsP);
-  const o = allOwned.filter(m => inP(m, P));
-  const prev = P.prev ? allOwned.filter(m => inP(m, P.prev)) : null;
-  const SECTIONS = [['ov', "Vue d'ensemble"], ['buy', 'Achats & valeur'], ['content', 'Contenu'], ['tech', 'Technique'], ['watch', 'Visionnage'], ['wish', 'Wishlist'], ['troph', 'Trophées']];
+const ST_TABS = [['vue', "Vue d'ensemble", () => tabOverview()], ['achats', 'Achats & valeur', () => tabBuy()], ['films', 'Films', () => tabFilms()], ['technique', 'Technique', () => tabTech()],
+  ['vus', 'Vus & notes', () => tabSeen()], ['wishlist', 'Wishlist', () => tabWish()], ['trophees', 'Trophées', () => tabTrophies()]];
+let D = null; // données de la page en cours : { tab, P, o (films de la période), prev, all, narrow }
 
-  view.innerHTML = `<div class="page wrap stats-page">
-    <div class="page-head"><div><h1 class="page-title">Statistiques</h1><div class="page-sub">${P.label} · ${plural(o.length, 'film')} possédé${o.length > 1 ? 's' : ''} (hors wishlist et précommandes)</div></div></div>
-    <div class="st-bar">
-      <div class="chips" id="stPeriod">${[['all', 'Tout'], ['12m', '12 derniers mois'], ...years.map(y => [y, y])].map(([k, l]) => `<button class="chip${S.ui.statsP === k ? ' on' : ''}" data-sp="${k}">${l}</button>`).join('')}</div>
-      <div class="st-nav no-sb">${SECTIONS.map(([id, l]) => `<button data-go="${id}">${l}</button>`).join('')}</div>
-    </div>
-    ${o.length ? [secOverview(o, prev, P), secBuy(o, allOwned, P), secContent(o), secTech(o), secWatch(o), secWish(), secTrophies(allOwned)].join('') :
-      `<div class="empty"><div class="big">🗓️</div><h3>Aucun achat sur cette période</h3><p>Choisis une autre période ci-dessus.</p></div>${secWish()}`}
-  </div>`;
-
-  $$('[data-sp]', view).forEach(b => b.onclick = () => { S.ui.statsP = b.dataset.sp; saveUI(); const y = scrollY; renderStats(); scrollTo(0, y); });
-  $$('[data-go]', view).forEach(b => b.onclick = () => { const t = $('#st-' + b.dataset.go); t && scrollTo({ top: t.getBoundingClientRect().top + scrollY - 140, behavior: 'smooth' }); });
-  $$('[data-sm]', view).forEach(b => b.onclick = () => { S.ui.statsM = b.dataset.sm; saveUI(); const y = scrollY; renderStats(); scrollTo(0, y); });
-  $$('[data-genre]', view).forEach(b => b.onclick = () => goCatalog({ genre: b.dataset.genre }));
-  $$('[data-country]', view).forEach(b => b.onclick = () => goCatalog({ country: b.dataset.country }));
-  $$('[data-decade]', view).forEach(b => b.onclick = () => goCatalog({ decade: +b.dataset.decade }));
-  initRows(view);
+function renderStats(tab = 'vue', still = false) {
+  const all = list('owned');
+  if (!all.length) { view.innerHTML = '<div class="page wrap"><div class="empty"><div class="big">📊</div><h3>Pas encore de statistiques</h3><p>Elles apparaîtront avec ton premier film.</p></div></div>'; return; }
+  // « Vus & notes » n'apparaît que si tu t'en sers
+  const tabs = ST_TABS.filter(([id]) => id !== 'vus' || all.some(m => isSeen(m) || myRating(m)));
+  const cur = tabs.find(t => t[0] === tab) || tabs[0];
+  const years = uniq(all.map(m => m.added.slice(0, 4)).filter(Boolean)).sort().reverse();
+  if (S.ui.statsP !== '12m' && !years.includes(S.ui.statsP)) S.ui.statsP = 'all';
+  const P = periodOf(S.ui.statsP), scoped = !['wishlist', 'trophees'].includes(cur[0]);
+  D = { tab: cur[0], P, all, o: all.filter(m => inP(m, P)), prev: P.prev && all.filter(m => inP(m, P.prev)), narrow: innerWidth < 620 };
+  SETS = [];
+  const body = scoped && !D.o.length ? '<div class="empty"><div class="big">🗓️</div><h3>Aucun achat sur cette période</h3><p>Choisis une autre période.</p></div>' : cur[2]();
+  view.innerHTML = `<div class="page wrap stats-page${still ? ' still' : ''}">
+    <div class="page-head"><h1 class="page-title">Statistiques</h1></div>
+    <div class="st-bar"><nav class="st-tabs no-sb" aria-label="Sections des statistiques">${tabs.map(([id, l]) => `<button${id === cur[0] ? ' class="on" aria-current="page"' : ''} data-tab="${id}">${l}</button>`).join('')}</nav></div>
+    ${scoped ? `<div class="chips st-period no-sb" role="group" aria-label="Période">${[['all', 'Tout'], ['12m', '12 derniers mois'], ...years.map(y => [y, y])].map(([k, l]) => `<button class="chip${S.ui.statsP === k ? ' on' : ''}" data-sp="${k}">${l}</button>`).join('')}</div>` : ''}
+    <div class="st-body">${body}</div></div>`;
+  // Après un clic, la page est redessinée au même endroit et le clavier reste sur le même bouton
+  const again = (b, fn) => { const y = scrollY, at = Object.entries(b.dataset).map(([k, v]) => `[data-${k}="${v}"]`).join(''); fn(); renderStats(D.tab, true); scrollTo({ top: y, behavior: 'instant' }); $(at, view)?.focus({ preventScroll: true }); };
+  $$('[data-tab]', view).forEach(b => b.onclick = () => {
+    history.replaceState(history.state, '', b.dataset.tab === 'vue' ? '#/stats' : '#/stats/' + b.dataset.tab); // « retour » quitte les stats au lieu de remonter les sections
+    lastPath = curPath(); renderStats(b.dataset.tab);
+    const top = $('.page-head', view).getBoundingClientRect().bottom + scrollY - parseFloat(getComputedStyle($('.st-bar', view)).top); if (scrollY > top) scrollTo({ top, behavior: 'instant' });
+    $('.st-tabs .on', view).focus({ preventScroll: true });
+  });
+  $$('[data-sp]', view).forEach(b => b.onclick = () => again(b, () => { S.ui.statsP = b.dataset.sp; saveUI(); }));
+  $$('[data-ui]', view).forEach(b => b.onclick = () => again(b, () => { S.ui[b.dataset.ui] = b.dataset.v; saveUI(); }));
+  const on = $('.st-tabs .on', view), bar = $('.st-tabs', view); bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
+  $$('[data-draw]', view).forEach(el => DRAW[el.dataset.draw](el));
 }
+/* Les graphiques SVG sont dessinés à la largeur réelle (texte lisible sur téléphone) : on les refait si elle change */
+let statW = innerWidth;
+addEventListener('resize', debounce(() => { if (innerWidth === statW) return; statW = innerWidth; if (document.body.dataset.page === 'stats' && D && $('.stats-page')) { const y = scrollY; renderStats(D.tab, true); scrollTo({ top: y, behavior: 'instant' }); } }, 180));
 
 /* ---------- 1. Vue d'ensemble ---------- */
-function secOverview(o, prev, P) {
-  const mins = sum(o, m => m.runtime);
-  const priced = o.filter(m => m.price > 0);
-  const spent = sum(o, m => m.price), worth = sum(o, m => m.value);
-  const both = o.filter(m => m.price != null && m.value != null);
-  const gain = sum(both, m => m.value - m.price), base = sum(both, m => m.price);
-  const seen = o.filter(isSeen);
-  const unseenMin = sum(o.filter(m => !isSeen(m)), m => m.runtime);
-  const rated = o.filter(m => m.rating);
-  const mine = o.filter(m => myRating(m));
-  const prevSpent = prev && sum(prev, m => m.price);
-  const d30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-  return `<section id="st-ov"><div class="kpis">
-    ${kpi('Films', o.length, '', prev ? delta(o.length, prev.length, P.prev.label) : `+${o.filter(m => m.added >= d30).length} ces 30 derniers jours`, 'hl')}
-    ${kpi('Temps de film', Math.round(mins / 60), 'h', `${(mins / 1440).toFixed(1).replace('.', ',')} jours non-stop · ${Math.round(mins / Math.max(1, o.filter(m => m.runtime).length))} min/film`)}
-    ${kpi('Dépensé', Math.round(spent).toLocaleString('fr-FR'), '€', `${money(spent / Math.max(1, priced.length), 2)} par film payé${prev ? ` · ${prevSpent ? (spent >= prevSpent ? '▲' : '▼') + ' ' + eur(Math.abs(spent - prevSpent)) + ' vs ' + P.prev.label : ''}` : ''}`)}
-    ${kpi('Valeur estimée', Math.round(worth).toLocaleString('fr-FR'), '€', `<span class="${gain >= 0 ? 'up' : 'down'}">${gain >= 0 ? '▲ +' : '▼ '}${eur(gain)}</span> · ${base ? (gain >= 0 ? '+' : '') + Math.round(gain / base * 100) : 0} % de plus-value`)}
-    ${kpi('Coût par heure', mins ? (spent / (sum(priced, m => m.runtime) / 60 || 1)).toFixed(2).replace('.', ',') : '–', '€/h', 'Prix payé rapporté à la durée des films')}
-    ${kpi('Vus', pct(seen.length, o.length), '%', `${seen.length} vus · ${Math.round(unseenMin / 60)} h de films à rattraper`)}
-    ${kpi('Note moyenne', rated.length ? (sum(rated, m => m.rating) / rated.length).toFixed(1).replace('.', ',') : '–', '/10', mine.length ? `Ma note moyenne : ${(sum(mine, myRating) / mine.length).toFixed(1).replace('.', ',')} (${mine.length} notés)` : 'Note IMDb / TMDb')}
-    ${kpi('Éditions premium', pct(o.filter(m => m.fmt === '4K').length, o.length), '% en 4K', `${pct(o.filter(m => m.steel).length, o.length)} % en steelbook`)}
-  </div></section>`;
+function tabOverview() {
+  const { o, prev, P } = D, spent = sum(o, m => m.price), worth = sum(o, m => m.value), paid = o.filter(m => m.price > 0), hours = sum(o, m => m.runtime) / 60;
+  const d30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), recent = o.filter(m => m.added >= d30);
+  return `<div class="kpis four">
+    ${kpi('Films', o.length, '', prev ? delta(o.length, prev.length, P.prev.label) : `${recent.length ? '+' + recent.length : 'aucun'} ces 30 derniers jours`, 'hl')}
+    ${kpi('Valeur estimée', Math.round(worth).toLocaleString('fr-FR'), '€', `${gain(worth - spent)} par rapport au prix payé`)}
+    ${kpi('Dépensé', Math.round(spent).toLocaleString('fr-FR'), '€', `${money(avg(paid, m => m.price), 2)} par film`)}
+    ${kpi('Temps de film', Math.round(hours), 'h', `${dec1(hours / 24)} jours sans s'arrêter`)}
+  </div>
+  <div class="st-grid">
+    ${card('Ce que j’ai payé, ce que ça vaut', '<div class="ln" data-draw="line"></div>', 's8')}
+    ${card('À retenir', `<ul class="facts">${facts().map(([ic, t, attr]) => `<li${attr || ''}><span>${ic}</span><div>${t}</div></li>`).join('')}</ul>`, 's4')}
+    ${card('Éditions', editions(o) + hdrShare(o), 's4')}
+    ${card('Genres', hList(groupBy(o, m => m.genres), { n: 7 }), 's4')}
+    ${card('Réalisateurs', people(o, m => m.directors, 5), 's4')}
+  </div>`;
+}
+const hdrShare = o => { const k4 = o.filter(m => m.fmt === '4K'); return k4.length ? shareBar('HDR des disques 4K', k4.length, [...groupBy(k4, m => m.hdr), ['Non renseigné', k4.filter(m => !m.hdr)]].slice(0, 3)) : ''; };
+const editions = o => shareBar('Format', o.length, [['4K Ultra HD', o.filter(m => m.fmt === '4K')], ['Blu-ray', o.filter(m => m.fmt === 'Blu-ray')], ['Non précisé', o.filter(m => !m.fmt)]])
+  + shareBar('Boîtier', o.length, [['Steelbook', o.filter(m => m.steel)], ['Amaray', o.filter(m => m.amaray && !m.steel)], ['Autre', o.filter(m => !m.steel && !m.amaray)]]);
+
+/* Phrases écrites à partir des données : les plus parlantes d'abord, 5 au maximum */
+function facts() {
+  const { o, all, P } = D, out = [], add = (ic, t, title, films) => out.push([ic, t.replace(/ %/g, '\u00a0%'), films && set(title, films)]);
+  const months = groupBy(o, m => m.added.slice(0, 7)), [bk, bf] = months[0];
+  const mName = k => `${MONTHS[+k.slice(5) - 1]} ${k.slice(0, 4)}`;
+  if (months.length > 1 && bf.length > 2) add('📅', `Mois record : <b>${mName(bk)}</b>, avec ${plural(bf.length, 'film')} pour ${eur(sum(bf, m => m.price))}.`, `Achetés en ${mName(bk)}`, bf);
+  const both = o.filter(m => m.price > 0 && m.value != null), up = both.filter(m => m.value > m.price);
+  if (both.length > 4) add('📈', `<b>${up.length} films sur ${both.length}</b> valent aujourd'hui plus que leur prix d'achat.`, 'Valent plus que leur prix', up);
+  const byEd = valueGroups(both, combo, 4), b = byEd[0];
+  if (byEd.length > 1 && b.p > 5) add('💎', `Les <b>${esc(b.k)}</b> prennent le plus de valeur : ${b.p > 0 ? '+' : ''}${b.p} % en moyenne.`, b.k, b.films);
+  const top = [...o].sort((x, y) => (y.value || 0) - (x.value || 0)).slice(0, 10), worth = sum(o, m => m.value);
+  if (o.length >= 30) add('👑', `Tes 10 films les plus cotés représentent <b>${pct(sum(top, m => m.value), worth)} %</b> de la valeur totale.`, 'Les 10 plus cotés', top);
+  const dir = groupBy(o, m => m.directors)[0];
+  if (dir && dir[1].length > 2) { const a = groupBy(dir[1], m => m.people.filter(p => p !== dir[0]))[0]; add('🎬', `<b>${esc(dir[0])}</b> est le plus présent : ${dir[1].length} films${a && a[1].length > 1 ? `, dont ${a[1].length} avec ${esc(a[0])}` : ''}.`, dir[0], dir[1]); }
+  if (!P.prev) { const t = trophies(all).find(x => x.cur < x.goal); if (t) out.push(['🏆', `Prochain trophée : <b>${esc(t.nm)}</b>, tu en es à ${t.eur ? eur(t.cur) : t.cur}.`]); }
+  return out.slice(0, 5);
 }
 
 /* ---------- 2. Achats & valeur ---------- */
-function secBuy(o, allOwned, P) {
-  // Plage de mois
-  let months;
-  if (S.ui.statsP === 'all') { const first = o.map(m => m.added).filter(Boolean).sort()[0] || TODAY; months = monthRange(first.slice(0, 7), TODAY.slice(0, 7)); }
-  else months = monthRange(P.from.slice(0, 7), (P.to > TODAY ? TODAY : P.to).slice(0, 7));
-  const byM = {}; o.forEach(m => (byM[m.added.slice(0, 7)] ||= []).push(m));
-  const metric = S.ui.statsM;
-  let cumC = 0, cumS = 0;
-  // en mode « Tout », le cumul part de 0 ; sinon il inclut l'historique avant la période
-  if (S.ui.statsP !== 'all') { const before = allOwned.filter(m => m.added < P.from); cumC = before.length; cumS = sum(before, m => m.price); }
-  const series = months.map(k => {
-    const arr = byM[k] || []; const n = arr.length, sp = sum(arr, m => m.price);
-    cumC += n; cumS += sp;
-    const [y, mo] = k.split('-');
-    const v = { count: n, spend: sp, cumc: cumC, cums: cumS }[metric];
-    return { label: `${MON_S[+mo - 1]}`, tick: months.length <= 14 ? MON_S[+mo - 1] : (mo === '01' ? y : ''), v,
-      tip: `<b>${MONTHS[+mo - 1]} ${y}</b><br>${plural(n, 'film')} · ${eur(sp)}${metric.startsWith('cum') ? `<br>Cumul : ${metric === 'cumc' ? plural(cumC, 'film') : eur(cumS)}` : ''}${n ? '<br>' + titlesTip(arr) : ''}` };
-  });
-  const best = Object.entries(byM).sort((a, b) => b[1].length - a[1].length)[0];
-  const isMoney = metric === 'spend' || metric === 'cums';
-  const acq = card("Rythme d'acquisition",
-    colChart(series, { fmt: v => isMoney ? eur(v) : Math.round(v), color: metric.startsWith('cum') ? VZ.v1 : VZ.v1, h: 190 }) +
-    `<div class="note">${best ? `Mois record : <b>${MONTHS[+best[0].slice(5) - 1]} ${best[0].slice(0, 4)}</b> avec ${plural(best[1].length, 'film')}.` : ''} Moyenne : ${(o.length / Math.max(1, months.length)).toFixed(1).replace('.', ',')} film${o.length / months.length >= 2 ? 's' : ''} par mois.</div>`,
-    'span2', `<span class="seg sm">${[['count', 'Films'], ['spend', 'Dépenses'], ['cumc', 'Cumul films'], ['cums', 'Cumul €']].map(([k, l]) => `<button data-sm="${k}" class="${metric === k ? 'on' : ''}">${l}</button>`).join('')}</span>`);
+function tabBuy() {
+  const { o, P, narrow } = D, paid = o.filter(m => m.price > 0), both = paid.filter(m => m.value != null), free = o.filter(m => m.price === 0);
+  const spent = sum(o, m => m.price), worth = sum(o, m => m.value);
+  const first = [...o].map(m => m.added).sort()[0].slice(0, 7);
+  const months = P.prev ? monthRange(P.from.slice(0, 7), (P.to > TODAY ? TODAY : P.to).slice(0, 7)) : monthRange(first, TODAY.slice(0, 7));
+  const byM = new Map(groupBy(o, m => m.added.slice(0, 7)));
 
-  // Calendrier (année × mois)
-  const yrs = uniq(o.map(m => m.added.slice(0, 4))).sort().reverse();
-  const maxCell = Math.max(1, ...Object.values(byM).map(a => a.length));
-  const lvl = n => !n ? 0 : Math.min(5, Math.ceil(n / maxCell * 5));
-  const heat = card('Calendrier des achats', `<div class="heat"><span></span>${MON_S.map(m => `<span class="hm">${m[0].toUpperCase()}</span>`).join('')}
-    ${yrs.map(y => `<span class="hy">${y}</span>${MON_S.map((_, i) => { const k = `${y}-${pad(i + 1)}`; const arr = byM[k] || []; const l = lvl(arr.length); return `<span class="hc" style="background:${HEAT[l]};color:${l >= 4 ? '#0a0a0c' : '#fff'}" data-tip="${esc(`<b>${MONTHS[i]} ${y}</b><br>${plural(arr.length, 'film')} · ${eur(sum(arr, m => m.price))}${arr.length ? '<br>' + titlesTip(arr) : ''}`)}">${arr.length || ''}</span>`; }).join('')}`).join('')}</div>
-    <div class="heat-legend"><span>Moins</span>${HEAT.map(c => `<i style="background:${c}"></i>`).join('')}<span>Plus</span></div>`);
+  const tools = pick('statsView', [['bars', 'Barres'], ['cal', 'Calendrier']]) + pick('statsM', [['count', 'Films'], ['spend', 'Dépenses']]);
+  const money_ = S.ui.statsM === 'spend', val = f => money_ ? sum(f, m => m.price) : f.length, name = k => `${MONTHS[+k.slice(5) - 1]} ${k.slice(0, 4)}`;
+  let rhythm;
+  if (S.ui.statsView === 'cal') {
+    const yrs = uniq(months.map(k => k.slice(0, 4))).reverse(), max = Math.max(1, ...[...byM.values()].map(val));
+    rhythm = `<div class="heat"><span></span>${MON_S.map(m => `<span class="hm">${m[0].toUpperCase()}</span>`).join('')}${yrs.map(y => `<span class="hy">${y}</span>${MON_S.map((_, i) => {
+      const k = `${y}-${pad(i + 1)}`, f = byM.get(k) || [], v = val(f), l = v ? Math.min(5, Math.ceil(v / max * 5)) : 0;
+      return `<span class="hc${f.length ? ' click' : ''}" style="background:${HEAT[l]};color:${l >= 3 ? '#0a0a0c' : '#fff'}" data-tip="${esc(tip(name(k), f, eur(sum(f, m => m.price))))}"${set(`Achetés en ${name(k)}`, f)}>${v ? Math.round(v) : ''}</span>`;
+    }).join('')}`).join('')}</div><div class="heat-legend"><span>Moins</span>${HEAT.map(c => `<i style="background:${c}"></i>`).join('')}<span>Plus</span></div>`;
+  } else {
+    // sur téléphone, une longue période est regroupée par trimestre : des barres assez larges pour le doigt
+    const quarter = narrow && months.length > 18, key = k => quarter ? `T${Math.ceil(+k.slice(5) / 3)} ${k.slice(0, 4)}` : k;
+    const bins = uniq(months.map(key)).map(b => [b, months.filter(k => key(k) === b).flatMap(k => byM.get(k) || [])]);
+    rhythm = colChart(bins.map(([k, f]) => { const l = quarter ? k.replace('T', 'trimestre ') : name(k); return {
+      label: l, title: quarter ? `Achetés au ${l}` : `Achetés en ${l}`, v: val(f), films: f, tip: tip(quarter ? k : l, f, eur(sum(f, m => m.price))),
+      tick: quarter ? (k.startsWith('T1') ? k.slice(3) : '') : months.length <= 14 ? MON_S[+k.slice(5) - 1].replace('.', '') : k.endsWith('-01') ? k.slice(0, 4) : '' }; }), { fmt: v => money_ ? eur(v) : v, h: 210, caps: false });
+  }
 
-  // Bilan par année (sert aussi de vue tableau)
-  const yearRows = uniq(allOwned.map(m => m.added.slice(0, 4))).sort().reverse().map(y => {
-    const a = allOwned.filter(m => m.added.startsWith(y)); const p = a.filter(m => m.price > 0);
-    return `<tr class="${S.ui.statsP === y ? 'sel' : ''}"><td><b>${y}</b></td><td>${a.length}</td><td>${eur(sum(a, m => m.price))}</td><td>${money(sum(p, m => m.price) / Math.max(1, p.length), 2)}</td><td>${eur(sum(a, m => m.value))}</td><td>${pct(a.filter(m => m.fmt === '4K').length, a.length)} %</td><td>${pct(a.filter(m => m.steel).length, a.length)} %</td></tr>`;
-  }).join('');
-  const yearTable = card('Bilan par année · tableau', `<div class="table-wrap"><table class="table st-table"><thead><tr><th>Année</th><th>Films</th><th>Dépensé</th><th>Prix moyen</th><th>Valeur</th><th>4K</th><th>Steelbook</th></tr></thead><tbody>${yearRows}</tbody></table></div>`, 'span2');
+  const buckets = [['Offert', m => m.price === 0], ['< 10 €', m => m.price > 0 && m.price < 10], ['10–20', m => m.price >= 10 && m.price < 20], ['20–30', m => m.price >= 20 && m.price < 30], ['30–40', m => m.price >= 30 && m.price < 40], ['40 € +', m => m.price >= 40]];
+  const prices = colChart(buckets.map(([l, f]) => { const a = o.filter(m => m.price != null && f(m)); return { label: l, title: l === 'Offert' ? 'Films offerts' : `Payés ${l.replace('–', ' à ')}${/€/.test(l) ? '' : ' €'}`, v: a.length, films: a, tip: tip(l, a) }; }), { h: 210 });
 
-  // Distribution des prix
-  const buckets = [['Offert', m => m.price === 0, 'Offert'], ['< 10 €', m => m.price > 0 && m.price < 10, '<10'], ['10–20 €', m => m.price >= 10 && m.price < 20, '10–20'], ['20–30 €', m => m.price >= 20 && m.price < 30, '20–30'], ['30–40 €', m => m.price >= 30 && m.price < 40, '30–40'], ['≥ 40 €', m => m.price >= 40, '40+']];
-  const pr = o.filter(m => m.price != null);
-  const priceDist = colChart(buckets.map(([l, f, t]) => { const a = pr.filter(f); return { label: l, tick: t, v: a.length, tip: `<b>${l}</b><br>${plural(a.length, 'film')}<br>${titlesTip(a)}` }; }), { h: 140 });
-  const combos = [['4K · Steelbook', m => m.fmt === '4K' && m.steel], ['4K · Amaray', m => m.fmt === '4K' && m.amaray], ['Blu-ray · Steelbook', m => m.fmt === 'Blu-ray' && m.steel], ['Blu-ray · Amaray', m => m.fmt === 'Blu-ray' && m.amaray]]
-    .map(([l, f]) => { const a = o.filter(m => f(m) && m.price > 0); return [l, a.length ? sum(a, m => m.price) / a.length : 0, a.length]; }).filter(c => c[2]);
-  const prices = card('Prix payés <span class="dim" style="text-transform:none;letter-spacing:0;font-weight:500">en €</span>', priceDist + `<div class="mini-table">${combos.map(([l, v, n]) => `<div><span>${l}</span><span class="dim">${n} films</span><b>${money(v, 2)}</b></div>`).join('')}</div>
-    <div class="note">Prix médian : <b>${money(median(o.filter(m => m.price > 0).map(m => m.price)), 2)}</b> · ${o.filter(m => m.price === 0).length} offert${o.filter(m => m.price === 0).length > 1 ? 's' : ''}</div>`);
+  const GV = { ed: ['Édition', combo, 1], pub: ['Éditeur', m => m.publisher, 3], dir: ['Réalisateur', m => m.directors, 3], genre: ['Genre', m => m.genres, 3] };
+  const gv = pick('statsG', Object.entries(GV).map(([k, v]) => [k, v[0]])), rows = valueGroups(both, GV[S.ui.statsG][1], GV[S.ui.statsG][2]).slice(0, 8);
+  const top = scale(Math.max(1, ...rows.flatMap(r => [r.paid, r.value]))).top, X = v => v / top * 100;
+  const worthBy = rows.length ? `<div class="db-list">${rows.map(r => `<div class="db click" data-tip="${esc(`<b>${esc(r.k)}</b><br>${plural(r.films.length, 'film')}<br>Payé en moyenne ${money(r.paid, 2)}<br>Vaut en moyenne ${money(r.value, 2)}`)}"${set(r.k, r.films)}><span class="n">${esc(r.k)}</span>
+      <span class="t"><i class="ln0 ${r.p < 0 ? 'neg' : ''}" style="left:${X(Math.min(r.paid, r.value))}%;width:${X(Math.abs(r.value - r.paid))}%"></i><i class="dot a" style="left:${X(r.paid)}%"></i><i class="dot b ${r.p < 0 ? 'neg' : ''}" style="left:${X(r.value)}%"></i></span>
+      <span class="c">${r.p > 0 ? '▲ +' : r.p < 0 ? '▼ −' : ''}${Math.abs(r.p)} %</span></div>`).join('')}<div class="db axis"><span></span><span class="t"><em style="left:0">0 €</em><em style="left:100%">${eur(top)}</em></span><span></span></div></div>
+    <div class="legend"><span><i class="ring"></i>Prix payé (moyenne)</span><span><i style="background:${VZ.own}"></i>Valeur en hausse</span><span><i style="background:${VZ.loss}"></i>Valeur en baisse</span></div>${GV[S.ui.statsG][2] > 1 ? note('Groupes d’au moins 3 films achetés.') : ''}` : '<div class="dim">Pas assez de films achetés sur cette période.</div>';
 
-  // Nuage de points prix / valeur
-  const pts = o.filter(m => m.price != null && m.value != null);
-  const W = 600, H = 360, L = 52, B = 34, T = 12, R = 14;
-  const mx = niceMax(Math.max(10, ...pts.map(m => Math.max(m.price, m.value))));
-  const X = v => L + v / mx * (W - L - R), Y = v => H - B - v / mx * (H - B - T);
-  const ticks = [0, .25, .5, .75, 1].map(t => t * mx);
-  const sorted = [...pts].sort((a, b) => (b.value - b.price) - (a.value - a.price));
-  const topGain = sorted[0], topLoss = sorted[sorted.length - 1];
-  const dot = m => { const g = m.value - m.price; const c = g > 0 ? VZ.gain : g < 0 ? VZ.loss : VZ.neutral;
-    return `<g data-k="${esc(m.key)}" class="pt" data-tip="${esc(`<b>${esc(m.title)}</b><br>Payé ${money(m.price, 2)} → estimé ${eur(m.value)}<br>${g > 0 ? '▲ +' : g < 0 ? '▼ ' : '= '}${money(g, 2)}`)}"><circle cx="${X(m.price)}" cy="${Y(m.value)}" r="13" fill="transparent"/><circle cx="${X(m.price)}" cy="${Y(m.value)}" r="5" fill="${c}" stroke="#16161a" stroke-width="2"/>${g > 0 ? '' : ''}</g>`; };
-  const lbl = (m, up) => m ? `<text x="${Math.min(X(m.price) + 9, W - 160)}" y="${Y(m.value) + (up ? -8 : 16)}" class="sl">${esc(m.title.length > 24 ? m.title.slice(0, 23) + '…' : m.title)}</text>` : '';
-  const scatter = card('Prix payé vs valeur estimée', `<svg class="scatter" viewBox="0 0 ${W} ${H}" data-ctx>
-    ${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" class="gl"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end" class="ax">${Math.round(t)} €</text><text x="${X(t)}" y="${H - B + 20}" text-anchor="middle" class="ax">${Math.round(t)} €</text>`).join('')}
-    <line x1="${X(0)}" y1="${Y(0)}" x2="${X(mx)}" y2="${Y(mx)}" class="diag"/><text x="${X(mx) - 6}" y="${Y(mx) + 16}" text-anchor="end" class="ax">valeur = prix</text>
-    ${pts.map(dot).join('')}${topGain && topGain.value > topGain.price ? lbl(topGain, true) : ''}${topLoss && topLoss.value < topLoss.price ? lbl(topLoss, false) : ''}
-    <text x="${(L + W - R) / 2}" y="${H - 2}" text-anchor="middle" class="ax">Prix payé</text></svg>
-    <div class="legend"><span><i style="background:${VZ.gain}"></i>▲ A pris de la valeur · ${pts.filter(m => m.value > m.price).length}</span><span><i style="background:${VZ.loss}"></i>▼ En a perdu · ${pts.filter(m => m.value < m.price).length}</span><span><i style="background:${VZ.neutral}"></i>Stable · ${pts.filter(m => m.value === m.price).length}</span></div>`, 'span2');
+  const moves = both.map(m => [m, m.value - m.price]).sort((a, b) => b[1] - a[1]), side = pick('statsMv', [['up', '▲ Hausses'], ['down', '▼ Baisses']]);
+  const mv = (S.ui.statsMv === 'up' ? moves.filter(x => x[1] > 0) : moves.filter(x => x[1] < 0).reverse()).slice(0, 6);
+  const moveList = mv.length ? `<div class="records one" data-ctx>${mv.map(([m, g]) => record(`${money(m.price, 2)} → ${eur(m.value)}`, m, `${gain(g)} <span class="dim">(${g > 0 ? '+' : '−'}${pct(Math.abs(g), m.price)} %)</span>`)).join('')}</div>` : `<div class="dim">${S.ui.statsMv === 'up' ? 'Aucune hausse sur cette période.' : 'Aucune baisse sur cette période 🎉'}</div>`;
 
-  const gains = pts.map(m => [m, m.value - m.price]).sort((a, b) => b[1] - a[1]);
-  const gainList = card('Meilleures plus-values', `<div class="records one" data-ctx>${gains.filter(g => g[1] > 0).slice(0, 5).map(([m, g]) => record(`${money(m.price, 2)} → ${eur(m.value)}`, m, `<span class="up">▲ +${eur(g)}</span> <span class="dim">(+${pct(g, m.price || 1)} %)</span>`)).join('') || '<div class="dim">Aucune pour l\'instant.</div>'}</div>`);
-  const lossList = card('Plus fortes baisses', `<div class="records one" data-ctx>${gains.filter(g => g[1] < 0).slice(-5).reverse().map(([m, g]) => record(`${money(m.price, 2)} → ${eur(m.value)}`, m, `<span class="down">▼ ${eur(g)}</span>`)).join('') || '<div class="dim">Aucune moins-value 🎉</div>'}</div>`);
-
-  return `<section id="st-buy"><div class="section-title">Achats & valeur</div><div class="cards">${acq}${heat}${prices}${scatter}${gainList}${lossList}${yearTable}</div></section>`;
+  return `<div class="kpis four">
+    ${kpi('Plus-value', `${worth - spent < 0 ? '−' : '+'}${Math.abs(Math.round(worth - spent)).toLocaleString('fr-FR')}`, '€', spent ? `${worth >= spent ? '+' : '−'}${pct(Math.abs(worth - spent), spent)} % du prix payé` : '')}
+    ${kpi('Prix médian', dec2(median(paid.map(m => m.price))), '€', 'hors films offerts')}
+    ${kpi('Rythme', dec1(o.length / months.length), '/ mois', `soit ${eur(spent / months.length)} par mois`)}
+    ${kpi('Offerts', free.length, '', free.length ? `valeur ${eur(sum(free, m => m.value))}` : 'aucun film à 0 €')}
+  </div>
+  <div class="st-grid">
+    ${card('Rythme d’achat', rhythm, 's8', tools)}${card('Prix payés', prices, 's4')}
+    ${card('Qu’est-ce qui prend de la valeur ?', worthBy, 's7', gv)}${card('Année par année', yearTable(), 's5')}
+    ${both.length > 3 ? card('Chaque film : prix payé et valeur', '<div data-draw="scatter" data-ctx></div>', 's7') : ''}${card('Plus gros écarts', moveList, both.length > 3 ? 's5' : 's12', side)}
+  </div>`;
+}
+const dec2 = v => v.toFixed(2).replace('.', ',');
+/* Prix moyen payé et valeur moyenne par groupe, du plus rentable au moins rentable (films offerts exclus) */
+function valueGroups(films, get, min) {
+  return groupBy(films, get).filter(([k, f]) => f.length >= min && k !== 'Non précisé').map(([k, f]) => { const paid = avg(f, m => m.price), value = avg(f, m => m.value); return { k, films: f, paid, value, p: Math.round((value / paid - 1) * 100) }; }).sort((a, b) => b.p - a.p);
+}
+function yearTable() {
+  const line = (label, a, attr = '') => { const paid = sum(a, m => m.price), worth = sum(a, m => m.value); return `<tr${attr}><td><b>${label}</b></td><td class="num">${a.length}</td><td class="num">${eur(paid)}</td><td class="num">${eur(worth)}</td><td class="num">${gain(worth - paid)}</td></tr>`; };
+  return `<div class="table-wrap"><table class="table st-table"><thead><tr><th>Année</th><th class="num">Films</th><th class="num">Payé</th><th class="num">Vaut</th><th class="num">Écart</th></tr></thead><tbody>
+    ${groupBy(D.all, m => m.added.slice(0, 4)).sort((a, b) => b[0] - a[0]).map(([y, a]) => line(y, a, `${set(`Achetés en ${y}`, a)} class="${S.ui.statsP === y ? 'sel' : ''}"`)).join('')}${line('Total', D.all, ' class="tot"')}</tbody></table></div>`;
 }
 
-/* ---------- 3. Contenu ---------- */
-function secContent(o) {
-  // Genres : vus / pas vus
-  const g = {}; o.forEach(m => m.genres.forEach(x => { (g[x] ||= { n: 0, s: 0 }); g[x].n++; if (isSeen(m)) g[x].s++; }));
-  const ge = Object.entries(g).sort((a, b) => b[1].n - a[1].n).slice(0, 12);
-  const gmax = Math.max(1, ...ge.map(e => e[1].n));
-  const genres = card('Genres', ge.map(([k, v]) => `<div class="hbar click" data-genre="${esc(k)}" data-tip="${esc(`<b>${esc(k)}</b><br>${plural(v.n, 'film')} · ${v.s} vus (${pct(v.s, v.n)} %)`)}"><span class="n">${esc(k)}</span>
-    <div class="t stack" style="width:${v.n / gmax * 100}%">${v.s ? `<div style="flex:${v.s};background:${VZ.v1}"></div>` : ''}${v.n - v.s ? `<div style="flex:${v.n - v.s};background:rgba(57,135,229,.28)"></div>` : ''}</div><span class="c">${v.n}</span></div>`).join('') +
-    `<div class="legend" style="margin-top:10px"><span><i style="background:${VZ.v1}"></i>Vus</span><span><i style="background:rgba(57,135,229,.28)"></i>Pas encore vus</span><span class="dim">· clique pour filtrer</span></div>`);
-
-  // Décennies
-  const dec = {}; o.forEach(m => m.decade && (dec[m.decade] ||= []).push(m));
-  const decK = Object.keys(dec).map(Number).sort((a, b) => a - b);
-  const yrs = o.map(m => m.year).filter(Boolean);
-  const decCard = card('Décennies de sortie', colChart(decK.map(d => ({ label: `${String(d).slice(2)}s`, tick: `${String(d).slice(2)}s`, v: dec[d].length, tip: `<b>Années ${d}</b><br>${plural(dec[d].length, 'film')}<br>${titlesTip(dec[d])}<br><span class="dim">Clique pour filtrer</span>`, attrs: ` data-decade="${d}"` })), { h: 150 }) +
-    `<div class="note">Âge moyen d'un film : <b>${Math.round(nowD.getFullYear() - sum(yrs, y => y) / yrs.length)} ans</b> · année médiane <b>${Math.round(median(yrs))}</b></div>`);
-
-  // Durées
-  const db = [['< 1h30', m => m.runtime < 90, '<1h30'], ['1h30–1h50', m => m.runtime >= 90 && m.runtime < 110, '1h30'], ['1h50–2h10', m => m.runtime >= 110 && m.runtime < 130, '1h50'], ['2h10–2h30', m => m.runtime >= 130 && m.runtime < 150, '2h10'], ['2h30–2h50', m => m.runtime >= 150 && m.runtime < 170, '2h30'], ['≥ 2h50', m => m.runtime >= 170, '2h50+']];
-  const rt = o.filter(m => m.runtime);
-  const durCard = card('Durées', colChart(db.map(([l, f, t]) => { const a = rt.filter(f); return { label: l, tick: t, v: a.length, tip: `<b>${l}</b><br>${plural(a.length, 'film')}<br>${titlesTip(a)}` }; }), { h: 140 }) +
-    `<div class="note">Durée médiane : <b>${fmtRt(Math.round(median(rt.map(m => m.runtime))))}</b></div>`);
-
-  // Personnes, duos, pays, catégories
-  const pairs = {}; o.forEach(m => m.directors.forEach(d => m.people.filter(p => p !== d).forEach(p => { const k = d + '|' + p; pairs[k] = (pairs[k] || 0) + 1; })));
-  const duos = Object.entries(pairs).filter(e => e[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 6);
-  const duoCard = card('Duos réalisateur × acteur', duos.length ? duos.map(([k, n]) => { const [d, p] = k.split('|'); return `<div class="duo"><span class="av">${avatar(d)}</span><span class="av">${avatar(p)}</span><span class="nm"><span class="plink" data-p="${esc(d)}">${esc(d)}</span> × <span class="plink" data-p="${esc(p)}">${esc(p)}</span></span><span class="ct">${n}</span></div>`; }).join('') : '<div class="dim">Pas encore de duo récurrent.</div>');
-  const nDir = uniq(o.flatMap(m => m.directors)).length, nAct = uniq(o.flatMap(m => m.people)).length;
-  const dirCard = card('Réalisateurs', leaders(counter(o, m => m.directors)) + `<div class="note">${nDir} réalisateurs différents</div>`);
-  const actCard = card('Acteurs & actrices', leaders(counter(o, m => m.people)) + `<div class="note">${nAct} personnes au casting</div>`);
-  const countryCard = card('Pays', hList(counter(o, m => m.country), { n: 8, attr: 'country', color: VZ.v1 }) + `<div class="note">${pct(o.filter(m => m.country && m.country !== 'États-Unis').length, o.length)} % de films hors États-Unis</div>`);
-  const catCard = card('Catégories', hList(counter(o, m => m.cats), { n: 10, color: VZ.v1 }));
-
-  // Records
+/* ---------- 3. Films ---------- */
+function tabFilms() {
+  const { o, narrow } = D, yrs = o.map(m => m.year).filter(Boolean), rated = o.filter(m => m.rating), rt = o.filter(m => m.runtime);
+  const what = pick('statsC', [['genre', 'Genres'], ['cat', 'Catégories'], ['saga', 'Sagas']]), who = pick('statsWho', [['dir', 'Réalisateurs'], ['act', 'Acteurs'], ['duo', 'Duos']]), where = pick('statsPub', [['pub', 'Éditeurs'], ['country', 'Pays']]);
+  const lists = { genre: m => m.genres, cat: m => m.cats, saga: m => sagasOf(m) };
+  const duos = () => groupBy(o, m => m.directors.flatMap(d => m.people.filter(p => p !== d).map(p => d + '|' + p))).filter(e => e[1].length > 1).slice(0, narrow ? 8 : 14)
+    .map(([k, f]) => { const [d, p] = k.split('|'); return `<div class="duo click"${set(`${d} × ${p}`, f)}><span class="av">${avatar(d)}</span><span class="av">${avatar(p)}</span><span class="nm">${esc(d)} <span class="dim">×</span> ${esc(p)}</span><span class="ct">${f.length}</span></div>`; }).join('') || '<div class="dim">Pas encore de duo récurrent.</div>';
+  const whoBody = S.ui.statsWho === 'duo' ? duos() : people(o, S.ui.statsWho === 'dir' ? m => m.directors : m => m.people, narrow ? 8 : 14);
+  const noPub = o.filter(m => !m.publisher), pubs = groupBy(o, m => S.ui.statsPub === 'pub' ? m.publisher : m.country);
+  const dur = [['< 1h30', 0, 90], ['1h30', 90, 110], ['1h50', 110, 130], ['2h10', 130, 150], ['2h30', 150, 170], ['2h50 +', 170, 1e9]];
+  const durT = (a, b) => a === 0 ? 'Moins de 1h30' : b > 1e6 ? '2h50 et plus' : `De ${fmtRt(a)} à ${fmtRt(b - 1)}`;
   const by = (f, v, d = 1) => [...o].filter(f).sort((a, b) => (v(a) - v(b)) * d)[0];
-  const rec = [
-    ['Le plus ancien', by(m => m.year, m => m.year), m => m.year], ['Le plus récent', by(m => m.year, m => m.year, -1), m => m.year],
-    ['Le plus court', by(m => m.runtime, m => m.runtime), m => fmtRt(m.runtime)], ['Le plus long', by(m => m.runtime, m => m.runtime, -1), m => fmtRt(m.runtime)],
-    ['Le plus cher', by(m => m.price, m => m.price, -1), m => money(m.price, 2)], ['Le mieux noté', by(m => m.rating, m => m.rating, -1), m => '★ ' + m.rating],
-    ['Le plus gros débit', by(m => bitrate(m), bitrate, -1), m => m.specs.bitrate], ['Le plus gros casting', by(m => m.people.length, m => m.people.length, -1), m => plural(m.people.length, 'acteur')],
-  ];
-  const recCard = card('Records', `<div class="records" data-ctx>${rec.map(([l, m, f]) => record(l, m, m ? f(m) : '')).join('')}</div>`, 'span2');
-
-  return `<section id="st-content"><div class="section-title">Contenu</div><div class="cards">${genres}${decCard}${durCard}${dirCard}${actCard}${duoCard}${countryCard}${catCard}${recCard}</div></section>`;
+  const rec = [['Le plus ancien', by(m => m.year, m => m.year), m => m.year], ['Le plus récent', by(m => m.year, m => m.year, -1), m => m.year], ['Le plus court', by(m => m.runtime, m => m.runtime), m => fmtRt(m.runtime)], ['Le plus long', by(m => m.runtime, m => m.runtime, -1), m => fmtRt(m.runtime)],
+    ['Le mieux noté', by(m => m.rating, m => m.rating, -1), m => '★ ' + m.rating], ['Le moins bien noté', by(m => m.rating, m => m.rating), m => '★ ' + m.rating], ['Le plus cher', by(m => m.price, m => m.price, -1), m => money(m.price, 2)], ['Le plus coté', by(m => m.value, m => m.value, -1), m => eur(m.value)]];
+  return `<div class="kpis four">
+    ${kpi('Note moyenne', rated.length ? dec1(avg(rated, m => m.rating)) : '–', '/10', 'note du public')}
+    ${kpi('Durée médiane', rt.length ? fmtRt(Math.round(median(rt.map(m => m.runtime)))) : '–', '', `${Math.round(sum(rt, m => m.runtime) / 60)} h en tout`)}
+    ${kpi('Âge moyen', yrs.length ? Math.round(nowD.getFullYear() - avg(yrs, y => y)) : '–', 'ans', yrs.length ? `sortis entre ${Math.min(...yrs)} et ${Math.max(...yrs)}` : '')}
+    ${kpi('Réalisateurs', uniq(o.flatMap(m => m.directors)).length, '', `${pct(o.filter(m => m.country && m.country !== 'États-Unis').length, o.length)} % de films hors États-Unis`)}
+  </div>
+  <div class="st-grid">
+    ${card('Classement', hList(groupBy(o, lists[S.ui.statsC]), { n: narrow ? 8 : 12 }), 's6', what)}${card('Qui revient le plus', `<div class="two">${whoBody}</div>`, 's6', who)}
+    ${card('Décennies de sortie', colChart(groupBy(o, m => m.decade).sort((a, b) => a[0] - b[0]).map(([d, f]) => ({ label: `${String(d).slice(2)}s`, title: `Années ${d}`, v: f.length, films: f, tip: tip(`Années ${d}`, f) })), { h: 205 }), 's4')}
+    ${card('Durées', colChart(dur.map(([l, a, b]) => { const f = rt.filter(m => m.runtime >= a && m.runtime < b); return { label: l, title: durT(a, b), v: f.length, films: f, tip: tip(durT(a, b), f) }; }), { h: 205 }), 's4')}
+    ${card('Origine', hList(pubs, { n: 7 }) + (S.ui.statsPub === 'pub' && noPub.length ? `<button class="link-note"${set('Éditeur non renseigné', noPub)}>${plural(noPub.length, 'film')} sans éditeur renseigné ›</button>` : ''), 's4', where)}
+    ${card('Records', `<div class="records four" data-ctx>${rec.map(([l, m, f]) => record(l, m, m ? f(m) : '')).join('')}</div>`, 's12')}
+  </div>`;
 }
 
 /* ---------- 4. Technique ---------- */
-function secTech(o) {
-  const k4 = o.filter(m => m.fmt === '4K');
-  const fmtCard = card('Formats & éditions',
-    `<div class="sub">Format</div>${splitBar([['4K UHD', k4.length, VZ.v1], ['Blu-ray', o.filter(m => m.fmt === 'Blu-ray').length, VZ.v2], ['Non précisé', o.filter(m => !m.fmt).length, VZ.neutral]])}
-     <div class="sub">Boîtier</div>${splitBar([['Steelbook', o.filter(m => m.steel).length, VZ.v1], ['Amaray', o.filter(m => m.amaray).length, VZ.v2], ['Autre', o.filter(m => !m.steel && !m.amaray).length, VZ.neutral]])}
-     <div class="sub">Master des disques 4K</div>${splitBar([['4K natif', k4.filter(m => m.res === '4K').length, VZ.v1], ['2K upscalé', k4.filter(m => m.res === '2K').length, VZ.v2], ['Non renseigné', k4.filter(m => !m.res || !['4K', '2K'].includes(m.res)).length, VZ.neutral]])}
-     ${o.some(m => m.imax) ? `<div class="note">${plural(o.filter(m => m.imax).length, 'film')} avec séquences IMAX</div>` : ''}`);
-  const hdrCard = card('HDR (disques 4K)', hList(counter(k4, m => m.hdr || 'Non renseigné'), { n: 5 }) + `<div class="sub" style="margin-top:16px">Audio VO</div>` + hList(counter(o, m => m.audio || 'Non renseigné'), { n: 6, color: VZ.v2 }));
-  const br = o.filter(m => bitrate(m));
-  const avgBr = a => { const x = a.filter(m => bitrate(m)); return x.length ? (sum(x, bitrate) / x.length).toFixed(0) + ' Mbps' : '–'; };
-  const brBuckets = [['< 30', m => bitrate(m) < 30], ['30–45', m => bitrate(m) >= 30 && bitrate(m) < 45], ['45–60', m => bitrate(m) >= 45 && bitrate(m) < 60], ['60–75', m => bitrate(m) >= 60 && bitrate(m) < 75], ['≥ 75', m => bitrate(m) >= 75]];
-  const brCard = card('Débit vidéo <span class="dim" style="text-transform:none;letter-spacing:0;font-weight:500">en Mbps</span>', br.length ? colChart(brBuckets.map(([l, f]) => { const a = br.filter(f); return { label: l, tick: l, v: a.length, tip: `<b>${l} Mbps</b><br>${plural(a.length, 'film')}<br>${titlesTip(a)}` }; }), { h: 130 }) +
-    `<div class="mini-table"><div><span>Moyenne 4K</span><span></span><b>${avgBr(k4)}</b></div><div><span>Moyenne Blu-ray</span><span></span><b>${avgBr(o.filter(m => m.fmt === 'Blu-ray'))}</b></div></div>
-    <div class="records one" data-ctx style="margin-top:12px">${[...br].sort((a, b) => bitrate(b) - bitrate(a)).slice(0, 3).map((m, i) => record(['1er', '2e', '3e'][i] + ' débit', m, m.specs.bitrate)).join('')}</div>`
-    : '<div class="dim">Aucun débit renseigné.</div>');
-  const filled = o.filter(m => Object.keys(m.specs).length);
-  const quality = card('Fiches techniques complètes', `<div class="big-num">${pct(filled.length, o.length)} <small>%</small></div><div class="prog" style="margin:10px 0"><div style="width:${pct(filled.length, o.length)}%;background:${VZ.v1}"></div></div>
-    <div class="note">${o.length - filled.length ? `${plural(o.length - filled.length, 'film')} sans infos techniques. <a class="plink" href="#/reglages">Voir la liste ›</a>` : 'Toutes les fiches sont renseignées ✨'}</div>`);
-  return `<section id="st-tech"><div class="section-title">Technique</div><div class="cards">${fmtCard}${hdrCard}${brCard}${quality}</div></section>`;
-}
-
-/* ---------- 5. Visionnage ---------- */
-function secWatch(o) {
-  const seen = o.filter(isSeen), unseen = o.filter(m => !isSeen(m));
-  const progress = card('Progression', `<div class="big-num">${seen.length}<small> / ${o.length} films vus</small></div>
-    ${splitBar([['Vus', seen.length, VZ.v1], ['Pas encore vus', unseen.length, 'rgba(57,135,229,.28)']])}
-    <div class="note">Il te reste <b>${Math.round(sum(unseen, m => m.runtime) / 60)} h</b> de films à rattraper, soit environ <b>${Math.ceil(unseen.length / 2)} semaines</b> à 2 films par semaine.</div>`);
-  // % vus par décennie
-  const dec = {}; o.forEach(m => m.decade && (dec[m.decade] ||= []).push(m));
-  const decSeen = card('Vus par décennie', colChart(Object.keys(dec).sort().map(d => { const a = dec[d]; const s = a.filter(isSeen).length; return { label: d, tick: `${String(d).slice(2)}s`, v: pct(s, a.length), tip: `<b>Années ${d}</b><br>${s} vus sur ${a.length} (${pct(s, a.length)} %)` }; }), { h: 130, fmt: v => Math.round(v) + ' %' }));
-  const mine = o.filter(m => myRating(m));
-  const dist = Array.from({ length: 10 }, (_, i) => { const a = mine.filter(m => myRating(m) === i + 1); return { label: String(i + 1), tick: String(i + 1), v: a.length, tip: `<b>${i + 1}/10</b><br>${plural(a.length, 'film')}${a.length ? '<br>' + titlesTip(a) : ''}` }; });
-  const diffs = mine.filter(m => m.rating).map(m => [m, myRating(m) - m.rating]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 5);
-  const myCard = card('Mes notes', mine.length ? colChart(dist, { h: 120 }) +
-    `<div class="note">Ma moyenne : <b>${(sum(mine, myRating) / mine.length).toFixed(1).replace('.', ',')}</b> vs <b>${(sum(mine.filter(m => m.rating), m => m.rating) / Math.max(1, mine.filter(m => m.rating).length)).toFixed(1).replace('.', ',')}</b> pour la note IMDb des mêmes films</div>
-     ${diffs.length ? `<div class="sub" style="margin-top:14px">Mes plus gros désaccords</div><div class="records one" data-ctx>${diffs.map(([m, d]) => record(`Moi ${myRating(m)} · IMDb ${m.rating}`, m, d > 0 ? `<span class="up">▲ je l'aime plus</span>` : `<span class="down">▼ je l'aime moins</span>`)).join('')}</div>` : ''}`
-    : '<div class="empty" style="padding:24px 10px"><p>Donne une note à tes films (étoiles dans la fiche) pour voir ta répartition et tes désaccords avec IMDb.</p></div>');
-  const prio = [...unseen].sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 14);
-  const prioRow = prio.length ? `<div class="card span-all"><h3><span>À voir en priorité · les mieux notés pas encore vus</span></h3><div class="scroller no-sb" style="margin:0;padding:4px 0 6px" data-ctx>${prio.map(m => pcard(m).replace('class="pcard"', 'class="pcard slim"')).join('')}</div></div>` : '';
-  return `<section id="st-watch"><div class="section-title">Visionnage</div><div class="cards">${progress}${decSeen}${myCard}${prioRow}</div></section>`;
-}
-
-/* ---------- 6. Wishlist & précommandes (non filtré par période) ---------- */
-function secWish() {
-  const w = list('wish'), soon = list('soon').sort((a, b) => a.added.localeCompare(b.added));
-  if (!w.length && !soon.length) return '';
-  const next = soon[0];
-  const budget = sum(soon, m => m.price);
-  const steelValue = (() => { const own = list('owned').filter(m => m.steel && m.price > 0); return own.length ? sum(own, m => m.price) / own.length : 0; })();
-  const wSteel = w.filter(m => m.steel).length;
-  return `<section id="st-wish"><div class="section-title">Wishlist & précommandes <span class="dim" style="text-transform:none;letter-spacing:0;font-weight:500">(toutes périodes)</span></div>
-  <div class="kpis">
-    ${kpi('Wishlist', w.length, 'films', `${wSteel} en steelbook · ${w.filter(m => m.fmt === '4K').length} en 4K`)}
-    ${kpi('Budget estimé', steelValue ? Math.round(w.length * steelValue).toLocaleString('fr-FR') : '–', '€', `sur la base de ton prix moyen (${money(steelValue, 2)})`)}
-    ${kpi('Précommandes', soon.length, '', budget ? `${money(budget, 2)} à prévoir` : '')}
-    ${kpi('Prochaine arrivée', next ? daysUntil(next.added) : '–', next ? 'jours' : '', next ? `${esc(next.title)} · ${fmtDate(next.added)}` : 'Aucune précommande')}
+function tabTech() {
+  const { o } = D, k4 = o.filter(m => m.fmt === '4K'), bd = o.filter(m => m.fmt === 'Blu-ray'), br = o.filter(bitrate), empty = o.filter(m => !Object.keys(m.specs).length), imax = o.filter(m => m.imax);
+  const share = (f, t) => t.length ? pct(f.length, t.length) : 0, dv = k4.filter(m => m.hdr === 'Dolby Vision'), atmos = o.filter(m => m.audio === 'Dolby Atmos');
+  const buckets = [['< 30', 0, 30], ['30–45', 30, 45], ['45–60', 45, 60], ['60–75', 60, 75], ['75 +', 75, 1e9]];
+  const mbps = a => { const x = a.filter(bitrate); return x.length ? Math.round(avg(x, bitrate)) + ' Mbps' : '–'; };
+  return `<div class="kpis four">
+    ${kpi('En 4K', share(k4, o), '%', `${k4.length} films sur ${o.length}`)}${kpi('En steelbook', share(o.filter(m => m.steel), o), '%', `${o.filter(m => m.steel).length} boîtiers métal`)}
+    ${kpi('Dolby Vision', share(dv, k4), '%', 'des disques 4K')}${kpi('Dolby Atmos', share(atmos, o), '%', `${atmos.length} pistes VO`)}
   </div>
-  <div class="cards">${card('Réalisateurs les plus convoités', leaders(counter(w, m => m.directors), 6))}${card('Genres de la wishlist', hList(counter(w, m => m.genres), { n: 8, color: VZ.v2 }))}${card('Décennies de la wishlist', colChart(Object.entries(counter(w, m => m.decade).reduce((a, [k, v]) => (a[k] = v, a), {})).sort((a, b) => a[0] - b[0]).map(([d, v]) => ({ label: d, tick: `${String(d).slice(2)}s`, v, tip: `<b>Années ${d}</b><br>${plural(v, 'film')}` })), { h: 130, color: VZ.v2 }))}</div></section>`;
+  <div class="st-grid">
+    ${card('Éditions', editions(o) + shareBar('Master des disques 4K', k4.length, [['4K natif', k4.filter(m => m.res === '4K')], ['2K agrandi', k4.filter(m => m.res === '2K')], ['Non renseigné', k4.filter(m => !['4K', '2K'].includes(m.res))]]), 's4')}
+    ${card('Image et son', `<div class="sub">HDR des disques 4K</div>${hList(groupBy(k4, m => m.hdr || 'Non renseigné'), { n: 4 })}<div class="sub gap">Audio VO</div>${hList(groupBy(o, m => m.audio || 'Non renseigné'), { n: 5 })}${imax.length ? `<button class="link-note"${set('Séquences IMAX', imax)}>${plural(imax.length, 'film')} avec séquences IMAX ›</button>` : ''}`, 's4')}
+    ${card('Débit vidéo <small>en Mbps</small>', br.length ? colChart(buckets.map(([l, a, b]) => { const f = br.filter(m => bitrate(m) >= a && bitrate(m) < b); return { label: l, title: `Débit ${l} Mbps`, v: f.length, films: f, tip: tip(`${l} Mbps`, f) }; }), { h: 195 }) + note(`En moyenne <b>${mbps(k4)}</b> en 4K et <b>${mbps(bd)}</b> en Blu-ray.`) : '<div class="dim">Aucun débit renseigné.</div>', 's4')}
+    ${br.length ? card('Les plus gros débits', `<div class="records one" data-ctx>${[...br].sort((a, b) => bitrate(b) - bitrate(a)).slice(0, 6).map((m, i) => record(`n° ${i + 1}`, m, m.specs.bitrate)).join('')}</div>`, 's4') : ''}
+    ${bd.length ? card(`Encore en Blu-ray <small>${plural(bd.length, 'film')}</small>`, `<div class="minis" data-ctx>${[...bd].sort((a, b) => a.ftitle.localeCompare(b.ftitle)).map(m => `<div class="th" data-k="${esc(m.key)}" data-tip="${esc(`<b>${esc(m.title)}</b><br>${m.ed}`)}" tabindex="0" role="button" aria-label="${esc(m.title)}">${img(posterSrc(m, SZ.mid), m.title)}</div>`).join('')}</div>`, br.length ? 's8' : 's12') : ''}
+    ${empty.length ? card('Fiches à compléter', `<div class="two">${plural(empty.length, 'film')} sans infos techniques.</div><button class="link-note"${set('Sans infos techniques', empty)}>Voir la liste ›</button>`, 's12') : ''}
+  </div>`;
+}
+
+/* ---------- 5. Vus & notes (seulement si tu t'en sers) ---------- */
+function tabSeen() {
+  const { o } = D, seen = o.filter(isSeen), unseen = o.filter(m => !isSeen(m)), mine = o.filter(myRating), diffs = mine.filter(m => m.rating).map(m => [m, myRating(m) - m.rating]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 5);
+  return `<div class="kpis four">${kpi('Vus', pct(seen.length, o.length), '%', `${seen.length} films sur ${o.length}`)}${kpi('Reste à voir', Math.round(sum(unseen, m => m.runtime) / 60), 'h', plural(unseen.length, 'film'))}
+    ${kpi('Ma note moyenne', mine.length ? dec1(avg(mine, myRating)) : '–', '/10', plural(mine.length, 'film noté', 'films notés'))}${kpi('Note du public', mine.length ? dec1(avg(mine.filter(m => m.rating), m => m.rating)) : '–', '/10', 'pour les mêmes films')}</div>
+  <div class="st-grid">
+    ${seen.length ? card('Vus par décennie <small>en %</small>', colChart(groupBy(o, m => m.decade).sort((a, b) => a[0] - b[0]).map(([d, f]) => { const s = f.filter(isSeen); return { label: `${String(d).slice(2)}s`, title: `Vus · années ${d}`, v: pct(s.length, f.length), films: s, tip: `<b>Années ${d}</b><br>${s.length} vus sur ${f.length}` }; }), { h: 260 }), mine.length ? 's4' : 's12') : ''}
+    ${mine.length ? card('Mes notes', colChart(Array.from({ length: 10 }, (_, i) => { const f = mine.filter(m => Math.round(myRating(m)) === i + 1); return { label: String(i + 1), title: `Notés ${i + 1}/10`, v: f.length, films: f, tip: tip(`${i + 1}/10`, f) }; }), { caps: true, h: 260 }), 's4') : ''}
+    ${diffs.length ? card('Là où je ne suis pas d’accord', `<div class="records one" data-ctx>${diffs.map(([m, d]) => record(`Moi ${myRating(m)} · public ${m.rating}`, m, d > 0 ? '<span class="up">▲ je l’aime plus</span>' : '<span class="down">▼ je l’aime moins</span>')).join('')}</div>`, 's4') : ''}
+  </div>`;
+}
+
+/* ---------- 6. Wishlist & précommandes ---------- */
+function tabWish() {
+  const w = list('wish'), soon = list('soon').sort((a, b) => a.added.localeCompare(b.added)), own = D.all, next = soon[0];
+  if (!w.length && !soon.length) return '<div class="empty"><div class="big">🎁</div><h3>Ta wishlist est vide</h3></div>';
+  const cost = f => sum(f, m => wishPrice(m).v), ed = groupBy(w, combo);
+  // deux ensembles de tailles différentes : on compare des parts, pas des nombres
+  const pair = (get, keys) => keys.map(k => { const a = own.filter(m => [].concat(get(m)).includes(k)), b = w.filter(m => [].concat(get(m)).includes(k)); return { k, a, b, pa: pct(a.length, own.length), pb: pct(b.length, w.length) }; });
+  const genres = pair(m => m.genres, groupBy([...own, ...w], m => m.genres).slice(0, 9).map(x => x[0])), decs = pair(m => m.decade, groupBy([...own, ...w], m => m.decade).map(x => x[0]).sort((a, b) => a - b));
+  const max = r => Math.max(1, ...r.flatMap(x => [x.pa, x.pb]));
+  const twin = (r, lab) => `<div class="tw-list"><div class="tw head"><span></span><span></span><span class="c">Collection</span><span class="c">Wishlist</span></div>${r.map(x => `<div class="tw"><span class="n">${esc(lab(x.k))}</span><span class="t"><i style="width:${x.pa / max(r) * 100}%;background:${VZ.own}" data-tip="${esc(tip(`${lab(x.k)} · collection`, x.a, x.pa + ' %'))}"${set(`${lab(x.k)} · collection`, x.a)}></i><i style="width:${x.pb / max(r) * 100}%;background:${VZ.wish}" data-tip="${esc(tip(`${lab(x.k)} · wishlist`, x.b, x.pb + ' %'))}"${set(`${lab(x.k)} · wishlist`, x.b)}></i></span><span class="c">${x.pa} %</span><span class="c">${x.pb} %</span></div>`).join('')}</div>
+    <div class="legend"><span><i style="background:${VZ.own}"></i>Collection</span><span><i style="background:${VZ.wish}"></i>Wishlist</span></div>`;
+  return `<div class="kpis four">
+    ${kpi('Wishlist', w.length, 'films', `${w.filter(m => m.steel).length} en steelbook · ${w.filter(m => m.fmt === '4K').length} en 4K`)}${kpi('Pour tout avoir', `≈ ${Math.round(cost(w)).toLocaleString('fr-FR')}`, '€', 'd’après tes prix habituels')}
+    ${kpi('Précommandes', soon.length, '', soon.length ? `${money(sum(soon, m => m.price), 2)} à prévoir` : 'aucune en cours')}${kpi('Prochaine arrivée', next ? daysUntil(next.added) : '–', next ? (daysUntil(next.added) > 1 ? 'jours' : 'jour') : '', next ? esc(next.title) : '')}
+  </div>
+  ${w.length ? `<div class="st-grid">
+    ${card('Mes envies ressemblent-elles à ma collection ?', twin(genres, k => k), 's6')}${card('Et par époque ?', twin(decs, k => `Années ${k}`), 's6')}
+    ${card('Réalisateurs les plus présents', `<div class="two">${people(w, m => m.directors, D.narrow ? 6 : 12)}</div>`, 's6')}
+    ${card('Éditions visées', `<div class="table-wrap"><table class="table st-table"><thead><tr><th>Édition</th><th class="num">Films</th><th class="num">Prix habituel</th><th class="num">Total</th></tr></thead><tbody>${ed.map(([k, f]) => `<tr${set(`Wishlist · ${k}`, f)}><td><b>${esc(k)}</b></td><td class="num">${f.length}</td><td class="num">≈ ${eur(usualPrice(f[0]))}</td><td class="num">≈ ${eur(cost(f))}</td></tr>`).join('')}<tr class="tot"><td><b>Total</b></td><td class="num">${w.length}</td><td></td><td class="num">≈ ${eur(cost(w))}</td></tr></tbody></table></div>`, 's6')}
+  </div>` : ''}`;
 }
 
 /* ---------- 7. Trophées ---------- */
-function secTrophies(o) {
-  const n = f => o.filter(f).length;
-  const g = s => n(m => m.genres.some(x => fold(x).includes(s)));
-  const seen = n(isSeen);
-  const worth = sum(o, m => m.value);
-  const bingoDone = ['directors', 'sagas', 'actors'].reduce((t, k) => t + Object.keys(BINGO[k].ref()).filter(name => bingoState(k, name).pct === 100).length, 0);
-  const T = [
-    ['📼', '50 films', 50, o.length], ['📀', '100 films', 100, o.length], ['🏛️', '250 films', 250, o.length],
-    ['✨', '50 films en 4K', 50, n(m => m.fmt === '4K')], ['💎', '100 films en 4K', 100, n(m => m.fmt === '4K')],
-    ['🛡️', '25 steelbooks', 25, n(m => m.steel)], ['⚔️', '100 steelbooks', 100, n(m => m.steel)],
-    ['🍿', '50 films vus', 50, seen], ['👑', 'Tout vu', o.length, seen],
-    ['🚀', '25 films de SF', 25, g('science')], ['🦇', "10 films d'horreur", 10, g('horreur')],
-    ['🎞️', "10 films d'avant 1980", 10, n(m => m.year && m.year < 1980)], ['🇫🇷', '10 films français', 10, n(m => m.country === 'France')],
-    ['🌍', '5 pays différents', 5, uniq(o.map(m => m.country).filter(Boolean)).length],
-    ['🔊', '50 pistes Dolby Atmos', 50, n(m => m.audio === 'Dolby Atmos')], ['🌈', '50 en Dolby Vision', 50, n(m => m.hdr === 'Dolby Vision')],
-    ['💰', 'Collection à 5 000 €', 5000, Math.round(worth)], ['🎯', 'Un bingo complété', 1, bingoDone],
-  ].map(([ic, nm, goal, cur]) => ({ ic, nm, goal, cur })).sort((a, b) => (b.cur >= b.goal) - (a.cur >= a.goal) || b.cur / b.goal - a.cur / a.goal);
-  const won = T.filter(t => t.cur >= t.goal).length;
-  return `<section id="st-troph"><div class="section-title">Trophées · ${won} / ${T.length} débloqués</div><div class="trophies">${T.map(t => `<div class="trophy${t.cur >= t.goal ? ' won' : ''}"><div class="ic">${t.ic}</div><div class="nm">${t.nm}</div><div class="pr"><div style="width:${Math.min(100, t.cur / t.goal * 100)}%"></div></div><div class="pc">${t.goal >= 1000 ? `${eur(Math.min(t.cur, t.goal))} / ${eur(t.goal)}` : `${Math.min(t.cur, t.goal)} / ${t.goal}`}</div></div>`).join('')}</div></section>`;
+function trophies(o) {
+  const n = f => o.filter(f).length, g = s => n(m => m.genres.some(x => fold(x).includes(s))), worth = sum(o, m => m.value), seen = n(isSeen);
+  const bingo = ['directors', 'sagas', 'actors'].reduce((t, k) => t + Object.keys(BINGO[k].ref()).filter(name => bingoState(k, name).done).length, 0);
+  return [
+    ['📼', '50 films', 50, o.length], ['📀', '100 films', 100, o.length], ['🏛️', '250 films', 250, o.length], ['✨', '50 films en 4K', 50, n(m => m.fmt === '4K')], ['💎', '100 films en 4K', 100, n(m => m.fmt === '4K')],
+    ['🛡️', '25 steelbooks', 25, n(m => m.steel)], ['⚔️', '100 steelbooks', 100, n(m => m.steel)], ['🚀', '25 films de SF', 25, g('science')], ['🦇', "10 films d'horreur", 10, g('horreur')], ['🎞️', "10 films d'avant 1980", 10, n(m => m.year && m.year < 1980)],
+    ['🇫🇷', '10 films français', 10, n(m => m.country === 'France')], ['🌍', '5 pays différents', 5, uniq(o.map(m => m.country).filter(Boolean)).length], ['🎬', '100 réalisateurs différents', 100, uniq(o.flatMap(m => m.directors)).length],
+    ['🔊', '50 pistes Dolby Atmos', 50, n(m => m.audio === 'Dolby Atmos')], ['🌈', '50 disques Dolby Vision', 50, n(m => m.hdr === 'Dolby Vision')], ['💰', 'Collection à 5 000 €', 5000, Math.round(worth), true], ['🎯', 'Un bingo complété', 1, bingo], ['🏅', '5 bingos complétés', 5, bingo],
+    ...(seen ? [['🍿', '50 films vus', 50, seen], ['👑', 'Tout vu', o.length, seen]] : []),
+  ].map(([ic, nm, goal, cur, eur]) => ({ ic, nm, goal, cur, eur, k: Math.min(1, cur / goal) })).sort((a, b) => b.k - a.k);
 }
+function tabTrophies() {
+  const T = trophies(D.all), won = T.filter(t => t.k === 1), todo = T.filter(t => t.k < 1), f = (t, v) => t.eur ? eur(v) : v;
+  return `${todo.length ? `<div class="section-title">Les plus proches</div><div class="next-t">${todo.map(t => `<div class="nt"><span class="ic">${t.ic}</span><div><div class="nm">${t.nm}</div><div class="prog"><div style="width:${t.k * 100}%"></div></div></div><b>${f(t, t.cur)}<small>encore ${f(t, t.goal - t.cur)}</small></b></div>`).join('')}</div>` : ''}
+    <div class="section-title">Débloqués · ${won.length} sur ${T.length}</div><div class="trophies">${won.map(t => `<div class="trophy won"><div class="ic">${t.ic}</div><div class="nm">${t.nm}</div><div class="pc">tu en es à ${f(t, t.cur)}</div></div>`).join('')}</div>`;
+}
+
+/* ==========================================================
+   GRAPHIQUES SVG (dessinés à la largeur réelle)
+   ========================================================== */
+const svgText = (x, y, t, cls = 'ax', anchor = 'middle') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="${cls}" text-anchor="${anchor}">${t}</text>`;
+const DRAW = {
+  /* Cumul mois par mois : prix payé et valeur actuelle des films déjà achetés à cette date */
+  line(el) {
+    const { o, P } = D, W = el.clientWidth, H = D.narrow ? 230 : 290, L = 52, R = 62, T = 14, B = 26;
+    const from = P.prev ? P.from.slice(0, 7) : [...o].map(m => m.added).sort()[0].slice(0, 7), ks = monthRange(from, (P.to > TODAY ? TODAY : P.to).slice(0, 7));
+    let a = 0, b = 0; const pts = ks.map(k => { const f = o.filter(m => m.added.slice(0, 7) === k); a += sum(f, m => m.price); b += sum(f, m => m.value); return { k, a, b, n: f.length }; });
+    if (pts.length < 2) { el.innerHTML = '<div class="dim">Il faut au moins deux mois d’achats pour tracer la courbe.</div>'; return; }
+    const sc = scale(Math.max(a, b)), X = i => L + i / (pts.length - 1) * (W - L - R), Y = v => H - B - v / sc.top * (H - T - B);
+    const path = key => pts.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(p[key]).toFixed(1)}`).join('');
+    const yearly = pts.length > 14, end = pts[pts.length - 1];
+    let ya = Y(end.a), yb = Y(end.b); if (Math.abs(ya - yb) < 16) { const mid = (ya + yb) / 2, s = yb <= ya ? -8 : 8; yb = mid + s; ya = mid - s; }
+    el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Payé ${eur(end.a)}, vaut ${eur(end.b)}">
+      ${Array.from({ length: sc.n + 1 }, (_, i) => `<line x1="${L}" x2="${W - R}" y1="${Y(i * sc.step)}" y2="${Y(i * sc.step)}" class="gl"/>${svgText(L - 8, Y(i * sc.step) + 4, eur(i * sc.step), 'ax', 'end')}`).join('')}
+      ${pts.map((p, i) => yearly ? (p.k.endsWith('-01') ? svgText(X(i), H - 6, p.k.slice(0, 4)) : '') : (!D.narrow || i % 2 === 0 ? svgText(X(i), H - 6, MON_S[+p.k.slice(5) - 1].replace('.', '')) : '')).join('')}
+      <path d="${path('b')}${[...pts].reverse().map((p, i) => `L${X(pts.length - 1 - i).toFixed(1)},${Y(p.a).toFixed(1)}`).join('')}Z" fill="${VZ.own}" opacity=".12"/>
+      <path d="${path('a')}" fill="none" stroke="${VZ.paid}" stroke-width="2" stroke-linejoin="round"/><path d="${path('b')}" fill="none" stroke="${VZ.own}" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="${X(pts.length - 1)}" cy="${Y(end.a)}" r="4" fill="${VZ.paid}" class="ring"/><circle cx="${X(pts.length - 1)}" cy="${Y(end.b)}" r="4" fill="${VZ.own}" class="ring"/>
+      ${svgText(W - R + 9, yb + 4, eur(end.b), 'sl', 'start')}${svgText(W - R + 9, ya + 4, eur(end.a), 'sl', 'start')}
+      <g class="cross" visibility="hidden"><line y1="${T}" y2="${H - B}" class="cr"/><circle r="4" fill="${VZ.paid}" class="ring"/><circle r="4" fill="${VZ.own}" class="ring"/></g></svg>
+      <div class="legend"><span><i style="background:${VZ.own}"></i>Valeur aujourd’hui</span><span><i style="background:${VZ.paid}"></i>Prix payé</span><span class="dim">cumul des achats, mois par mois</span></div>`;
+    const g = $('.cross', el), svg = $('svg', el), [l, ca, cb] = g.children;
+    const move = e => {
+      const i = Math.max(0, Math.min(pts.length - 1, Math.round((e.clientX - svg.getBoundingClientRect().left - L) / (W - L - R) * (pts.length - 1)))), p = pts[i], x = X(i);
+      g.setAttribute('visibility', 'visible'); l.setAttribute('x1', x); l.setAttribute('x2', x); ca.setAttribute('cx', x); ca.setAttribute('cy', Y(p.a)); cb.setAttribute('cx', x); cb.setAttribute('cy', Y(p.b));
+      tipOn(`<b>${MONTHS[+p.k.slice(5) - 1]} ${p.k.slice(0, 4)}</b><br>Vaut ${eur(p.b)}<br>Payé ${eur(p.a)}<br><span class="dim">${p.n ? plural(p.n, 'film') + ' ce mois-là' : 'aucun achat ce mois-là'}</span>`, e.clientX, e.clientY);
+    };
+    svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move);
+    svg.addEventListener('pointerleave', () => { g.setAttribute('visibility', 'hidden'); tipOff(); });
+  },
+  /* Un point par film ; au-dessus de la diagonale, il vaut plus que son prix */
+  scatter(el) {
+    const pts = D.o.filter(m => m.price > 0 && m.value != null), W = el.clientWidth, H = Math.round(Math.min(400, Math.max(260, W * .62))), L = 46, R = 12, T = 12, B = 40;
+    const sx = scale(Math.max(...pts.map(m => m.price))), sy = scale(Math.max(...pts.map(m => m.value))), X = v => L + v / sx.top * (W - L - R), Y = v => H - B - v / sy.top * (H - T - B), lim = Math.min(sx.top, sy.top);
+    const byGap = [...pts].sort((a, b) => (b.value - b.price) - (a.value - a.price)), named = byGap.filter(m => m.value > m.price).slice(0, 2);
+    const color = m => m.value > m.price ? VZ.own : m.value < m.price ? VZ.loss : VZ.rest, up = pts.filter(m => m.value > m.price), down = pts.filter(m => m.value < m.price);
+    /* Les films au même endroit forment un seul point, plus gros, qui ouvre leur liste */
+    const dots = [];
+    pts.forEach(m => { const x = X(m.price), y = Y(m.value), d = dots.find(d => color(d.f[0]) === color(m) && Math.hypot(d.x - x, d.y - y) < 9); d ? d.f.push(m) : dots.push({ x: +x.toFixed(1), y: +y.toFixed(1), f: [m] }); });
+    dots.sort((a, b) => b.f.length - a.f.length); // les petits points par-dessus les gros
+    dots.forEach(d => { const [m] = d.f, n = d.f.length; d.at = n > 1 ? `${set(`Autour de ${eur(m.price)} payés, ${eur(m.value)} de valeur`, d.f)} data-tip="${esc(tip(`≈ ${eur(m.price)} payés, ≈ ${eur(m.value)} de valeur`, d.f))}"` : `data-k="${esc(m.key)}" data-tip="${esc(`<b>${esc(m.title)}</b><br>Payé ${money(m.price, 2)}, vaut ${eur(m.value)}<br>${gain(m.value - m.price)}`)}"`; });
+    el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${up.length} films valent plus que leur prix, ${down.length} valent moins">
+      ${Array.from({ length: sy.n + 1 }, (_, i) => `<line x1="${L}" x2="${W - R}" y1="${Y(i * sy.step)}" y2="${Y(i * sy.step)}" class="gl"/>${svgText(L - 8, Y(i * sy.step) + 4, eur(i * sy.step), 'ax', 'end')}`).join('')}
+      ${Array.from({ length: sx.n + 1 }, (_, i) => svgText(X(i * sx.step), H - B + 17, eur(i * sx.step), 'ax', i === sx.n ? 'end' : 'middle')).join('')}${svgText((L + W - R) / 2, H - 5, 'Prix payé')}
+      <line x1="${X(0)}" y1="${Y(0)}" x2="${X(lim)}" y2="${Y(lim)}" class="diag"/>${svgText(X(lim) - 2, Y(lim) + 30, 'valeur = prix', 'ax', 'end')}
+      ${dots.map(d => `<circle cx="${d.x}" cy="${d.y}" r="12" class="pt-hit" ${d.at}/>`).join('')}${dots.map(d => `<circle cx="${d.x}" cy="${d.y}" r="${d.f.length > 1 ? 6.5 : 4.5}" fill="${color(d.f[0])}" class="ring pt" ${d.at}/>`).join('')}
+      ${named.map(m => { const right = X(m.price) + 10 + m.title.length * 7 < W; return svgText(X(m.price) + (right ? 10 : -10), Y(m.value) + 4, esc(m.title.length > 26 ? m.title.slice(0, 25) + '…' : m.title), 'sl', right ? 'start' : 'end'); }).join('')}</svg>
+      <div class="legend"><span${set('Valent plus que leur prix', up)}><i style="background:${VZ.own}"></i>▲ Vaut plus <b>${up.length}</b></span><span${set('Valent moins que leur prix', down)}><i style="background:${VZ.loss}"></i>▼ Vaut moins <b>${down.length}</b></span>${dots.some(d => d.f.length > 1) ? '<span class="dim">gros point = plusieurs films</span>' : ''}</div>`;
+  },
+};

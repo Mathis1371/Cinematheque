@@ -38,12 +38,12 @@ const referenceFilmographies = {
        "James Gunn": ["Horribilis", "Super", "Les Gardiens de la Galaxie", "Les Gardiens de la Galaxie Vol.2", "The Suicide Squad", "Les Gardiens de la Galaxie Vol.3", "Superman"],
        "Sam Raimi": ["Evil Dead", "Evil Dead 2", "Darkman", "Evil dead 3 : L'armée des ténèbres", "Mort ou Vif", "Un plan simple", "Pour l'amour du jeu", "Intuitions", "Spider-Man", "Spider-Man 2", "Spider-Man 3", "Jusqu'en enfer", "Le Monde fantastique d’Oz", "Doctor Strange in the Multiverse of Madness", "Send Help"],
        "Todd Phillips": ["Road trip", "Retour à la Fac", "Starsky & Hutch", "L'École des dragueurs", "Very Bad Trip", "Date Limite", "Very Bad Trip 2", "Very Bad Trip 3", "War Dogs", "Joker", "Joker : Folie à deux"],
-       "Martin McDonagh": ["Bons baisers de Bruges", "7 Psychopathes", "3 Billboards : Les Panneaux de la vengeance", "Les Banshees d'Inisherin"],
+       "Martin McDonagh": ["Bons baisers de Bruges", "7 Psychopathes", "3 Billboards : Les Panneaux de la vengeance", "Les Banshees d'Inisherin", "Wild Horse Nine"],
        "Michael Mann": ["Le Solitaire", "Le Sixième Sens", "Le Dernier des Mohicans", "Heat", "Révélations", "Ali", "Collatéral", "Miami Vice : Deux Flics à Miami", "Public Enemies", "Hacker", "Ferrari"],
        "Joel & Ethan Coen": ["Sang pour sang", "Arizona Junior", "Miller's Crossing", "Barton Fink", "Le grand saut", "Fargo", "The Big Lebowski", "O'Brother", "The Barber : L'Homme qui n'était pas là", "Intolérable cruauté", "Ladykillers", "No Country for Old Men", "Burn After Reading", "A Serious Man", "True Grit", "Inside Llewyn Davis", "Ave, César !", "La Ballade de Buster Scruggs"],
        "M. Night Shyamalan": ["Sixième Sens", "Incassable", "Signes", "Le Village", "La Jeune Fille de l'eau", "Phénomènes", "Le Dernier Maître de l'air", "After Earth", "The Visit", "Split", "Glass", "Old", "Knock at the Cabin", "Trap"],
        "Clint Eastwood": ["L'Homme des hautes plaines", "Josey Wales : hors-la-loi", "Pale Rider, le cavalier solitaire", "Impitoyable", "Un Monde parfait", "Sur la route de Madison", "Les Pleins Pouvoirs", "Space Cowboys", "Mystic River", "Million Dollar Baby", "Mémoires de nos pères", "Lettres d'Iwo Jima", "L'Échange", "Gran Torino", "Invictus", "J. Edgar", "American Sniper", "Sully", "La Mule", "Le cas Richard Jewell", "Juré n°2"],
-       "Thomas Vinterberg": ["The Celebration", "La Chasse", "Loin de la foule déchaînée", "Drunk"],
+       "Thomas Vinterberg": ["Festen", "Dear Wendy", "Submarino", "La Chasse", "Loin de la foule déchaînée", "Kursk", "Drunk"],
        "Nicolas Winding Refn": ["Pusher", "Pusher II : Du sang sur les mains", "Bronson", "Le Guerrier silencieux, Valhalla Rising", "Drive", "Only God Forgives", "The Neon Demon"],
        "Darren Aronofsky": ["Pi", "Requiem for a Dream", "The Fountain", "The Wrestler", "Black Swan", "Noé", "mother !", "The Whale", "Pris au piège - Caught Stealing"],
        "Yorgos Lanthimos": ["Canine", "The Lobster", "Mise à mort du cerf sacré", "La Favorite", "Pauvres créatures", "Kinds of Kindness", "Bugonia"],
@@ -52,7 +52,13 @@ const referenceFilmographies = {
        "Kathryn Bigelow": ["Aux frontières de l'aube", "Point Break", "Strange Days", "K-19 : Le Piège des profondeurs", "Démineurs", "Zero Dark Thirty", "Detroit", "A House of Dynamite"],
        "John McTiernan": ["Predator", "Piège de cristal", "À la poursuite d'Octobre Rouge", "Last Action Hero", "Une Journée en enfer", "Thomas Crown", "Le 13ème Guerrier", "Rollerball", "Basic"],
        "Sergio Leone": ["Pour une poignée de dollars", "…Et pour quelques dollars de plus", "Le Bon, la Brute et le Truand", "Il était une fois dans l'Ouest", "Il était une fois… la révolution", "Il était une fois en Amérique"],
-       "Hayao Miyazaki": ["Le Château de Cagliostro", "Nausicaä de la vallée du vent", "Le Château dans le ciel", "Mon voisin Totoro", "Kiki la petite sorcière", "Porco Rosso", "Princesse Mononoké", "Le Voyage de Chihiro", "Le Château ambulant", "Ponyo sur la falaise", "Le Vent se lève", "Le Garçon et le Héron"]
+       "Hayao Miyazaki": ["Le Château de Cagliostro", "Nausicaä de la vallée du vent", "Le Château dans le ciel", "Mon voisin Totoro", "Kiki la petite sorcière", "Porco Rosso", "Princesse Mononoké", "Le Voyage de Chihiro", "Le Château ambulant", "Ponyo sur la falaise", "Le Vent se lève", "Le Garçon et le Héron"],
+       // — Ajouts décembre 2026 : films d'au moins 10 000 votes sur IMDb, sauf sorties de 2025-2026 —
+       "Phil Lord & Chris Miller": ["Tempête de boulettes géantes", "21 Jump Street", "La Grande Aventure Lego", "22 Jump Street", "Projet dernière chance"],
+       "James Gray": ["Little Odessa", "The Yards", "La nuit nous appartient", "Two Lovers", "The Immigrant", "The Lost City of Z", "Ad Astra", "Armageddon Time", "Paper Tiger"],
+       "Peter Jackson": ["Bad Taste", "Les Feebles", "Braindead", "Créatures célestes", "Fantômes contre fantômes", "Le Seigneur des anneaux : La Communauté de l'anneau", "Le Seigneur des anneaux : Les Deux Tours", "Le Seigneur des anneaux : Le Retour du roi", "King Kong", "Lovely Bones", "Le Hobbit : Un voyage inattendu", "Le Hobbit : La Désolation de Smaug", "Le Hobbit : La Bataille des Cinq Armées", "Pour les soldats tombés"],
+       "Guillermo del Toro": ["Cronos", "Mimic", "L'Échine du diable", "Blade II", "Hellboy", "Le Labyrinthe de Pan", "Hellboy II", "Pacific Rim", "Crimson Peak", "La Forme de l'eau", "Nightmare Alley", "Pinocchio", "Frankenstein"],
+       "Paolo Sorrentino": ["Les Conséquences de l'amour", "Il Divo", "This Must Be the Place", "La Grande Bellezza", "Youth", "La Main de Dieu", "Parthenope", "La Grazia"]
    };
 
 const directorPhotos = {
@@ -257,6 +263,7 @@ const actorPhotos = {
    };
 /* Défis à plusieurs noms : le défi est crédité si l'un des noms figure au générique */
 const personAliases = {
-       "Joel & Ethan Coen": ["Joel Coen", "Ethan Coen"]
+       "Joel & Ethan Coen": ["Joel Coen", "Ethan Coen"],
+       "Phil Lord & Chris Miller": ["Phil Lord", "Christopher Miller"]
    };
 window.REFS={referenceFilmographies,directorPhotos,referenceSagas,sagaPhotos,referenceActors,actorPhotos,personAliases};

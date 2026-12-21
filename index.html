@@ -27,11 +27,13 @@
   <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/splash/splash-320x568@2x.png">
   <title>Cinémathèque — Ma collection</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e5383b'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%230a0a0c'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://media.themoviedb.org" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="preconnect" href="https://image.tmdb.org">
+  <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- La collection se charge pendant que le reste de la page arrive -->
+  <script>if (location.protocol !== 'file:') { window.__movies = fetch('data/movies.json', { cache: 'no-cache' }); window.__movies.catch(() => { }); }</script>
+  <!-- ?v=14 : à augmenter quand on modifie ces fichiers, pour que tous les appareils prennent la nouvelle version -->
+  <link rel="stylesheet" href="assets/style.css?v=14">
 </head>
 <body>
   <header class="header">
@@ -82,15 +84,19 @@
     <button id="tabMore" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg><span>Plus</span></button>
   </nav>
 
-  <div class="toasts" id="toasts"></div>
+  <div class="toasts" id="toasts" role="status"></div>
+  <div class="saved" id="saved">✓ Enregistré dans movies.json</div>
   <button class="totop" id="totop" title="Haut de page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 15 6-6 6 6"/></svg></button>
   <input type="file" id="fileInput" accept="application/json,.json" hidden>
 
-  <script src="assets/references.js"></script>
-  <script src="assets/app.js"></script>
-  <script src="assets/bingo.js"></script>
-  <script src="assets/wishlist.js"></script>
-  <script src="assets/stats.js"></script>
-  <script src="assets/mobile.js"></script>
+  <script src="assets/references.js?v=14"></script>
+  <script src="assets/format.js?v=14"></script>
+  <script src="assets/app.js?v=14"></script>
+  <script src="assets/bingo.js?v=14"></script>
+  <script src="assets/wishlist.js?v=14"></script>
+  <script src="assets/stats.js?v=14"></script>
+  <script src="assets/seance.js?v=14"></script>
+  <script src="assets/remplir.js?v=14"></script>
+  <script src="assets/mobile.js?v=14"></script>
 </body>
 </html>

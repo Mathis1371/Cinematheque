@@ -47,6 +47,7 @@ const ICON = {
   cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/></svg>',
   dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>',
   ul: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V9M7 14l5-5 5 5M4 3h16"/></svg>',
+  gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8S10.5 3 7.5 3 5 6 7 7.2 12 8 12 8zM12 8s1.5-5 4.5-5S19 6 17 7.2 12 8 12 8z"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
 };
 
@@ -58,6 +59,7 @@ const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); 
 const S = {
   raw: [], movies: [], byKey: new Map(),
   source: 'none', fileAvailable: false, unexported: false, savedAt: null,
+  canSave: false, etag: '', base: '', ch: {}, clash: null,
   user: readJSON(LS.user, { seen: {}, ratings: {}, migrated: false }),
   ui: readJSON(LS.ui, {}),
   heroTimer: null,
@@ -105,7 +107,7 @@ function build() {
       directors: Array.isArray(r.directors) ? r.directors : [],
       runtime: Number(r.runtime) || null, rating: Number(r.rating) || null,
       price: r.price != null ? Number(r.price) : null, value: r.marketValue != null ? Number(r.marketValue) : null,
-      overview: r.overview || '', poster: r.poster || '', land: r.netflixPoster || '', alt: r.altPoster || '',
+      overview: r.overview || '', poster: tm(r.poster) || '', land: tm(r.netflixPoster) || '', alt: r.altPoster || '',
       cats: cats.filter(c => fold(c) !== 'wishlist'), tags, tl,
       country: r.country || '', added, ean: r.ean ? String(r.ean) : '', specs,
       publisher: String(r.publisher || r.editeur || r['éditeur'] || '').trim(),
@@ -141,33 +143,94 @@ function migrateLegacy() {
 
 const list = st => S.movies.filter(m => m.status === st);
 
-/* ---------- Chargement / sauvegarde ---------- */
+/* ---------- Chargement / sauvegarde ----------
+   Ouvert avec « Lancer le site » sur le Mac, chaque modification est écrite directement dans
+   data/movies.json (voir serveur.py). Ailleurs (site en ligne, iPhone), elle est gardée dans le
+   navigateur jusqu'à l'export. */
+const rawKey = r => `${r.id || ''}|${tkey(r.title)}`;
+const touch = r => { if (r) S.ch[rawKey(r)] = 1; };       // films modifiés depuis la dernière version du fichier
+const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, canon(v[k])]) : v;
+const norm = arr => JSON.stringify(arr.map(r => canon(cleanRaw(r)))); // comparaison sans tenir compte de l'ordre des champs
+function hash(t) { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
+
+async function readFile() {
+  const res = await (window.__movies || fetch('data/movies.json', { cache: 'no-cache' }));
+  window.__movies = null;
+  if (!res.ok) throw new Error('movies.json introuvable');
+  const text = await res.text();
+  const movies = parseMovies(text);
+  S.canSave = res.headers.get('X-Ecriture') === '1';
+  S.etag = res.headers.get('ETag') || '';
+  return { text, movies };
+}
 async function load() {
   const local = readJSON(LS.col);
-  let fileData = null;
-  try {
-    const res = await fetch('data/movies.json', { cache: 'no-store' });
-    if (res.ok) {
-      let t = (await res.text()).trim();
-      t = t.slice(0, t.lastIndexOf('}') + 1);
-      const p = JSON.parse(t);
-      if (Array.isArray(p.movies)) fileData = p.movies;
+  let file = null;
+  try { file = await readFile(); } catch (e) { /* ouvert en file://, fichier absent ou illisible */ window.__movies = null; }
+  S.fileAvailable = !!file;
+  if (!file) {
+    S.raw = local?.movies || []; S.source = local?.movies ? 'local' : 'none'; S.unexported = !!local?.unexported; S.savedAt = local?.savedAt;
+    S.base = local?.base || ''; S.ch = local?.ch || {};
+    build(); return;
+  }
+  S.raw = file.movies; S.source = 'file'; S.base = hash(file.text);
+  if (local?.movies && (local.unexported || local.base)) {
+    const same = norm(local.movies) === norm(file.movies);
+    if (same) localStorage.removeItem(LS.col);              // le fichier contient déjà tout
+    else if (local.base) {                                  // modifications en attente : on les rejoue sur le fichier actuel
+      S.raw = local.base === S.base ? local.movies : replay(file.movies, local.movies, local.ch || {});
+      S.ch = local.ch || {}; S.source = 'local'; S.unexported = true;
+      if (local.base === S.base) adopt(file.movies);        // garde la mise en forme d'origine des films inchangés
+      if (local.base !== S.base) setTimeout(() => toast('movies.json a changé : tes modifications du site ont été conservées'), 900);
+      if (S.canSave || local.base !== S.base) setTimeout(() => persist(), 0);
+    } else {                                                // copie d'une ancienne version du site : à toi de choisir
+      S.clash = diffMovies(file.movies, local.movies);
+      S.clash.file = file.movies; S.raw = local.movies; S.source = 'local'; S.unexported = true; adopt(file.movies);
     }
-  } catch (e) { /* ouvert en file:// ou fichier absent */ }
-  S.fileAvailable = !!fileData;
-  if (local?.movies && (local.unexported || !fileData)) {
-    S.raw = local.movies; S.source = 'local'; S.unexported = !!local.unexported; S.savedAt = local.savedAt;
-  } else if (fileData) {
-    S.raw = fileData; S.source = 'file';
-  } else { S.raw = []; S.source = 'none'; }
+  }
   build();
 }
-
-function persist(unexported = true) {
-  S.unexported = unexported; S.savedAt = new Date().toISOString(); S.source = 'local';
-  writeJSON(LS.col, { savedAt: S.savedAt, unexported, movies: S.raw });
-  renderNotice();
+/* Rejoue sur « base » les films modifiés dans « mine » */
+function replay(base, mine, ch) {
+  const out = [...base], find = (arr, k) => arr.findIndex(r => rawKey(r) === k);
+  Object.keys(ch).forEach(k => {
+    const i = find(out, k), j = find(mine, k);
+    if (j >= 0 && i >= 0) { derive(mine[j], out[i]); out[i] = mine[j]; } else if (j >= 0) out.push(mine[j]); else if (i >= 0) out.splice(i, 1);
+  });
+  return out;
 }
+function diffMovies(a, b) {
+  const A = new Map(a.map(r => [rawKey(r), norm([r])])), B = new Map(b.map(r => [rawKey(r), norm([r])]));
+  return { add: [...B.keys()].filter(k => !A.has(k)).length, del: [...A.keys()].filter(k => !B.has(k)).length, mod: [...B].filter(([k, v]) => A.has(k) && A.get(k) !== v).length };
+}
+
+let saving = Promise.resolve();
+function persist(unexported = true) {
+  S.unexported = unexported; S.savedAt = new Date().toISOString(); S.source = 'local'; S.clash = null;
+  writeJSON(LS.col, { savedAt: S.savedAt, unexported, base: S.base, ch: S.ch, movies: S.raw }); // filet de sécurité
+  if (S.canSave) saving = saving.then(saveFile);
+  else renderNotice();
+  return saving;
+}
+/* Écrit data/movies.json (Mac uniquement). Si le fichier a été modifié à la main entre-temps, on repart de
+   sa version actuelle et on y rejoue les films modifiés ici : rien n'est écrasé. */
+async function saveFile(retry = true) {
+  const text = serialize(S.raw);
+  let res;
+  try {
+    res = await fetch('data/movies.json', { method: 'PUT', body: text, headers: { 'Content-Type': 'application/json', 'If-Match': S.etag, 'X-Cinematheque': '1' } });
+  } catch (e) { S.canSave = false; renderNotice(); toast('Le serveur du Mac ne répond plus : modifications gardées dans ce navigateur'); return; }
+  if (res.status === 412 && retry) {
+    try { const f = await readFile(); S.raw = replay(f.movies, S.raw, S.ch); S.base = hash(f.text); build(); refreshBehind(); return saveFile(false); } catch (e) { /* fichier illisible : on garde la copie du navigateur */ }
+  }
+  if (!res.ok) { renderNotice(); toast(`movies.json n'a pas pu être enregistré (${(await res.text().catch(() => '')) || res.status})`); return; }
+  S.etag = res.headers.get('ETag') || ''; S.base = hash(text); S.ch = {}; S.unexported = false; S.source = 'file';
+  adoptText(text);
+  localStorage.removeItem(LS.col);
+  renderNotice(); savedPing();
+  fetch('data/movies.json', { cache: 'no-cache' }).catch(() => { }); // met à jour la copie hors ligne
+}
+function savedPing() { const b = $('#saved'); if (!b) return; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
 
 function cleanRaw(r) {
   const o = {};
@@ -187,28 +250,28 @@ function download(name, data) {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 function exportCollection() {
-  download('movies.json', { movies: S.raw.map(cleanRaw) });
+  download('movies.json', serialize(S.raw));
   if (S.source === 'local') persist(false);
   toast('movies.json téléchargé — remplace celui du dossier data/');
 }
 
 function importText(text) {
   try {
-    text = text.trim(); text = text.slice(0, text.lastIndexOf('}') + 1);
-    const p = JSON.parse(text);
+    const p = JSON.parse(text.slice(0, text.lastIndexOf('}') + 1));
     if (!p.movies && (p.seen || p.ratings || p.bingos || p.wish)) {
       Object.assign(S.user.seen, p.seen || {}); Object.assign(S.user.ratings, p.ratings || {});
       if (Array.isArray(p.bingos)) { S.user.bingos ||= []; p.bingos.forEach(b => { const i = S.user.bingos.findIndex(x => x.name === b.name); if (i >= 0) S.user.bingos[i] = b; else S.user.bingos.push(b); }); }
       if (Array.isArray(p.bingoPins)) S.user.bingoPins = uniq([...(S.user.bingoPins || []), ...p.bingoPins]);
       if (p.bingoDone) S.user.bingoDone = { ...p.bingoDone, ...(S.user.bingoDone || {}) };
       if (p.wish) S.user.wish = { ...(S.user.wish || {}), ...p.wish };
-      if (p.budget) S.user.budget = p.budget;
       saveUser();
       toast('Données personnelles restaurées'); route(); return;
     }
-    if (!Array.isArray(p.movies)) throw new Error('clé "movies" absente');
-    S.raw = p.movies; build(); persist(false);
-    S.source = 'local'; toast(`Collection importée : ${S.raw.length} films`);
+    const movies = parseMovies(text);
+    if (S.canSave && !confirm(`Remplacer les ${S.raw.length} films de data/movies.json par les ${movies.length} films de ce fichier ?\n(une copie de l'ancien est gardée dans data/sauvegardes)`)) return;
+    [...S.raw, ...movies].forEach(touch);
+    S.raw = movies; build(); persist(S.fileAvailable);
+    toast(`Collection importée : ${S.raw.length} films`);
     location.hash = '#/'; route();
   } catch (e) { toast('Fichier illisible : ' + e.message); }
 }
@@ -231,12 +294,26 @@ document.addEventListener('error', e => {
   else { t.parentNode && t.parentNode.classList.remove('skel'); t.outerHTML = t.dataset.ph || ph(t.alt); }
 }, true);
 /* Les images TMDB existent en plusieurs tailles : on charge celle qui correspond à l'affichage
-   (l'URL d'origine reste en secours si la taille demandée n'existe pas). */
-const TMR = /^(https?:\/\/(?:media\.themoviedb\.org|image\.tmdb\.org)\/t\/p\/)[^/]+\//;
-const tm = (u, sz) => u && sz && TMR.test(u) ? u.replace(TMR, `$1${sz}/`) : u;
-const SZ = { thumb: 'w94_and_h141_bestv2', mid: 'w220_and_h330_face', land: 'w780', hero: 'w1920_and_h800_multi_faces' };
+   (l'URL d'origine reste en secours si la taille demandée n'existe pas).
+   media.themoviedb.org redirige chaque image vers image.tmdb.org : on y va directement. */
+const TMR = /^https?:\/\/(?:media\.themoviedb\.org|www\.themoviedb\.org|image\.tmdb\.org)\/t\/p\/([^/]+)\//;
+const tm = (u, sz) => u && TMR.test(u) ? u.replace(TMR, (_, s0) => `https://image.tmdb.org/t/p/${sz || s0}/`) : u;
+const SZ = { thumb: 'w94_and_h141_bestv2', mid: 'w220_and_h330_face', big: 'w440_and_h660_face', land: 'w780', landS: 'w500_and_h282_face', hero: 'w1920_and_h800_multi_faces' };
 const posterSrc = (m, sz) => [tm(m.poster, sz), m.poster, m.alt, m.land];
 const landSrc = (m, sz = SZ.land) => [tm(m.land, sz), m.land, m.poster];
+const HD = devicePixelRatio > 1.3; // écran Retina : images en double définition
+const posterImg = m => img(posterSrc(m, HD ? SZ.big : SZ.mid), m.title);
+const landImg = m => img(landSrc(m, HD ? SZ.land : SZ.landS), m.title);
+/* Photos d'édition : Amazon, Zavvi et les boutiques Shopify savent servir une version réduite (l'originale pèse
+   parfois 2 Mo). Si la version réduite échoue, l'image d'origine prend le relais. */
+function editionSrc(u) {
+  if (!u) return u;
+  if (/^https:\/\/m\.media-amazon\.com\/images\/I\//.test(u)) return u.replace(/(\/images\/I\/[^./]+)(?:\.[^/]*)?\.(jpe?g|png|webp)$/i, '$1._AC_SY600_QL80_.$2');
+  const thg = u.match(/^https:\/\/static\.thcdn\.com\/.+/) || u.match(/^https:\/\/main\.thgimages\.com\/?\?url=([^&]+)/);
+  if (thg) return `https://main.thgimages.com/?url=${(thg[1] || thg[0]).replace(/\/images\/large\/original\/+productimg\/\d+\/\d+\//, '/productimg/original/')}&format=avif&width=500`;
+  if (u.includes('/cdn/shop/')) return u.replace(/[?&]width=\d+/, '') + (u.replace(/[?&]width=\d+/, '').includes('?') ? '&' : '?') + 'width=600';
+  return u;
+}
 function heroImg(m, first) {
   const set = TMR.test(m.land) ? ` srcset="${esc(tm(m.land, 'w780'))} 780w, ${esc(tm(m.land, 'w1280'))} 1280w, ${esc(tm(m.land, SZ.hero))} 1920w" sizes="100vw"` : '';
   return `<img class="img" src="${esc(tm(m.land, SZ.hero))}"${set} data-fb="${esc(uniq([m.land, m.poster].filter(Boolean)).join('|'))}" alt="${esc(m.title)}" ${first ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('ok')">`;
@@ -244,7 +321,7 @@ function heroImg(m, first) {
 
 function avatar(name) {
   const R = window.REFS || {};
-  const url = (R.directorPhotos || {})[name] || (R.actorPhotos || {})[name];
+  const url = tm((R.directorPhotos || {})[name] || (R.actorPhotos || {})[name], SZ.mid);
   const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   const ph = `<div class="avatar-ph" style="background:${hashColor(name)}">${esc(ini)}</div>`;
   if (url) return img([url], name).replace('<img ', `<img data-ph="${esc(ph)}" `);
@@ -257,20 +334,19 @@ function minis(m) {
   if (m.fmt === '4K') l.push('<span class="mini k4">4K</span>');
   if (m.steel) l.push('<span class="mini steel">STEEL</span>');
   if (isSeen(m)) r.push('<span class="mini seen" title="Vu">VU</span>');
-  if (m.wish && typeof wishMini === 'function') r.push(wishMini(m));
   return (l.length ? `<div class="corner l">${l.join('')}</div>` : '') + (r.length ? `<div class="corner r">${r.join('')}</div>` : '');
 }
 function pcard(m, extra = '') {
-  return `<div class="pcard" data-k="${esc(m.key)}"><div class="pp skel">${img(posterSrc(m), m.title)}${minis(m)}</div>
+  return `<div class="pcard" data-k="${esc(m.key)}" tabindex="0" role="button"><div class="pp skel">${posterImg(m)}${minis(m)}</div>
   <div class="pt">${esc(m.title)}</div>
   <div class="pm">${extra || [m.year, m.runtime && fmtRt(m.runtime)].filter(Boolean).join(' · ')}${!extra && m.rating ? `<span class="rating">★ ${m.rating}</span>` : ''}</div></div>`;
 }
 function lcard(m) {
-  return `<div class="lcard skel" data-k="${esc(m.key)}">${img(landSrc(m), m.title)}${minis(m)}
+  return `<div class="lcard skel" data-k="${esc(m.key)}" tabindex="0" role="button">${landImg(m)}${minis(m)}
   <div class="lc-info"><div class="lc-title">${esc(m.title)}</div><div class="lc-meta">${m.year || ''}${m.runtime ? `<span>${fmtRt(m.runtime)}</span>` : ''}${m.rating ? `<span class="rating">★ ${m.rating}</span>` : ''}</div></div></div>`;
 }
 function tcard(m, n) {
-  return `<div class="tcard" data-k="${esc(m.key)}"><span class="num">${n}</span><div class="tp skel">${img(posterSrc(m), m.title)}</div></div>`;
+  return `<div class="tcard" data-k="${esc(m.key)}" tabindex="0" role="button"><span class="num">${n}</span><div class="tp skel">${posterImg(m)}</div></div>`;
 }
 let rowId = 0;
 function rowHTML(title, items, kind = 'land', opts = {}) {
@@ -317,23 +393,30 @@ function overlay(html, onClose) {
   const ov = document.createElement('div');
   ov.className = 'overlay';
   ov.innerHTML = html;
-  ov._onClose = onClose;
+  ov._onClose = onClose; ov._from = document.activeElement;
   document.body.appendChild(ov);
   stack.push(ov);
   document.body.classList.add('noscroll');
   requestAnimationFrame(() => ov.classList.add('show'));
+  const panel = ov.firstElementChild;
+  if (panel) { panel.tabIndex = -1; panel.focus({ preventScroll: true }); }
   ov.addEventListener('mousedown', e => { if (e.target === ov) closeOverlay(ov); });
   return ov;
 }
-function closeOverlay(ov = stack[stack.length - 1]) {
-  if (!ov) return;
+/* nav = fermeture due à un changement de page (on ne touche pas à l'historique) */
+function closeOverlay(ov = stack[stack.length - 1], nav = false) {
+  if (!ov || !stack.includes(ov)) return;
+  const film = ov === filmOv;
   stack.splice(stack.indexOf(ov), 1);
   ov.classList.remove('show');
   ov._onClose && ov._onClose();
   setTimeout(() => ov.remove(), 250);
   if (!stack.length) document.body.classList.remove('noscroll');
+  if (ov.contains(document.activeElement)) document.activeElement.blur(); // sinon les raccourcis clavier croient qu'on tape du texte
+  if (!nav && ov._from?.isConnected) ov._from.focus?.({ preventScroll: true });
+  if (film && !nav && history.state?.film) history.back(); // la fiche avait ajouté une étape à l'historique
 }
-function closeAll() { while (stack.length) closeOverlay(); }
+function closeAll() { while (stack.length) closeOverlay(undefined, true); }
 
 function toast(msg) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
@@ -348,24 +431,37 @@ const ROUTES = [
   [/^\/wishlist$/, () => renderCatalog('wish'), 'wishlist'],
   [/^\/prochainement$/, () => renderUpcoming(), 'upcoming'],
   [/^\/steelbooks$/, () => renderSteel(), 'steelbooks'],
-  [/^\/stats$/, () => renderStats(), 'stats'],
+  [/^\/stats(?:\/(\w+))?$/, t => renderStats(t), 'stats'],
   [/^\/bingo$/, () => renderBingoHub(), 'bingo'],
   [/^\/bingo\/(directors|sagas|actors|custom)$/, t => renderBingoList(t), 'bingo'],
   [/^\/bingo\/(directors|sagas|actors|custom)\/(.+)$/, (t, n) => renderBingoDetail(t, decodeURIComponent(n)), 'bingo'],
   [/^\/personne\/(.+)$/, n => renderPerson(decodeURIComponent(n)), ''],
   [/^\/reglages$/, () => renderSettings(), ''],
+  [/^\/liste\/([^/]*)\/(.+)$/, (t, ids) => renderShared(decodeURIComponent(t), ids), ''],
 ];
-let lastPath = null;
+/* Chaque étape de l'historique reçoit un numéro : « retour » retrouve la page là où tu l'avais laissée */
+history.scrollRestoration = 'manual';
+let lastPath = null, step = null;
+const yOf = {};
+const curPath = () => location.hash.replace(/^#/, '') || '/';
+addEventListener('scroll', () => { if (step && curPath() === lastPath && !document.body.classList.contains('noscroll')) yOf[step] = scrollY; }, { passive: true });
 function route() {
   clearInterval(S.heroTimer);
-  const path = location.hash.replace(/^#/, '') || '/';
+  const path = curPath();
+  document.body.classList.toggle('guest', /^\/liste\//.test(path));
+  document.title = 'Cinémathèque — Ma collection';
   if (!S.movies.length && !/^\/reglages/.test(path)) { setNav(''); renderWelcome(); return; }
   for (const [re, fn, nav] of ROUTES) {
     const mm = path.match(re);
     if (mm) {
       setNav(nav); document.body.dataset.page = nav || 'other'; fn(...mm.slice(1));
-      if (path !== lastPath) window.scrollTo({ top: 0, behavior: 'instant' });
-      lastPath = path; return;
+      const known = history.state?.step;
+      if (!known) history.replaceState({ ...history.state, step: Date.now() + Math.random() }, '');
+      if (path !== lastPath || history.state.step !== step) {
+        const top = known && yOf[known] || 0, jump = () => window.scrollTo({ top, behavior: 'instant' });
+        jump(); if (top) requestAnimationFrame(() => requestAnimationFrame(jump)); // les cartes ont pris leur vraie hauteur
+      }
+      lastPath = path; step = history.state.step; return;
     }
   }
   location.hash = '#/';
@@ -378,8 +474,18 @@ function setNav(r) {
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
 window.addEventListener('hashchange', () => {
   closeAll();
-  if (document.startViewTransition && !calmMotion.matches && S.movies.length) document.startViewTransition(() => route());
-  else route();
+  const go = () => { route(); const k = history.state?.film; if (k) openFilm(k, lastCtx.includes(k) ? lastCtx : [k], true); };
+  if (document.startViewTransition && !calmMotion.matches && S.movies.length) document.startViewTransition(go);
+  else go();
+});
+/* Bouton / geste « retour » pendant qu'une fiche est ouverte : il ferme la fiche au lieu de quitter la page */
+window.addEventListener('popstate', e => {
+  if (curPath() !== lastPath) return; // changement de page : géré par hashchange
+  const k = e.state?.film, top = stack[stack.length - 1];
+  if (k) { if (!filmOv) openFilm(k, lastCtx.includes(k) ? lastCtx : [k], true); return; }
+  if (!filmOv) return;
+  if (top !== filmOv) { closeOverlay(top, true); history.pushState({ film: filmOv._key, step }, ''); return; }
+  closeOverlay(filmOv, true);
 });
 
 function updateCounts() {
@@ -391,17 +497,27 @@ function updateCounts() {
 
 function renderNotice() {
   const n = $('#notice');
-  if (S.source === 'local' && S.unexported) {
-    n.innerHTML = `<div class="notice"><div class="wrap"><span>✏️ <b>Modifications enregistrées dans ce navigateur</b> — exporte <code>movies.json</code> et remplace celui du dossier <code>data/</code> pour les garder pour de bon.</span>
-    <button class="btn sm primary" id="nExport">${ICON.dl} Exporter movies.json</button></div></div>`;
-    $('#nExport').onclick = exportCollection;
-  } else n.innerHTML = '';
+  if (S.source !== 'local' || !S.unexported) { n.innerHTML = ''; return; }
+  const c = S.clash;
+  if (c) {
+    const d = [c.add && plural(c.add, 'ajouté'), c.mod && plural(c.mod, 'modifié'), c.del && plural(c.del, 'supprimé')].filter(Boolean).join(', ') || 'ordre différent';
+    n.innerHTML = `<div class="notice"><div class="wrap"><span>✏️ <b>Ce navigateur garde une version différente de movies.json</b> (${d}). Laquelle veux-tu garder ?</span>
+      <span class="n-acts"><button class="btn sm primary" id="nKeep">Garder celle du site</button><button class="btn sm" id="nFile">Reprendre le fichier</button></span></div></div>`;
+    $('#nKeep').onclick = () => { [...c.file, ...S.raw].forEach(touch); if (S.canSave) persist(); else { persist(); exportCollection(); } };
+    $('#nFile').onclick = () => { if (!confirm('Abandonner les modifications gardées dans ce navigateur ?')) return; localStorage.removeItem(LS.col); location.reload(); };
+    return;
+  }
+  n.innerHTML = `<div class="notice"><div class="wrap"><span>✏️ <b>Modifications gardées dans ce navigateur</b> — ${S.canSave ? 'elles ne sont pas encore dans <code>movies.json</code>.' : 'elles ne sont <b>pas</b> dans <code>movies.json</code>. Pour écrire dans le fichier, ouvre le site sur le Mac avec « Lancer le site ». Sinon, exporte <code>movies.json</code> et remplace celui du dossier <code>data/</code>, sauf si tu l\'as modifié entre-temps.'}</span>
+    <button class="btn sm primary" id="nExport">${S.canSave ? 'Réessayer' : ICON.dl + ' Exporter movies.json'}</button></div></div>`;
+  $('#nExport').onclick = S.canSave ? () => persist() : exportCollection;
 }
 
 /* ==========================================================
    ACCUEIL
    ========================================================== */
-const PRIORITY = ['Top 10', 'Récompensés aux Oscars', 'Blockbusters', 'Classiques', 'Science-fiction', "Films d'action", 'Films français', 'Animation'];
+/* Ordre des catégories : tiré au sort à chaque visite de l'accueil, mais conservé quand on y revient avec
+   « retour » ou quand la page se redessine derrière une fiche (sinon tout bougerait sous les yeux) */
+let homeOrder = [];
 function renderHome() {
   rowId = 0;
   const owned = list('owned');
@@ -424,7 +540,9 @@ function renderHome() {
   if (unseen.length) rows.push(rowHTML('Pas encore vus', unseen, 'land', { sub: `${nUnseen} à découvrir` }));
   const catMap = {};
   owned.forEach(m => m.cats.forEach(c => (catMap[c] ||= []).push(m)));
-  const cats = [...PRIORITY.filter(c => c !== 'Top 10' && catMap[c]), ...Object.keys(catMap).filter(c => !PRIORITY.includes(c)).sort((a, b) => catMap[b].length - catMap[a].length)];
+  const all = Object.keys(catMap).filter(c => c !== 'Top 10'); // le Top 10 a déjà sa rangée en haut
+  if (!history.state?.step) homeOrder = [];
+  const cats = homeOrder = [...homeOrder.filter(c => all.includes(c)), ...shuffle(all.filter(c => !homeOrder.includes(c)))];
   // Réalisateurs à l'honneur
   const dirCount = {};
   owned.forEach(m => m.directors.forEach(d => dirCount[d] = (dirCount[d] || 0) + 1));
@@ -442,7 +560,6 @@ function renderHome() {
     <div class="rows wrap"><div class="spots" id="spots">${spotsHTML(soon, owned)}</div>${rows.join('')}</div>`;
   initRows(view);
   bindSpots(owned);
-  countUp(view);
   if (!heroes.length) return;
   let cur = 0;
   const show = i => {
@@ -451,7 +568,7 @@ function renderHome() {
     $$('.hero-slide', view).forEach((s, j) => s.classList.toggle('on', j === cur));
     $$('.hero-dots button', view).forEach((s, j) => s.classList.toggle('on', j === cur));
     $('#heroInfo').innerHTML = `<div class="hero-kicker">${m.steel ? 'Steelbook' : 'Édition'} ${m.fmt || ''} · Dans ma collection${m.added ? ` depuis ${MONTHS[+m.added.slice(5, 7) - 1]} ${m.added.slice(0, 4)}` : ''}</div>
-      <h1 class="hero-title">${esc(m.title)}</h1>
+      <h1 class="hero-title${m.title.length > 26 ? ' long' : ''}">${esc(m.title)}</h1>
       <div class="hero-meta">${m.rating ? `<span class="rating">★ ${m.rating}</span>` : ''}${m.year ? `<span>${m.year}</span>` : ''}${m.runtime ? `<span>${fmtRt(m.runtime)}</span>` : ''}<span>${esc(m.genres.slice(0, 3).join(' · '))}</span>${m.hdr ? `<span class="pill">${m.hdr}</span>` : ''}${isSeen(m) ? '<span class="pill green">Vu</span>' : ''}</div>
       <p class="hero-overview">${esc(m.overview)}</p>
       <div class="hero-actions"><button class="btn light" data-k="${esc(m.key)}">${ICON.info} Voir la fiche</button><button class="btn glass" id="heroRandom">${ICON.dice} Que regarder ce soir ?</button></div>`;
@@ -467,35 +584,9 @@ function renderHome() {
   hero.addEventListener('touchend', e => { if (tx == null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) show(cur + (d < 0 ? 1 : -1)); tx = null; });
 }
 
-/* Bandeau de chiffres clés sous l'affiche */
-function homeStats(owned) {
-  const hours = Math.round(sum(owned, m => m.runtime) / 60);
-  const worth = Math.round(sum(owned, m => m.value));
-  const seen = owned.filter(isSeen).length;
-  const bdone = typeof bingoAll === 'function' ? bingoAll().filter(s => s.done).length : 0;
-  const it = [
-    [owned.length, '', 'films', '#/collection'], [owned.filter(m => m.fmt === '4K').length, '', 'en 4K Ultra HD', '#/collection'],
-    [owned.filter(m => m.steel).length, '', 'steelbooks', '#/steelbooks'], [hours, ' h', 'de cinéma', '#/stats'],
-    [worth, ' €', 'de valeur estimée', '#/stats'], [seen, '', seen > 1 ? 'films vus' : 'film vu', '#/stats'], [bdone, '', bdone > 1 ? 'bingos complétés' : 'bingo complété', '#/bingo'],
-  ];
-  return `<div class="home-stats no-sb">${it.map(([v, u, l, h]) => `<a href="${h}"><b><span data-count="${v}">${v.toLocaleString('fr-FR')}</span>${u}</b><span>${l}</span></a>`).join('')}</div>`;
-}
-function countUp(root) {
-  if (calmMotion.matches) return;
-  const els = $$('[data-count]', root);
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return; io.unobserve(e.target);
-    const el = e.target, to = +el.dataset.count, t0 = performance.now();
-    const step = t => { const k = Math.min(1, (t - t0) / 1100), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = v.toLocaleString('fr-FR'); if (k < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  }), { threshold: .4 });
-  els.forEach(el => { el.textContent = '0'; io.observe(el); });
-}
-
-/* Trois tuiles « à la une » : prochaine arrivée, prochain achat conseillé, idée pour ce soir */
+/* Trois tuiles « à la une » : prochaine arrivée, bingo presque fini, idée pour ce soir */
 function spotsHTML(soon, owned, tonight) {
   const next = soon[0];
-  const pick = typeof wishRanking === 'function' ? wishRanking()[0] : null;
   tonight ||= shuffle(owned.filter(m => !isSeen(m) && m.land))[0] || shuffle(owned.filter(m => m.land))[0];
   const tile = (m, cls, kick, big, title, sub, extra = '') => m ? `<div class="spot ${cls}" data-k="${esc(m.key)}"><div class="bg">${img(landSrc(m), '')}</div>
     <div class="in"><div class="kick">${kick}</div>${big ? `<div class="big">${big}</div>` : ''}<div class="t">${esc(title)}</div><div class="s">${sub}</div>${extra}</div></div>` : '';
@@ -503,10 +594,21 @@ function spotsHTML(soon, owned, tonight) {
   return [
     tile(next, 'arrive', '📦 Prochaine arrivée', n <= 0 ? 'Aujourd’hui' : n === 1 ? 'Demain' : `J-${n}`, next?.title || '', next ? [fmtDate(next.added), next.fmt, next.steel && 'Steelbook'].filter(Boolean).join(' · ') : '',
       soon.length > 1 ? `<a class="more" href="#/prochainement">+ ${soon.length - 1} autre${soon.length > 2 ? 's' : ''} en route ›</a>` : ''),
-    pick ? tile(pick.m, 'buy', '🎯 Prochain achat conseillé', '', pick.m.title, pick.why.slice(0, 3).map(r => `<span class="why">${r}</span>`).join(''), '<a class="more" href="#/wishlist">Voir ma wishlist ›</a>') : '',
+    bingoSpot(),
     tile(tonight, 'tonight', '🍿 Idée pour ce soir', '', tonight?.title || '', tonight ? [tonight.year, fmtRt(tonight.runtime), tonight.genres[0], isSeen(tonight) ? 'déjà vu' : 'jamais vu'].filter(Boolean).join(' · ') : '',
       `<div class="acts"><button class="btn sm glass" id="spotAgain">${ICON.dice} Autre idée</button></div>`),
   ].join('');
+}
+let spotBingo = null; // gardé tant qu'on reste sur l'accueil (« Autre idée » ne change que la 3e tuile)
+function bingoSpot() {
+  const near = bingoAll().filter(s => !s.done && s.owned && s.left <= 2);
+  if (!near.some(s => bid(s.type, s.name) === spotBingo)) { const s = shuffle(near).sort((a, b) => a.left - b.left)[0]; spotBingo = s ? bid(s.type, s.name) : null; }
+  const s = spotBingo && bingoFind(spotBingo);
+  if (!s) return '';
+  const bg = shuffle(s.cells.filter(c => c.own?.land))[0]?.own;
+  return `<a class="spot buy" href="${bhref(s.type, s.name)}"><div class="bg">${bg ? img(landSrc(bg), '') : ''}</div>
+    <div class="in"><div class="kick">🎯 Bingo presque fini</div><div class="t">${esc(s.name)}</div><div class="s">${s.owned} films sur ${s.total}</div>
+    <div class="s"><span class="why">Manque : ${s.cells.filter(c => !c.own).map(c => esc(c.title)).join(' · ')}</span></div></div></a>`;
 }
 function bindSpots(owned) {
   const again = $('#spotAgain');
@@ -524,10 +626,34 @@ function countdown(d) { const n = daysUntil(d); return n <= 0 ? "aujourd'hui" : 
 /* ==========================================================
    CATALOGUE (Collection & Wishlist)
    ========================================================== */
-const DEF_F = { q: '', genre: '', country: '', pub: '', decade: '', fmt: '', ed: '', seen: '', dur: '', hdr: '', audio: '', prio: '', min: 0, sort: 'title', dir: 'asc', view: 'grid', group: '', open: false };
-const SORTS = { title: 'Titre', added: "Date d'ajout", year: 'Année', rating: 'Note', mine: 'Ma note', runtime: 'Durée', price: "Prix d'achat", value: 'Valeur estimée', gain: 'Plus-value', score: 'Achat conseillé', prio: 'Priorité' };
-const GROUPS = { '': 'Sans regroupement', director: 'Par réalisateur', genre: 'Par genre', decade: 'Par décennie', year: 'Par année', country: 'Par pays', fmt: 'Par format', ed: 'Par édition', pub: 'Par éditeur' };
-const fOf = scope => (S.ui.filters[scope] = { ...DEF_F, ...(S.ui.filters[scope] || {}) });
+/* Filtres : plusieurs choix possibles par famille. Dans une famille, « ou » (4K ou Blu-ray) ;
+   sauf les genres, qui se cumulent (Horreur + Comédie = les films qui sont les deux). */
+const FACETS = {
+  fmt: { t: 'Format', get: m => [m.fmt], lab: v => v === '4K' ? '4K UHD' : v },
+  ed: { t: 'Édition', get: m => [m.ed] },
+  seen: { t: 'Visionnage', own: true, get: m => [isSeen(m) ? 'yes' : 'no'], lab: v => v === 'yes' ? 'Vus' : 'Pas encore vus' },
+  dur: { t: 'Durée', get: m => [!m.runtime ? '' : m.runtime < 105 ? 's' : m.runtime <= 140 ? 'm' : 'x'], lab: v => ({ s: '< 1h45', m: '1h45 – 2h20', x: '> 2h20' })[v], order: ['s', 'm', 'x'] },
+  decade: { t: 'Décennie', get: m => [m.decade], lab: v => `${v.slice(2)}s`, chip: v => `Années ${v}`, num: true },
+  hdr: { t: 'HDR', own: true, get: m => [m.hdr] },
+  audio: { t: 'Audio', own: true, get: m => [m.audio], max: 6 },
+  country: { t: 'Pays', get: m => [m.country], max: 6 },
+  genre: { t: 'Genres', sub: 'se cumulent', get: m => m.genres, all: true, max: 12, wide: true },
+  pub: { t: 'Éditeur', get: m => [m.publisher], max: 10, wide: true },
+};
+const FKEYS = Object.keys(FACETS);
+const fVals = (k, m) => FACETS[k].get(m).filter(Boolean).map(String);
+const fHit = (k, m, sel) => { if (!sel.length) return true; const v = fVals(k, m); return FACETS[k].all ? sel.every(x => v.includes(x)) : sel.some(x => v.includes(x)); };
+const DEF_F = { q: '', ...Object.fromEntries(FKEYS.map(k => [k, []])), min: 0, sort: 'title', dir: 'asc', view: 'grid', group: '', open: false };
+const SORTS = { title: 'Titre', added: "Date d'ajout", year: 'Année', rating: 'Note', mine: 'Ma note', runtime: 'Durée', price: "Prix d'achat", value: 'Valeur estimée', gain: 'Plus-value' };
+const GROUPS = { '': 'Sans regroupement', director: 'Par réalisateur', genre: 'Par genre', decade: 'Par décennie', year: 'Par année', country: 'Par pays', fmt: 'Par format', ed: 'Par édition', pub: 'Par éditeur', saga: 'Par saga' };
+function fOf(scope) {
+  const f = S.ui.filters[scope] = { ...DEF_F, ...(S.ui.filters[scope] || {}) };
+  FKEYS.forEach(k => { if (!Array.isArray(f[k])) f[k] = f[k] ? [String(f[k])] : []; }); // réglages d'avant les choix multiples
+  if (!SORTS[f.sort]) { f.sort = 'title'; f.dir = 'asc'; }
+  if (!(f.group in GROUPS)) f.group = '';
+  delete f.prio;
+  return f;
+}
 
 function searchMovies(q, arr) {
   const fq = fold(q).trim(); const toks = fq.split(/\s+/).filter(Boolean);
@@ -546,19 +672,12 @@ function searchMovies(q, arr) {
 }
 
 function applyFilters(arr, f) {
-  const durOk = m => !f.dur || (m.runtime && (f.dur === 's' ? m.runtime < 105 : f.dur === 'm' ? m.runtime >= 105 && m.runtime <= 140 : m.runtime > 140));
-  let r = arr.filter(m =>
-    (!f.genre || m.genres.includes(f.genre)) && (!f.country || m.country === f.country) && (!f.pub || m.publisher === f.pub) &&
-    (!f.decade || m.decade === +f.decade) && (!f.fmt || m.fmt === f.fmt) && (!f.ed || m.ed === f.ed) &&
-    (!f.seen || (f.seen === 'yes') === isSeen(m)) && durOk(m) && (!f.hdr || m.hdr === f.hdr) &&
-    (!f.audio || m.audio === f.audio) && (!f.min || (m.rating || 0) >= f.min) &&
-    (!f.prio || typeof wPrio !== 'function' || String(wPrio(m)) === String(f.prio)));
+  let r = arr.filter(m => (!f.min || (m.rating || 0) >= f.min) && FKEYS.every(k => fHit(k, m, f[k])));
   if (f.q) r = searchMovies(f.q, r);
   const dir = f.dir === 'asc' ? 1 : -1;
   const val = {
     title: m => m.ftitle, added: m => m.added, year: m => m.year || 0, rating: m => m.rating || 0, mine: m => myRating(m),
-    runtime: m => m.runtime || 0, price: m => m.price || 0, value: m => m.value || 0, gain: m => (m.value || 0) - (m.price || 0),
-    score: m => typeof wishScoreOf === 'function' ? wishScoreOf(m) : 0, prio: m => typeof wPrio === 'function' ? wPrio(m) : 0
+    runtime: m => m.runtime || 0, price: m => m.price || 0, value: m => m.value || 0, gain: m => (m.value || 0) - (m.price || 0)
   }[f.sort] || (m => m.ftitle);
   if (!(f.q && f.sort === 'title' && f.dir === 'asc')) r = [...r].sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : a.ftitle.localeCompare(b.ftitle)) * dir; });
   return r;
@@ -571,12 +690,11 @@ function renderCatalog(scope) {
   view.innerHTML = `<div class="page wrap">
     <div class="page-head"><div><h1 class="page-title">${isWish ? 'Wishlist' : 'Ma collection'}</h1>
       <div class="page-sub">${isWish ? `${plural(base.length, 'film')} convoité${base.length > 1 ? 's' : ''} · ${base.filter(m => m.steel).length} en steelbook` : `${plural(base.length, 'film')} · ${base.filter(m => m.fmt === '4K').length} en 4K · ${base.filter(m => isSeen(m)).length} vus`}</div></div>
-      <div style="display:flex;gap:8px"><button class="btn" id="catRandom">${ICON.dice} Au hasard</button><button class="btn primary" id="catAdd">+ Ajouter</button></div></div>
-    ${isWish ? '<div id="wDash"></div>' : ''}
+      <div class="head-acts">${isWish ? `<button class="btn" id="catShare">${ICON.gift}<span class="lg">Liste de cadeaux</span><span class="xs">Cadeaux</span></button>` : ''}<button class="btn" id="catRandom">${ICON.dice} Au hasard</button><button class="btn primary" id="catAdd">+ Ajouter</button></div></div>
     <div class="toolbar">
       <div class="field">${ICON.search}<input class="input" id="q" type="search" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Titre, réalisateur, acteur, genre…" value="${esc(f.q)}" autocomplete="off"></div>
       <button class="btn" id="fToggle">${ICON.filter} Filtres <span id="fCount"></span></button>
-      <select class="select" id="sort">${Object.entries(SORTS).filter(([k]) => isWish ? !['price', 'value', 'gain', 'mine'].includes(k) : !['score', 'prio'].includes(k)).map(([k, v]) => `<option value="${k}"${f.sort === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
+      <select class="select" id="sort">${Object.entries(SORTS).filter(([k]) => !isWish || !['price', 'value', 'gain', 'mine'].includes(k)).map(([k, v]) => `<option value="${k}"${f.sort === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
       <button class="icon-btn" id="dir" title="Inverser l'ordre" style="border-radius:12px;width:42px;height:42px">${f.dir === 'asc' ? '↑' : '↓'}</button>
       <select class="select" id="group">${Object.entries(GROUPS).map(([k, v]) => `<option value="${k}"${f.group === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
       <div class="seg"><button data-v="grid" class="${f.view === 'grid' ? 'on' : ''}" title="Grille">${ICON.grid}</button><button data-v="list" class="${f.view === 'list' ? 'on' : ''}" title="Liste">${ICON.list}</button></div>
@@ -584,75 +702,75 @@ function renderCatalog(scope) {
     <div id="fPanel"></div><div class="active-filters" id="fActive"></div><div id="results"></div></div>`;
 
   const upd = () => { saveUI(); renderPanel(); renderResults(); };
+  const more = new Set(); // familles dépliées (« + 12 autres »)
   const renderPanel = () => {
-    const opts = (k, fn) => uniq(base.flatMap(fn).filter(Boolean)).sort((a, b) => String(a).localeCompare(String(b), 'fr'));
-    const chips = (k, items) => `<div class="chips">${items.map(([v, l]) => `<button class="chip${String(f[k]) === String(v) ? ' on' : ''}" data-f="${k}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
-    const sel = (k, items, all = 'Tous') => `<select class="select" style="width:100%" data-fs="${k}"><option value="">${all}</option>${items.map(v => `<option${f[k] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
-    $('#fPanel').innerHTML = f.open ? `<div class="filters">
-      ${isWish ? `<div class="fgroup"><label class="fl">Priorité</label>${chips('prio', [['3', '🔥 Indispensable'], ['2', '👍 Envie'], ['1', '💤 Un jour'], ['0', 'Sans priorité']])}</div>` : ''}
-      <div class="fgroup"><label class="fl">Format</label>${chips('fmt', [['4K', '4K UHD'], ['Blu-ray', 'Blu-ray']])}</div>
-      <div class="fgroup"><label class="fl">Édition</label>${chips('ed', [['Steelbook', 'Steelbook'], ['Amaray', 'Amaray']])}</div>
-      ${isWish ? '' : `<div class="fgroup"><label class="fl">Visionnage</label>${chips('seen', [['yes', 'Vus'], ['no', 'Pas encore vus']])}</div>`}
-      <div class="fgroup"><label class="fl">Durée</label>${chips('dur', [['s', '< 1h45'], ['m', '1h45 – 2h20'], ['l', '> 2h20']])}</div>
-      <div class="fgroup"><label class="fl">Décennie</label>${chips('decade', opts('decade', m => [m.decade]).map(d => [d, `${String(d).slice(2)}s`]))}</div>
-      <div class="fgroup"><label class="fl">Genre</label>${sel('genre', opts('genre', m => m.genres))}</div>
-      <div class="fgroup"><label class="fl">Pays</label>${sel('country', opts('country', m => [m.country]))}</div>
-      ${opts('pub', m => [m.publisher]).length ? `<div class="fgroup"><label class="fl">Éditeur</label>${sel('pub', opts('pub', m => [m.publisher]))}</div>` : ''}
-      ${isWish ? '' : `<div class="fgroup"><label class="fl">HDR</label>${chips('hdr', opts('hdr', m => [m.hdr]).map(v => [v, v]))}</div>
-      <div class="fgroup"><label class="fl">Audio</label>${sel('audio', opts('audio', m => [m.audio]))}</div>`}
-      <div class="fgroup"><label class="fl">Note minimale : <span style="color:var(--gold)" id="minV">${f.min ? '★ ' + f.min : 'toutes'}</span></label><input type="range" class="range" min="0" max="9" step="0.5" value="${f.min}" id="minR"></div>
-    </div>` : '';
-    $$('[data-f]', $('#fPanel')).forEach(b => b.onclick = () => { const k = b.dataset.f, v = b.dataset.v; f[k] = String(f[k]) === v ? '' : (k === 'decade' ? +v : v); upd(); });
-    $$('[data-fs]', $('#fPanel')).forEach(s => s.onchange = () => { f[s.dataset.fs] = s.value; upd(); });
+    const box = $('#fPanel');
+    if (!f.open) { box.innerHTML = ''; return; }
+    const pool = (f.q ? searchMovies(f.q, base) : base).filter(m => !f.min || (m.rating || 0) >= f.min);
+    const facet = k => {
+      const F = FACETS[k], n = {};
+      // compteur = nombre de films si on ajoute ce choix aux autres filtres
+      pool.filter(m => FKEYS.every(o => (o === k && !F.all) || fHit(o, m, f[o]))).forEach(m => fVals(k, m).forEach(v => n[v] = (n[v] || 0) + 1));
+      let vals = uniq(base.flatMap(m => fVals(k, m)));
+      if (vals.length < 2 && !f[k].length) return '';
+      vals.sort(F.order ? (a, b) => F.order.indexOf(a) - F.order.indexOf(b) : F.num ? (a, b) => a - b : (a, b) => f[k].includes(b) - f[k].includes(a) || (n[b] || 0) - (n[a] || 0) || a.localeCompare(b, 'fr'));
+      const max = more.has(k) ? 99 : F.max || 99, rest = vals.length - max;
+      return `<div class="fgroup${F.wide ? ' wide' : ''}"><div class="fl">${F.t}${F.sub ? ` <span>· ${F.sub}</span>` : ''}</div><div class="chips">${vals.slice(0, max).map(v => { const on = f[k].includes(v); return `<button class="chip${on ? ' on' : ''}" data-f="${k}" data-v="${esc(v)}" aria-pressed="${on}"${!n[v] && !on ? ' disabled' : ''}>${esc(F.lab ? F.lab(v) : v)} <span class="n">${n[v] || 0}</span></button>`; }).join('')}${rest > 0 ? `<button class="chip more" data-more="${k}">+ ${rest} autre${rest > 1 ? 's' : ''}</button>` : ''}</div></div>`;
+    };
+    box.innerHTML = `<div class="filters">${FKEYS.filter(k => !(isWish && FACETS[k].own)).map(facet).join('')}
+      <div class="fgroup"><label class="fl" for="minR">Note minimale : <span style="color:var(--gold)" id="minV">${f.min ? '★ ' + f.min : 'toutes'}</span></label><input type="range" class="range" min="0" max="9" step="0.5" value="${f.min}" id="minR"></div></div>`;
+    $$('[data-f]', box).forEach(b => b.onclick = () => { const k = b.dataset.f, v = b.dataset.v; f[k] = f[k].includes(v) ? f[k].filter(x => x !== v) : [...f[k], v]; upd(); });
+    $$('[data-more]', box).forEach(b => b.onclick = () => { more.add(b.dataset.more); renderPanel(); });
     const mr = $('#minR');
-    if (mr) { mr.oninput = () => { $('#minV').textContent = +mr.value ? '★ ' + mr.value : 'toutes'; }; mr.onchange = () => { f.min = +mr.value; upd(); }; }
+    mr.oninput = () => { $('#minV').textContent = +mr.value ? '★ ' + mr.value : 'toutes'; }; mr.onchange = () => { f.min = +mr.value; upd(); };
   };
-  const LABELS = { fmt: v => v, ed: v => v, seen: v => v === 'yes' ? 'Vus' : 'Pas vus', dur: v => ({ s: '< 1h45', m: '1h45–2h20', l: '> 2h20' })[v], decade: v => `Années ${String(v).slice(2)}`, genre: v => v, country: v => v, pub: v => v, hdr: v => v, audio: v => v, min: v => `★ ≥ ${v}`, prio: v => ({ 3: '🔥 Indispensable', 2: '👍 Envie', 1: '💤 Un jour', 0: 'Sans priorité' })[v] };
   const renderResults = () => {
     const res = applyFilters(base, f);
-    const act = Object.keys(LABELS).filter(k => f[k]);
+    const act = [...FKEYS.flatMap(k => f[k].map(v => [k, v, (FACETS[k].chip || FACETS[k].lab || String)(v)])), ...(f.min ? [['min', '', `★ ≥ ${f.min}`]] : [])];
     $('#fCount').innerHTML = act.length ? `<span class="badge-count">${act.length}</span>` : '';
     $('#fToggle').classList.toggle('on', f.open);
-    $('#fActive').innerHTML = `<span class="result-count">${plural(res.length, 'résultat')}</span>` + act.map(k => `<button class="chip on" data-rm="${k}">${esc(LABELS[k](f[k]))} <span class="x">✕</span></button>`).join('') +
+    $('#fToggle').setAttribute('aria-expanded', f.open);
+    $('#fActive').innerHTML = `<span class="result-count">${plural(res.length, 'résultat')}</span>` + act.map(([k, v, l]) => `<button class="chip on" data-rm="${k}" data-v="${esc(v)}" aria-label="Retirer ${esc(l)}">${esc(l)} <span class="x">✕</span></button>`).join('') +
       (act.length || f.q ? '<button class="chip" id="fReset">Tout effacer</button>' : '');
-    $$('[data-rm]').forEach(b => b.onclick = () => { f[b.dataset.rm] = DEF_F[b.dataset.rm]; upd(); });
+    $$('[data-rm]').forEach(b => b.onclick = () => { const k = b.dataset.rm; f[k] = k === 'min' ? 0 : f[k].filter(x => x !== b.dataset.v); upd(); });
     const rr = $('#fReset'); if (rr) rr.onclick = () => { Object.assign(f, { ...DEF_F, sort: f.sort, dir: f.dir, view: f.view, group: f.group, open: f.open }); $('#q').value = ''; upd(); };
     const out = $('#results');
     if (!res.length) { out.innerHTML = `<div class="empty"><div class="big">🎞️</div><h3>Aucun film ne correspond</h3><p>Essaie d'enlever un filtre ou de changer ta recherche.</p></div>`; return; }
     out.innerHTML = f.group ? groupHTML(res, f, scope) : (f.view === 'list' ? tableHTML(res, scope, f) : `<div class="pgrid" data-ctx>${res.map(m => pcard(m)).join('')}</div>`);
     $$('th[data-s]', out).forEach(th => th.onclick = () => { const s = th.dataset.s; if (f.sort === s) f.dir = f.dir === 'asc' ? 'desc' : 'asc'; else { f.sort = s; f.dir = s === 'title' ? 'asc' : 'desc'; } $('#sort').value = f.sort; $('#dir').textContent = f.dir === 'asc' ? '↑' : '↓'; upd(); });
   };
-  $('#q').addEventListener('input', debounce(e => { f.q = e.target.value; saveUI(); renderResults(); }, 120));
+  $('#q').addEventListener('input', debounce(e => { f.q = e.target.value; saveUI(); renderPanel(); renderResults(); }, 120));
   $('#fToggle').onclick = () => { f.open = !f.open; upd(); };
   $('#sort').onchange = e => { f.sort = e.target.value; f.dir = ['title'].includes(f.sort) ? 'asc' : 'desc'; $('#dir').textContent = f.dir === 'asc' ? '↑' : '↓'; upd(); };
   $('#dir').onclick = () => { f.dir = f.dir === 'asc' ? 'desc' : 'asc'; $('#dir').textContent = f.dir === 'asc' ? '↑' : '↓'; upd(); };
   $('#group').onchange = e => { f.group = e.target.value; upd(); };
   $$('.seg button', view).forEach(b => b.onclick = () => { f.view = b.dataset.v; $$('.seg button', view).forEach(x => x.classList.toggle('on', x === b)); upd(); });
   $('#catAdd').onclick = () => openEditor(null, isWish ? { wish: true } : {});
+  if (isWish) $('#catShare').onclick = openShare;
   $('#catRandom').onclick = () => { const r = applyFilters(base, f); if (r.length) openFilm(r[Math.random() * r.length | 0].key, r.map(m => m.key)); };
   if (!$('#sort').value) { f.sort = 'title'; f.dir = 'asc'; $('#sort').value = 'title'; }
-  if (isWish && typeof renderWishDash === 'function') renderWishDash();
   renderPanel(); renderResults();
 }
 
 function groupHTML(res, f, scope) {
   const g = {};
-  const keyOf = { director: m => m.directors.length ? m.directors : ['Inconnu'], genre: m => m.genres.length ? m.genres : ['Non classé'], decade: m => [m.decade ? `Années ${m.decade}` : 'Inconnue'], year: m => [String(m.year || 'Inconnue')], country: m => [m.country || 'Inconnu'], fmt: m => [m.fmt || 'Autre'], ed: m => [m.ed || 'Standard'], pub: m => [m.publisher || 'Non précisé'] }[f.group];
+  const keyOf = { director: m => m.directors.length ? m.directors : ['Inconnu'], genre: m => m.genres.length ? m.genres : ['Non classé'], decade: m => [m.decade ? `Années ${m.decade}` : 'Inconnue'], year: m => [String(m.year || 'Inconnue')], country: m => [m.country || 'Inconnu'], fmt: m => [m.fmt || 'Autre'], ed: m => [m.ed || 'Standard'], pub: m => [m.publisher || 'Non précisé'], saga: m => sagasOf(m).length ? sagasOf(m) : ['Hors saga'] }[f.group];
   res.forEach(m => keyOf(m).forEach(k => (g[k] ||= []).push(m)));
   let keys = Object.keys(g);
   if (['decade', 'year'].includes(f.group)) keys.sort((a, b) => b.localeCompare(a));
-  else if (['director', 'genre', 'country', 'pub'].includes(f.group)) keys.sort((a, b) => g[b].length - g[a].length || a.localeCompare(b, 'fr'));
+  else if (['director', 'genre', 'country', 'pub', 'saga'].includes(f.group)) keys.sort((a, b) => (a === 'Hors saga') - (b === 'Hors saga') || g[b].length - g[a].length || a.localeCompare(b, 'fr'));
   else keys.sort();
-  return keys.map(k => `<div class="group"><h2 class="group-title">${f.group === 'director' && k !== 'Inconnu' ? `<a href="#/personne/${encodeURIComponent(k)}">${esc(k)}</a>` : esc(k)} <small>${g[k].length}</small></h2>
+  if (f.group === 'saga') keys.forEach(k => k !== 'Hors saga' && g[k].sort((a, b) => (a.year || 0) - (b.year || 0)));
+  return keys.map(k => `<div class="group"><h2 class="group-title">${f.group === 'director' && k !== 'Inconnu' ? `<a href="#/personne/${encodeURIComponent(k)}">${esc(k)}</a>` : f.group === 'saga' && k !== 'Hors saga' ? `<a href="${bhref('sagas', k)}">${esc(k)}</a>` : esc(k)} <small>${g[k].length}</small></h2>
     ${f.view === 'list' ? tableHTML(g[k], scope, f) : `<div class="pgrid" data-ctx>${g[k].map(m => pcard(m)).join('')}</div>`}</div>`).join('');
 }
 function tableHTML(res, scope, f) {
   const own = scope !== 'wish';
   const th = (s, l, cls = '') => `<th data-s="${s}" class="${cls}">${l}${f.sort === s ? (f.dir === 'asc' ? ' ↑' : ' ↓') : ''}</th>`;
-  return `<div class="table-wrap"><table class="table"><thead><tr><th></th>${th('title', 'Titre')}${th('year', 'Année')}<th class="hide-sm">Réalisation</th>${th('runtime', 'Durée', 'hide-sm')}<th>Édition</th>${th('rating', 'Note')}${own ? th('mine', 'Ma note', 'hide-sm c') + th('price', 'Prix', 'hide-sm num') + th('value', 'Valeur', 'hide-sm num') + '<th class="c">Vu</th>' : th('prio', 'Priorité') + '<th class="hide-sm num">Prix estimé</th>'}</tr></thead>
-  <tbody data-ctx>${res.map(m => `<tr data-k="${esc(m.key)}"><td><div class="thumb">${img(posterSrc(m, SZ.thumb), m.title)}</div></td><td class="t">${esc(m.title)}</td><td>${m.year || ''}</td><td class="hide-sm muted">${esc(m.directors.join(', '))}</td><td class="hide-sm muted">${fmtRt(m.runtime)}</td>
+  return `<div class="table-wrap"><table class="table"><thead><tr><th></th>${th('title', 'Titre')}${th('year', 'Année')}<th class="hide-sm">Réalisation</th>${th('runtime', 'Durée', 'hide-sm')}<th>Édition</th>${th('rating', 'Note')}${own ? th('mine', 'Ma note', 'hide-sm c') + th('price', 'Prix', 'hide-sm num') + th('value', 'Valeur', 'hide-sm num') + '<th class="c">Vu</th>' : '<th class="hide-sm num">Prix estimé</th>'}</tr></thead>
+  <tbody data-ctx>${res.map(m => `<tr data-k="${esc(m.key)}" tabindex="0"><td><div class="thumb">${img(posterSrc(m, SZ.thumb), m.title)}</div></td><td class="t">${esc(m.title)}</td><td>${m.year || ''}</td><td class="hide-sm muted">${esc(m.directors.join(', '))}</td><td class="hide-sm muted">${fmtRt(m.runtime)}</td>
   <td class="ed"><div class="eds">${m.fmt ? `<span class="pill ${m.fmt === '4K' ? 'k4' : 'br'}">${m.fmt}</span>` : ''}${m.steel ? '<span class="pill steel">Steel</span>' : ''}</div></td><td class="rating">${m.rating ? '★ ' + m.rating : ''}</td>
-  ${own ? `<td class="hide-sm c" style="color:var(--gold)">${myRating(m) || ''}</td><td class="hide-sm num">${m.price != null ? money(m.price, 2) : ''}</td><td class="hide-sm num">${m.value != null ? money(m.value, 0) : ''}</td><td class="c">${isSeen(m) ? '<span style="color:var(--green)">●</span>' : '<span class="dim">○</span>'}</td>` : (typeof prioBtns === 'function' ? `<td>${prioBtns(m)}</td><td class="hide-sm muted num">${(p => (p.est ? '≈ ' : '🎯 ') + money(p.v))(wishPrice(m))}</td>` : '<td></td><td></td>')}</tr>`).join('')}</tbody></table></div>`;
+  ${own ? `<td class="hide-sm c" style="color:var(--gold)">${myRating(m) || ''}</td><td class="hide-sm num">${m.price != null ? money(m.price, 2) : ''}</td><td class="hide-sm num">${m.value != null ? money(m.value, 0) : ''}</td><td class="c">${isSeen(m) ? '<span style="color:var(--green)">●</span>' : '<span class="dim">○</span>'}</td>` : `<td class="hide-sm muted num">${(p => (p.est ? '≈ ' : '🎯 ') + money(p.v))(wishPrice(m))}</td>`}</tr>`).join('')}</tbody></table></div>`;
 }
 
 /* ==========================================================
@@ -665,8 +783,8 @@ function renderUpcoming() {
   const budget = sum(soon, m => m.price);
   view.innerHTML = `<div class="page wrap"><div class="page-head"><div><h1 class="page-title">Prochainement</h1>
     <div class="page-sub">${soon.length ? `${plural(soon.length, 'édition')} en précommande${budget ? ` · ${money(budget, 2)} à prévoir` : ''}` : 'Aucune précommande en cours.'}</div></div></div>
-    ${soon.length ? `<div class="timeline" data-ctx>${Object.entries(months).map(([k, arr]) => { const [y, mo] = k.split('-'); return `<div class="tl-month"><h3>${MONTHS[+mo - 1]} ${y}</h3><div class="up-grid">${arr.map(m => `
-      <div class="up-card" data-k="${esc(m.key)}"><div class="th skel">${img(posterSrc(m, SZ.mid), m.title)}</div><div style="min-width:0">
+    ${soon.length ? `<div class="timeline" data-ctx>${Object.entries(months).map(([k, arr]) => { const [y, mo] = k.split('-'); return `<div class="tl-month"><h3>${MONTHS[+mo - 1]} ${y}${sum(arr, m => m.price) ? ` <small>${plural(arr.length, 'édition')} · ${money(sum(arr, m => m.price), 2)}</small>` : ''}</h3><div class="up-grid">${arr.map(m => `
+      <div class="up-card" data-k="${esc(m.key)}" tabindex="0" role="button"><div class="th skel">${img(posterSrc(m, SZ.mid), m.title)}</div><div style="min-width:0">
         <div class="tt">${esc(m.title)}</div><div class="muted" style="font-size:13px">${fmtDate(m.added)}${m.year ? ' · ' + m.year : ''}</div>
         <div class="cd">${daysUntil(m.added)} <small>jour${daysUntil(m.added) > 1 ? 's' : ''}</small></div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">${m.fmt ? `<span class="pill ${m.fmt === '4K' ? 'k4' : 'br'}">${m.fmt}</span>` : ''}${m.steel ? '<span class="pill steel">Steelbook</span>' : ''}${m.price ? `<span class="pill">${money(m.price, 2)}</span>` : ''}</div>
@@ -690,7 +808,7 @@ function renderSteel() {
     <div class="steel-head"><div style="position:relative"><h1 class="page-title">Steelbooks</h1><div class="page-sub">Les boîtiers métal, côté face. ${val ? `Valeur estimée de la vitrine : <b style="color:#dfe6ee">${money(val)}</b>` : ''}</div></div>
       <div class="steel-stats">${[['all', 'Total'], ['owned', 'Possédés'], ['soon', 'À venir'], ['wish', 'Wishlist']].map(([k, l]) => `<button class="steel-stat${fl === k ? ' on' : ''}" data-sf="${k}"><b>${cnt[k]}</b><span>${l}</span></button>`).join('')}</div></div>
     ${groups.size ? `<div class="sgrid" data-ctx>${[...groups.values()].map(g => { const m = g[0]; const [c, l] = lab[m.status]; return `
-      <div class="scard" data-k="${esc(m.key)}"><div class="in"><div class="pp skel">${img([m.alt, tm(m.poster, 'w342'), m.poster, m.land], m.title, m.alt ? 'fit' : '')}</div>
+      <div class="scard" data-k="${esc(m.key)}" tabindex="0" role="button"><div class="in"><div class="pp skel">${img([editionSrc(m.alt), m.alt, tm(m.poster, 'w342'), m.poster, m.land], m.title, m.alt ? 'fit' : '')}</div>
       <div class="bt"><div class="t">${esc(g.map(x => x.title).join(' / '))}</div><span class="pill ${c}" style="align-self:flex-start">${l}</span>
       <div class="m"><span>${m.year || ''}${m.fmt ? ' · ' + m.fmt : ''}</span>${sum(g, x => x.value) ? `<span style="color:var(--green)">${money(sum(g, x => x.value))}</span>` : ''}</div></div></div></div>`; }).join('')}</div>`
       : '<div class="empty"><div class="big">🛡️</div><h3>Aucun steelbook ici</h3></div>'}</div>`;
@@ -702,13 +820,13 @@ function renderSteel() {
    ========================================================== */
 function counter(arr, fn) { const c = {}; arr.forEach(m => [].concat(fn(m)).filter(Boolean).forEach(v => c[v] = (c[v] || 0) + 1)); return Object.entries(c).sort((a, b) => b[1] - a[1]); }
 function leaders(entries, n = 6) {
-  return entries.slice(0, n).map(([k, v], i) => `<div class="leader" data-p="${esc(k)}"><span class="r g${i + 1}">${i + 1}</span><div class="av">${avatar(k)}</div><span class="nm">${esc(k)}</span><span class="ct">${v}</span></div>`).join('');
+  return entries.slice(0, n).map(([k, v], i) => `<div class="leader" data-p="${esc(k)}" tabindex="0" role="button"><span class="r g${i + 1}">${i + 1}</span><div class="av">${avatar(k)}</div><span class="nm">${esc(k)}</span><span class="ct">${v}</span></div>`).join('');
 }
 function record(label, m, val) { return m ? `<div class="record" data-k="${esc(m.key)}"><div class="th">${img(posterSrc(m, SZ.thumb), m.title)}</div><div style="min-width:0"><div class="k">${label}</div><div class="t">${esc(m.title)}</div><div class="v">${val}</div></div></div>` : ''; }
 
 function goCatalog(patch) {
   const f = fOf('owned');
-  Object.assign(f, { ...DEF_F, sort: f.sort, dir: f.dir, view: f.view, open: true }, patch);
+  Object.assign(f, { ...DEF_F, sort: f.sort, dir: f.dir, view: f.view, open: true }, Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, [String(v)]])));
   saveUI(); closeAll();
   if (location.hash === '#/collection') route(); else location.hash = '#/collection';
 }
@@ -741,12 +859,13 @@ function renderPerson(name) {
 /* ==========================================================
    FICHE FILM
    ========================================================== */
-let filmOv = null;
-function openFilm(key, ctx = []) {
+let filmOv = null, lastCtx = [];
+function openFilm(key, ctx = [], fromHistory = false) {
   const m = S.byKey.get(key); if (!m) return;
-  if (filmOv && stack.includes(filmOv)) { filmOv._ctx = ctx.length > 1 ? ctx : filmOv._ctx; fillFilm(filmOv, m); filmOv.scrollTop = 0; return; }
+  if (filmOv && stack.includes(filmOv)) { lastCtx = filmOv._ctx = ctx.length > 1 ? ctx : filmOv._ctx; fillFilm(filmOv, m); filmOv.scrollTop = 0; return; }
+  if (!fromHistory) history.pushState({ film: key, step }, ''); // même adresse : « retour » ferme la fiche
   filmOv = overlay(`<div class="sheet" role="dialog" aria-modal="true"></div>`, () => { filmOv = null; });
-  filmOv._ctx = ctx;
+  lastCtx = filmOv._ctx = ctx;
   fillFilm(filmOv, m);
   let sx = null, sy = 0;
   filmOv.addEventListener('touchstart', e => { if (e.touches.length === 1 && !e.target.closest('.scroller,input,textarea')) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } else sx = null; }, { passive: true });
@@ -776,6 +895,7 @@ function shopLinks(m) {
 }
 function fillFilm(ov, m) {
   ov._key = m.key;
+  if (history.state?.film) history.replaceState({ ...history.state, film: m.key }, '');
   const ctx = ov._ctx || [];
   const pos = ctx.indexOf(m.key);
   const sim = similar(m);
@@ -793,7 +913,7 @@ function fillFilm(ov, m) {
       <div class="m-poster"><div class="pp skel" id="mPoster">${img(posterSrc(m), m.title)}</div>${m.alt && m.poster ? `<div class="flip-btn"><button class="icon-btn" id="mFlip" title="Voir l'édition / l'affiche">${ICON.flip}</button></div>` : ''}</div>
       <div class="m-info">
         <h2 class="m-title">${esc(m.title)}</h2>
-        <div class="m-meta">${[m.year, fmtRt(m.runtime), m.rating && `<span class="rating">★ ${m.rating}</span>`, esc(m.country)].filter(Boolean).join('<span class="sep"></span>')}</div>
+        <div class="m-meta">${[m.year, fmtRt(m.runtime), m.rating && `★ ${m.rating}`, esc(m.country)].map((x, i) => x ? `<span${i === 2 ? ' class="rating"' : ''}>${x}</span>` : '').join('')}</div>
         <div class="m-pills">${statusPill}${m.fmt ? `<span class="pill ${m.fmt === '4K' ? 'k4' : 'br'}">${m.fmt === '4K' ? '4K UHD' : 'Blu-ray'}</span>` : ''}${m.steel ? '<span class="pill steel">Steelbook</span>' : ''}${m.imax ? '<span class="pill">IMAX</span>' : ''}${m.publisher ? `<span class="pill" role="button" tabindex="0" data-pub="${esc(m.publisher)}" title="Voir tous les films de cet éditeur" style="cursor:pointer">${esc(m.publisher)}</span>` : ''}${m.hdr ? `<span class="pill">${m.hdr}</span>` : ''}${m.audio ? `<span class="pill">${esc(m.audio)}</span>` : ''}</div>
         ${m.wish && typeof wishSheetHTML === 'function' ? wishSheetHTML(m) : ''}
         <div class="m-actions">
@@ -828,7 +948,7 @@ function fillFilm(ov, m) {
   $$('[data-genre]', ov).forEach(b => b.onclick = () => goCatalog({ genre: b.dataset.genre }));
   $$('[data-pub]', ov).forEach(b => b.onclick = () => goCatalog({ pub: b.dataset.pub }));
   let alt = false;
-  q('#mFlip') && (q('#mFlip').onclick = () => { alt = !alt; const pp = q('#mPoster'); pp.style.transition = 'transform .25s'; pp.style.transform = 'rotateY(90deg)'; setTimeout(() => { pp.innerHTML = img(alt ? [m.alt] : posterSrc(m), m.title, alt ? 'fit' : ''); pp.style.transform = ''; }, 200); });
+  q('#mFlip') && (q('#mFlip').onclick = () => { alt = !alt; const pp = q('#mPoster'); pp.style.transition = 'transform .25s'; pp.style.transform = 'rotateY(90deg)'; setTimeout(() => { pp.innerHTML = img(alt ? [editionSrc(m.alt), m.alt] : posterSrc(m), m.title, alt ? 'fit' : ''); pp.style.transform = ''; }, 200); });
   q('#mSeen') && (q('#mSeen').onclick = () => { if (isSeen(m)) delete S.user.seen[m.key]; else S.user.seen[m.key] = 1; saveUser(); fillFilm(ov, m); refreshBehind(); toast(isSeen(m) ? `« ${m.title} » marqué comme vu` : 'Retiré des films vus'); });
   const stars = q('#mStars');
   if (stars) {
@@ -867,7 +987,8 @@ function openEditor(m, opt = {}) {
   const ov = overlay(`<div class="editor">
     <div class="editor-h"><h2>${m ? (opt.bought ? '🎉 Bienvenue dans la collection' : 'Modifier « ' + esc(m.title) + ' »') : 'Ajouter un film'}</h2><button class="icon-btn" data-close>${ICON.x}</button></div>
     <form class="editor-b form-grid" id="edForm" autocomplete="off">
-      <div class="c3"><label>Titre *</label><input class="input" name="title" required value="${v(r.title)}"></div>
+      <div class="c6 autofill" id="edAuto"></div>
+      <div class="c3"><label>Titre *</label><input class="input" name="title" required value="${v(r.title)}"><div class="dupe" id="edDupe"></div></div>
       <div class="c1"><label>Année</label><input class="input" name="year" type="number" value="${v(r.year)}"></div>
       <div class="c1"><label>Durée (min)</label><input class="input" name="runtime" type="number" value="${v(r.runtime)}"></div>
       <div class="c1"><label>Note /10</label><input class="input" name="rating" type="number" step="0.1" min="0" max="10" value="${v(r.rating)}"></div>
@@ -913,6 +1034,14 @@ function openEditor(m, opt = {}) {
   const pv = () => { [['poster', 'pv1'], ['netflixPoster', 'pv2'], ['altPoster', 'pv3']].forEach(([n, id]) => { const u = form.elements[n].value.trim(); $('#' + id, ov).innerHTML = u ? img([u], '?') : ''; }); };
   ['poster', 'netflixPoster', 'altPoster'].forEach(n => form.elements[n].addEventListener('change', pv)); pv();
   if (opt.bought) setTimeout(() => form.elements.price.focus(), 300);
+  const dupe = () => {
+    const k = tkey(form.elements.title.value), y = +form.elements.year.value || 0;
+    const d = k ? S.movies.filter(x => x !== m && tkey(x.title) === k && (!y || !x.year || Math.abs(x.year - y) <= 1)) : [];
+    $('#edDupe', ov).textContent = d.length ? `⚠️ Déjà dans ${{ owned: 'ta collection', soon: 'tes précommandes', wish: 'ta wishlist' }[d[0].status]} : ${[d[0].title, d[0].year, d[0].fmt, d[0].ed].filter(Boolean).join(' · ')}` : '';
+  };
+  ['title', 'year'].forEach(n => form.elements[n].addEventListener('input', debounce(dupe, 200)));
+  bindAutofill($('#edAuto', ov), form, { isNew: !m, refresh: () => { pv(); dupe(); } });
+  dupe();
 
   const collect = () => {
     const F = form.elements, val = n => F[n].value.trim(), num = n => val(n) === '' ? undefined : Number(val(n));
@@ -920,7 +1049,8 @@ function openEditor(m, opt = {}) {
     if (!val('title')) { F.title.focus(); toast('Le titre est obligatoire'); return null; }
     const isW = val('status') === 'wish';
     const tags = [val('fmt'), val('ed'), ...list('otags')].filter(Boolean);
-    let cats2 = $$('#edCats .chip.on', ov).map(b => b.dataset.c);
+    const on = $$('#edCats .chip.on', ov).map(b => b.dataset.c);
+    let cats2 = [...cats.filter(c => on.includes(c)), ...on.filter(c => !cats.includes(c))]; // ordre d'origine conservé
     if (val('newcat')) cats2.push(...list('newcat'));
     if (isW) cats2 = ['wishlist', ...cats2];
     const specs = cleanRaw({ resolution: val('resolution'), hdr: val('hdr'), audio: val('audio'), bitrate: val('bitrate'), diskType: val('diskType'), aspectRatio: val('aspectRatio') });
@@ -936,21 +1066,20 @@ function openEditor(m, opt = {}) {
   $('#edCopy', ov).onclick = () => { const o = collect(); if (!o) return; navigator.clipboard?.writeText(JSON.stringify(o, null, 2) + ',').then(() => toast('JSON copié'), () => toast('Copie impossible')); };
   $('#edSave', ov).onclick = () => {
     const o = collect(); if (!o) return;
-    let key;
-    if (m) { S.raw[m.i] = o; } else { S.raw.push(o); }
-    build(); persist(true);
-    key = (m ? S.movies[m.i] : S.movies[S.movies.length - 1]).key;
+    derive(o, m?.raw); touch(m?.raw); touch(o);
+    if (m) S.raw[m.i] = o; else S.raw.push(o);
+    build(); persist();
+    const key = S.movies[m ? m.i : S.movies.length - 1].key;
     closeOverlay(ov);
-    if (filmOv) closeOverlay(filmOv);
     refreshBehind();
-    toast(m ? 'Modifications enregistrées' : `« ${o.title} » ajouté`);
-    setTimeout(() => openFilm(key, [key]), 260);
+    toast((m ? 'Modifications enregistrées' : `« ${o.title} » ajouté`) + (S.canSave ? '' : ' dans ce navigateur seulement, pas dans movies.json'));
+    openFilm(key, filmOv ? (filmOv._ctx || []).map(k => k === m?.key ? key : k) : [key]);
   };
   const del = $('#edDel', ov);
   if (del) del.onclick = () => {
     if (!confirm(`Supprimer « ${m.title} » de la collection ?`)) return;
-    S.raw.splice(m.i, 1); delete S.user.seen[m.key]; delete S.user.ratings[m.key]; saveUser();
-    build(); persist(true); closeAll(); refreshBehind(); toast('Film supprimé');
+    touch(m.raw); S.raw.splice(m.i, 1); delete S.user.seen[m.key]; delete S.user.ratings[m.key]; saveUser();
+    build(); persist(); closeOverlay(ov); if (filmOv) closeOverlay(filmOv); refreshBehind(); toast('Film supprimé');
   };
 }
 
@@ -968,7 +1097,8 @@ function openPalette() {
   const people = {};
   S.movies.forEach(m => [...m.directors, ...m.people].forEach(p => people[p] = (people[p] || 0) + 1));
   const hl = (t, q) => { if (!q) return esc(t); const i = fold(t).indexOf(fold(q)); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
-  const stLabel = { owned: 'Collection', wish: 'Wishlist', soon: 'Prochainement' };
+  const stPill = { owned: '<span class="pill green">✓ Tu l\'as</span>', soon: '<span class="pill blue">📅 Précommandé</span>', wish: '<span class="pill purple">🎁 Wishlist</span>' };
+  const go = fn => items.push(() => { closeOverlay(ov); fn(); }) - 1;
   const render = () => {
     const q = inp.value.trim();
     const films = q ? searchMovies(q, S.movies).slice(0, 8) : [...list('owned')].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 5);
@@ -976,13 +1106,24 @@ function openPalette() {
     const pages = PAGES.filter(([t]) => !q || fold(t).includes(fold(q)));
     items = [];
     let h = '';
-    if (films.length) { h += `<div class="pal-sec">${q ? 'Films' : 'Ajouts récents'}</div>`; films.forEach(m => { items.push(() => { closeOverlay(ov); openFilm(m.key, [m.key]); }); h += `<div class="pal-item" data-i="${items.length - 1}"><div class="th">${img(posterSrc(m, SZ.thumb), '')}</div><div class="tx"><div class="tt">${hl(m.title, q)}</div><div class="ts">${[m.year, m.directors[0], stLabel[m.status], m.fmt, m.steel && 'Steelbook'].filter(Boolean).join(' · ')}</div></div></div>`; }); }
+    if (films.length) { h += `<div class="pal-sec">${q ? 'Films' : 'Ajouts récents'}</div>`; films.forEach(m => { items.push(() => { closeOverlay(ov); openFilm(m.key, [m.key]); }); h += `<div class="pal-item" data-i="${items.length - 1}"><div class="th">${img(posterSrc(m, SZ.thumb), '')}</div><div class="tx"><div class="tt">${hl(m.title, q)}</div><div class="ts">${[m.year, m.directors[0], m.fmt, m.steel && 'Steelbook'].filter(Boolean).join(' · ')}</div></div>${stPill[m.status]}</div>`; }); }
+    if (q.length > 2) h += newFilmHTML(q, films);
     if (ppl.length) { h += '<div class="pal-sec">Personnes</div>'; ppl.forEach(([p, c]) => { items.push(() => { closeOverlay(ov); location.hash = '#/personne/' + encodeURIComponent(p); }); h += `<div class="pal-item" data-i="${items.length - 1}"><div class="av">${avatar(p)}</div><div class="tx"><div class="tt">${hl(p, q)}</div><div class="ts">${plural(c, 'film')}</div></div></div>`; }); }
     const chal = q && typeof bingoSearch === 'function' ? bingoSearch(q) : [];
     if (chal.length) { h += '<div class="pal-sec">Défis Bingo</div>'; chal.forEach(s => { items.push(() => { closeOverlay(ov); location.hash = bhref(s.type, s.name); }); h += `<div class="pal-item" data-i="${items.length - 1}"><div class="av${s.type === 'sagas' ? ' sq' : ''}">${bingoAvatar(s.type, s.name, s)}</div><div class="tx"><div class="tt">${hl(s.name, q)}</div><div class="ts">${BINGO[s.type].ic} ${BINGO[s.type].one} · ${s.owned} / ${s.total} films · ${s.pct} %</div></div></div>`; }); }
     if (pages.length) { h += '<div class="pal-sec">Pages</div>'; pages.forEach(([t, u]) => { items.push(() => { closeOverlay(ov); location.hash = u; }); h += `<div class="pal-item" data-i="${items.length - 1}"><div class="tx"><div class="tt">${hl(t, q)}</div></div></div>`; }); }
     if (!items.length) h = '<div class="empty" style="padding:40px">Aucun résultat</div>';
     box.innerHTML = h; sel = 0; paint();
+  };
+  // Titre absent de la base : on le dit clairement (pratique en magasin) et on propose de l'ajouter
+  const newFilmHTML = (q, films) => {
+    const k = tkey(q), miss = bingoMissing(q).slice(0, 4);
+    if (films.some(m => tkey(m.title) === k)) return '';
+    const row = (i, ic, t, s) => `<div class="pal-item" data-i="${i}"><div class="av ic">${ic}</div><div class="tx"><div class="tt">${t}</div><div class="ts">${s}</div></div></div>`;
+    let h = '';
+    if (miss.length) h += '<div class="pal-sec">Il te manque</div>' + miss.map(x => row(go(() => bWish(x.title, x.ids)), '📼', hl(x.title, q), `Bingo ${esc(x.names.join(', '))} · ajouter à la wishlist`)).join('');
+    if (!films.length && !miss.length) h += `<div class="pal-sec">« ${esc(q)} » n'est pas dans ta base</div>` + row(go(() => openEditor(null, { wish: true, prefill: { title: q } })), '🎁', 'Ajouter à ma wishlist', 'les infos du film se remplissent toutes seules') + row(go(() => openEditor(null, { prefill: { title: q } })), '💿', 'Ajouter à ma collection', 'je viens de l\'acheter');
+    return h;
   };
   const paint = () => $$('.pal-item', box).forEach(el => el.classList.toggle('sel', +el.dataset.i === sel)) || $(`.pal-item[data-i="${sel}"]`, box)?.scrollIntoView({ block: 'nearest' });
   inp.addEventListener('input', debounce(render, 60));
@@ -994,47 +1135,6 @@ function openPalette() {
   box.addEventListener('mousemove', e => { const it = e.target.closest('.pal-item'); if (it && +it.dataset.i !== sel) { sel = +it.dataset.i; paint(); } });
   box.addEventListener('click', e => { const it = e.target.closest('.pal-item'); if (it) items[+it.dataset.i](); });
   render(); setTimeout(() => inp.focus(), 30);
-}
-
-/* ==========================================================
-   QUE REGARDER CE SOIR ?
-   ========================================================== */
-function openRandom() {
-  const o = list('owned');
-  const genres = uniq(o.flatMap(m => m.genres)).sort((a, b) => a.localeCompare(b, 'fr'));
-  const ov = overlay(`<div class="editor" style="width:min(520px,100%)"><div class="editor-h"><h2>🎲 Que regarder ce soir ?</h2><button class="icon-btn" data-close>${ICON.x}</button></div>
-    <div class="roulette"><div class="roul-stage" id="rStage"><div class="ph">?</div></div><div class="roul-title" id="rTitle">Prêt à tirer au sort</div><div class="muted" id="rSub" style="margin-top:6px;min-height:22px"></div>
-    <div class="form-grid" style="text-align:left;margin-top:18px">
-      <div class="c3"><label>Genre</label><select class="select" id="rG"><option value="">Peu importe</option>${genres.map(g => `<option>${esc(g)}</option>`).join('')}</select></div>
-      <div class="c3"><label>Durée</label><select class="select" id="rD"><option value="">Peu importe</option><option value="105">Moins de 1h45</option><option value="130">Moins de 2h10</option><option value="999">Une grosse soirée</option></select></div>
-      <div class="c6"><label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;color:var(--text);font-weight:500"><input type="checkbox" id="rU" checked style="accent-color:var(--accent);width:16px;height:16px"> Seulement les films que je n'ai pas encore vus</label></div>
-    </div>
-    <div style="display:flex;gap:8px;justify-content:center;margin-top:18px"><button class="btn primary" id="rGo">${ICON.dice} Lancer</button><button class="btn hidden" id="rOpen">${ICON.info} Voir la fiche</button></div></div></div>`);
-  $('[data-close]', ov).onclick = () => closeOverlay(ov);
-  let spinning = false, winner = null;
-  $('#rGo', ov).onclick = () => {
-    if (spinning) return;
-    const g = $('#rG', ov).value, d = +$('#rD', ov).value, u = $('#rU', ov).checked;
-    let pool = o.filter(m => (!g || m.genres.includes(g)) && (!u || !isSeen(m)) && (!d || (d === 999 ? m.runtime > 150 : m.runtime && m.runtime <= d)));
-    if (!pool.length) { $('#rTitle', ov).textContent = 'Aucun film ne correspond'; $('#rSub', ov).textContent = 'Assouplis les critères.'; return; }
-    spinning = true; $('#rOpen', ov).classList.add('hidden');
-    const stage = $('#rStage', ov); stage.classList.remove('win');
-    const pre = shuffle(pool).slice(0, 20); pre.forEach(m => { const i = new Image(); i.src = m.poster; });
-    winner = pool[Math.random() * pool.length | 0];
-    let t = 0, delay = 60, n = 0;
-    const tick = () => {
-      const m = n > 0 && delay > 340 ? winner : pre[n++ % pre.length];
-      stage.innerHTML = img(posterSrc(m), m.title); $('#rTitle', ov).textContent = m.title; $('#rSub', ov).textContent = '';
-      if (m === winner && delay > 340) {
-        spinning = false; stage.classList.add('win');
-        $('#rSub', ov).innerHTML = `${[winner.year, fmtRt(winner.runtime), winner.directors[0]].filter(Boolean).join(' · ')} — sur ${plural(pool.length, 'candidat')}`;
-        $('#rGo', ov).innerHTML = ICON.dice + ' Relancer'; $('#rOpen', ov).classList.remove('hidden'); return;
-      }
-      delay *= 1.12; t += delay; setTimeout(tick, delay);
-    };
-    tick();
-  };
-  $('#rOpen', ov).onclick = () => { closeOverlay(ov); setTimeout(() => openFilm(winner.key, [winner.key]), 200); };
 }
 
 /* ==========================================================
@@ -1056,25 +1156,56 @@ function issues() {
   add('🔢', 'Année suspecte', S.movies.filter(m => !m.year || m.year < 1890 || m.year > nowD.getFullYear() + 2 || (m.added && m.year > +m.added.slice(0, 4) + 1)));
   return out;
 }
+const issueHTML = x => `<div class="issue"><span class="ic">${x.ic}</span><div><b>${esc(x.t)}</b> <span class="dim">(${x.films.length})</span>${x.hint ? `<div class="dim" style="font-size:13px">${esc(x.hint)}</div>` : ''}<div class="films" data-ctx>${x.films.slice(0, 40).map(m => `<span data-k="${esc(m.key)}">${esc(m.title)}</span>`).join(', ')}${x.films.length > 40 ? ` … +${x.films.length - 40}` : ''}</div></div></div>`;
+/* Les liens d'images meurent avec le temps (photo retirée d'une boutique…) : on les essaie tous */
+async function checkImages() {
+  const btn = $('#sImg'), box = $('#imgRes');
+  const jobs = S.movies.flatMap(m => [["Photo de l'édition", uniq([editionSrc(m.alt), m.alt]), m], ['Affiche', [tm(m.poster, SZ.mid)], m], ['Image paysage', [tm(m.land, SZ.landS)], m]]).filter(j => j[1][0]);
+  const opens = u => new Promise(ok => { const i = new Image(), t = setTimeout(() => ok(false), 20000); i.referrerPolicy = 'no-referrer'; i.onload = () => { clearTimeout(t); ok(true); }; i.onerror = () => { clearTimeout(t); ok(false); }; i.src = u; });
+  const bad = {}; let n = 0, done = 0;
+  btn.disabled = true;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    while (n < jobs.length && btn.isConnected) {
+      const [kind, urls, m] = jobs[n++];
+      if (!await opens(urls[0]) && !(urls[1] && await opens(urls[1]))) (bad[kind] ||= []).push(m);
+      btn.textContent = `Vérification… ${Math.round(++done / jobs.length * 100)} %`;
+    }
+  }));
+  if (!btn.isConnected) return;
+  btn.disabled = false; btn.textContent = '🔎 Revérifier les images';
+  box.innerHTML = Object.entries(bad).map(([t, films]) => issueHTML({ ic: '🔗', t: `${t} introuvable`, films, hint: t.startsWith('Photo') ? "Le site montre l'affiche à la place. Remplace le lien dans « Modifier »." : 'Remplace le lien dans « Modifier ».' })).join('') || `<div class="issue"><span class="ic">✨</span><div><b>Les ${jobs.length} images s'affichent toutes.</b></div></div>`;
+}
 function renderSettings() {
   const iss = issues();
   const nSeen = Object.keys(S.user.seen).length, nRat = Object.keys(S.user.ratings).length;
   const src = { file: 'Fichier <code>data/movies.json</code>', local: 'Copie enregistrée dans ce navigateur', none: 'Aucune donnée chargée' }[S.source];
   view.innerHTML = `<div class="page wrap"><div class="page-head"><div><h1 class="page-title">Données & réglages</h1><div class="page-sub">Source actuelle : ${src} · ${plural(S.movies.length, 'film')}</div></div></div>
   <div class="set-grid">
-    <div class="set-card"><h3>📦 Ma collection</h3><p>Les ajouts et modifications faits sur le site sont gardés dans ce navigateur. Exporte <code>movies.json</code> puis remplace celui du dossier <code>data/</code> pour les rendre permanents.</p>
-      <div class="btns"><button class="btn primary" id="sExp">${ICON.dl} Exporter movies.json</button><button class="btn" id="sImp">${ICON.ul} Importer un JSON</button>
-      ${S.source === 'local' && S.fileAvailable ? '<button class="btn danger" id="sReset">Revenir au fichier data/movies.json</button>' : ''}</div></div>
-    <div class="set-card"><h3>👁️ Mes données perso</h3><p>${nSeen} films vus, ${nRat} notes personnelles, ${plural((S.user.bingos || []).length, 'défi')} Bingo perso et ${Object.keys(S.user.wish || {}).length} réglages de wishlist (priorités, prix visés), gardés dans ce navigateur. Fais une sauvegarde pour les retrouver sur un autre appareil.</p>
+    <div class="set-card"><h3>📦 Ma collection</h3><p>${S.canSave ? '<b class="ok">✓ Enregistrement automatique.</b> Tes ajouts et modifications sont écrits directement dans <code>data/movies.json</code>. Une copie du jour est gardée dans <code>data/sauvegardes</code>.' : 'Les ajouts et modifications faits ici sont gardés dans ce navigateur. Exporte <code>movies.json</code> puis remplace celui du dossier <code>data/</code>, ou modifie ta collection sur le Mac avec « Lancer le site » : tout s\'enregistre alors tout seul.'}</p>
+      <div class="btns"><button class="btn${S.canSave ? '' : ' primary'}" id="sExp">${ICON.dl} Exporter movies.json</button><button class="btn" id="sImp">${ICON.ul} Importer un JSON</button>${S.canSave ? '<button class="btn" id="sNotes">★ Mettre à jour les notes IMDb</button>' : ''}
+      ${S.source === 'local' && S.fileAvailable ? '<button class="btn danger" id="sReset">Revenir au fichier data/movies.json</button>' : ''}</div><p id="sNotesRes" class="dim" style="font-size:13px;margin:10px 0 0" aria-live="polite"></p></div>
+    <div class="set-card"><h3>👁️ Mes données perso</h3><p>${nSeen} films vus, ${nRat} notes personnelles, ${plural((S.user.bingos || []).length, 'défi')} Bingo perso et ${Object.keys(S.user.wish || {}).length} prix visés, gardés dans ce navigateur. Fais une sauvegarde pour les retrouver sur un autre appareil.</p>
       <div class="btns"><button class="btn" id="sUExp">${ICON.dl} Sauvegarder</button><button class="btn" id="sUImp">${ICON.ul} Restaurer</button></div></div>
     <div class="set-card kb-only"><h3>⌨️ Raccourcis</h3><p style="line-height:2"><span class="kbd">Ctrl K</span> ou <span class="kbd">/</span> rechercher · <span class="kbd">R</span> film au hasard · <span class="kbd">N</span> ajouter un film · <span class="kbd">← →</span> film précédent / suivant · <span class="kbd">Échap</span> fermer</p></div>
   </div>
   <div class="section-title">Qualité des données · ${iss.length ? plural(iss.length, 'point') + ' à vérifier' : 'tout est propre ✨'}</div>
-  <div>${iss.map(x => `<div class="issue"><span class="ic">${x.ic}</span><div><b>${esc(x.t)}</b> <span class="dim">(${x.films.length})</span>${x.hint ? `<div class="dim" style="font-size:13px">${esc(x.hint)}</div>` : ''}<div class="films" data-ctx>${x.films.slice(0, 40).map(m => `<span data-k="${esc(m.key)}">${esc(m.title)}</span>`).join(', ')}${x.films.length > 40 ? ` … +${x.films.length - 40}` : ''}</div></div></div>`).join('')}</div></div>`;
+  <div>${iss.map(issueHTML).join('')}</div>
+  <div id="imgRes"></div><button class="btn sm" id="sImg" style="margin-top:8px">🔎 Vérifier les images</button></div>`;
   $('#sExp').onclick = exportCollection;
   $('#sImp').onclick = pickFile;
+  $('#sNotes') && ($('#sNotes').onclick = async e => {
+    const b = e.currentTarget, out = $('#sNotesRes'); b.disabled = true; out.innerHTML = '<span class="spin"></span> Lecture des notes officielles…';
+    try {
+      const { diff, total, none } = await refreshNotes();
+      const f1 = v => v == null ? '–' : Number(v).toFixed(1), gap = d => Math.abs(d.now - (d.old || 0));
+      out.innerHTML = (diff.length ? `<details><summary>✓ ${plural(diff.length, 'note')} mise${diff.length > 1 ? 's' : ''} à jour sur ${total}</summary>${diff.sort((a, b) => gap(b) - gap(a)).map(d => `${esc(d.title)} : ${f1(d.old)} → <b>${f1(d.now)}</b>`).join('<br>')}</details>` : `✓ Les ${total} notes sont déjà celles d'IMDb.`) + (none ? `<div>${plural(none, 'film')} sans note sur IMDb.</div>` : '');
+      if (diff.length && S.unexported) out.insertAdjacentHTML('beforeend', '<div>⚠️ Elles ne sont pas encore dans movies.json.</div>');
+    } catch (err) { out.textContent = '⚠️ ' + (err.name === 'TimeoutError' ? 'IMDb met trop de temps à répondre, réessaie plus tard' : err.message); }
+    b.disabled = false;
+  });
+  $('#sImg').onclick = checkImages;
   $('#sReset') && ($('#sReset').onclick = () => { if (!confirm('Abandonner les modifications non exportées et recharger data/movies.json ?')) return; localStorage.removeItem(LS.col); location.reload(); });
-  $('#sUExp').onclick = () => download('mes-donnees-cinematheque.json', { seen: S.user.seen, ratings: S.user.ratings, bingos: S.user.bingos || [], bingoPins: S.user.bingoPins || [], bingoDone: S.user.bingoDone || {}, wish: S.user.wish || {}, budget: S.user.budget || 0 });
+  $('#sUExp').onclick = () => download('mes-donnees-cinematheque.json', { seen: S.user.seen, ratings: S.user.ratings, bingos: S.user.bingos || [], bingoPins: S.user.bingoPins || [], bingoDone: S.user.bingoDone || {}, wish: S.user.wish || {} });
   $('#sUImp').onclick = pickFile;
 }
 function renderWelcome() {
@@ -1082,7 +1213,7 @@ function renderWelcome() {
   <p>La collection n'a pas pu être lue automatiquement. C'est normal si la page est ouverte en double-cliquant sur <code>index.html</code> : les navigateurs bloquent alors la lecture de <code>data/movies.json</code>.</p></div>
   <div class="dropzone" id="drop"><p style="margin-top:0"><b>Glisse ton fichier movies.json ici</b><br><span class="muted">ou</span></p><button class="btn primary" id="wImp">${ICON.ul} Choisir le fichier</button>
   <p class="dim" style="font-size:13px;margin-bottom:0">Il sera mémorisé dans ce navigateur : plus besoin de le réimporter.</p></div>
-  <p class="muted" style="font-size:14px;margin-top:20px">Astuce : lance plutôt le site avec <b>« Lancer le site.bat »</b> (Windows) ou <b>« Lancer le site.command »</b> (Mac). Il s'ouvre alors sur <code>http://localhost:8000</code> et lit <code>data/movies.json</code> tout seul.</p></div>`;
+  <p class="muted" style="font-size:14px;margin-top:20px">Astuce : lance plutôt le site avec <b>« Lancer le site.bat »</b> (Windows) ou <b>« Lancer le site.command »</b> (Mac). Il s'ouvre alors sur <code>http://localhost:8010</code> et lit <code>data/movies.json</code> tout seul.</p></div>`;
   $('#wImp').onclick = pickFile;
 }
 ['dragover', 'dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => {
@@ -1123,16 +1254,22 @@ document.addEventListener('keydown', e => {
     if (e.key === 'ArrowLeft') { navFilm(-1); e.preventDefault(); return; }
     if (e.key === 'ArrowRight') { navFilm(1); e.preventDefault(); return; }
   }
-  if (stack.length) return;
+  if (e.key === 'Enter' && document.activeElement?.matches('[data-k],[data-p],[data-set]:not(button)')) { e.preventDefault(); document.activeElement.click(); return; }
+  if (stack.length || document.body.classList.contains('guest')) return;
   if (e.key === '/') { e.preventDefault(); openPalette(); }
   else if (e.key.toLowerCase() === 'r' && S.movies.length) openRandom();
   else if (e.key.toLowerCase() === 'n') openEditor(null);
 });
 
 (async () => {
-  await load();
-  // attend que tous les scripts (bingo.js, stats.js) soient chargés avant le premier affichage
+  // attend que tous les scripts soient chargés avant le premier affichage
   if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
+  if (typeof parseMovies !== 'function') { // index.html d'une ancienne version encore en cache : on recharge la bonne, une seule fois
+    if (!sessionStorage.getItem('cine.maj')) { sessionStorage.setItem('cine.maj', '1'); await fetch('index.html', { cache: 'reload' }).catch(() => { }); location.reload(); }
+    return;
+  }
+  sessionStorage.removeItem('cine.maj');
+  await load();
   renderNotice(); route();
 })();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

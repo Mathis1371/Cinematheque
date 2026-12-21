@@ -26,7 +26,8 @@ const avCls = type => type === 'sagas' ? ' sq' : type === 'custom' ? ' emo' : ''
 
 /* ---------- Correspondance des titres ----------
    Plus tolérante qu'avant : chiffres romains (II = 2), ordinaux (3e = 3ème),
-   « & » = « et », et une faute de frappe d'écart sur les titres longs. */
+   « & » = « et », et une faute de frappe d'écart sur les titres longs. Les chiffres, eux, doivent être
+   identiques : « Retour vers le futur 2 » n'est pas « Retour vers le futur » mal tapé. */
 const ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10 };
 function bkey(s) {
   return fold(s).replace(/&/g, ' et ')
@@ -34,6 +35,7 @@ function bkey(s) {
     .replace(/\b(viii|vii|vi|iv|ix|iii|ii|i|v|x)\b/g, w => ROMAN[w])
     .replace(/[^a-z0-9]+/g, '');
 }
+const digits = k => k.replace(/\D+/g, ' ').trim();
 let BIX = null;
 function bIndex() {
   if (BIX && BIX.src === S.movies) return BIX;
@@ -46,7 +48,7 @@ function bFind(title) {
   const hit = I.map.get(k);
   if (hit) return hit;
   if (k.length < 9) return [];
-  if (!I.near.has(k)) I.near.set(k, I.keys.find(x => Math.abs(x.length - k.length) <= 1 && lev(x, k) <= 1) || null);
+  if (!I.near.has(k)) I.near.set(k, I.keys.find(x => Math.abs(x.length - k.length) <= 1 && digits(x) === digits(k) && lev(x, k) <= 1) || null);
   const n = I.near.get(k);
   return n ? I.map.get(n) : [];
 }
@@ -107,7 +109,7 @@ function confetti() {
 /* ---------- Petits gabarits ---------- */
 function bingoAvatar(type, name, st) {
   // logo de la saga affiché en entier (classe « fit ») ; à défaut, l'affiche d'un film possédé, recadrée
-  if (type === 'sagas') { const u = REFS.sagaPhotos?.[name]; const own = st?.cells.find(c => c.own)?.own; return img([u, own?.poster], name, u ? 'fit' : ''); }
+  if (type === 'sagas') { const u = tm(REFS.sagaPhotos?.[name], SZ.mid); const own = st?.cells.find(c => c.own)?.own; return img([u, tm(own?.poster, SZ.mid)], name, u ? 'fit' : ''); }
   if (type === 'custom') { const b = S.user.bingos.find(x => x.name === name); return `<div class="bemo">${esc(b?.ic || '🎯')}</div>`; }
   return avatar(name);
 }
@@ -218,7 +220,7 @@ function renderBingoHub() {
   <div class="hub">${BTYPES.map((k, i) => {
     const b = BINGO[k], st = all.filter(s => s.type === k);
     const d = st.filter(s => s.done).length, avg = Math.round(sum(st, s => s.pct) / Math.max(1, st.length));
-    return `<a class="hub-card" href="#/bingo/${k}"><div class="mosaic">${posters.slice(i * 8, i * 8 + 8).map(m => img([m.poster], '')).join('')}</div>
+    return `<a class="hub-card" href="#/bingo/${k}"><div class="mosaic">${posters.slice(i * 8, i * 8 + 8).map(m => img([tm(m.poster, SZ.mid), m.poster], '')).join('')}</div>
       <div style="font-size:34px">${b.ic}</div><h3>${b.t}</h3><p>${st.length ? b.d : 'Crée ta propre liste : un studio, un genre, un thème…'}</p>
       ${st.length ? `<div style="margin-top:12px">${bProg(avg, avg === 100)}</div><div class="hub-pills"><span class="pill">${plural(st.length, 'défi')}</span><span class="pill green">${d} complété${d > 1 ? 's' : ''}</span><span class="pill">${avg} % en moyenne</span></div>`
         : `<div class="hub-spacer" aria-hidden="true">${bProg(0, false)}</div><div class="hub-pills"><span class="pill red">+ Créer mon premier défi</span></div>`}</a>`;
@@ -227,7 +229,7 @@ function renderBingoHub() {
   ${close.length ? section('🔥 Si près du but', `<div class="bgrid">${close.map(s => bCard(s, true)).join('')}</div>`, 'les défis les plus proches du bingo') : ''}
   ${strat.length ? section('🛒 Achats stratégiques', `<div class="strat">${strat.map((e, i) => `<div class="srow">
       <span class="rk">${i + 1}</span>
-      <div class="th">${e.film ? `<div data-k="${esc(e.film.key)}" style="height:100%">${img(posterSrc(e.film), '')}</div>` : '<div class="ph" style="font-size:22px">📼</div>'}</div>
+      <div class="th">${e.film ? `<div data-k="${esc(e.film.key)}" style="height:100%">${img(posterSrc(e.film, SZ.mid), '')}</div>` : '<div class="ph" style="font-size:22px">📼</div>'}</div>
       <div class="tx"><div class="tt">${esc(e.title)}${e.film?.wish ? ' <span class="pill purple">Wishlist</span>' : ''}</div>
         <div class="ts">Fait avancer ${plural(e.chals.length, 'défi')}${e.fin.length ? ` · <b class="gold">🏆 complète ${e.fin.map(s => esc(s.name)).join(', ')}</b>` : ''}</div>
         <div class="chs">${e.chals.map(s => bChip(s)).join('')}</div></div>
@@ -327,7 +329,7 @@ function renderBingoDetail(type, name) {
   </div>
   ${s.done ? `<div class="bbanner gold">🏆 <span><b>Bingo complété${doneAt && doneAt !== '?' ? ` le ${fmtDate(doneAt)}` : ''}</b> — toute la liste est dans ta collection.${s.seen < s.owned ? ` Prochaine étape : tout regarder (${s.seen} / ${s.owned}).` : ' Et tout est vu. Respect. 👑'}</span></div>`
     : s.owned && s.left <= 3 ? `<div class="bbanner">🔥 <span><b>Plus que ${plural(s.left, 'film')}</b> : ${s.cells.filter(c => !c.own).map(c => esc(c.title)).join(' · ')}</span></div>` : ''}
-  ${next.length ? `<div class="bnext" data-k="${esc(next[0].key)}"><div class="th">${img(posterSrc(next[0]), '')}</div><div style="flex:1;min-width:0"><div class="k">👁 Marathon · ${s.seen} / ${s.owned} vus</div><div class="t">À regarder ensuite : <b>${esc(next[0].title)}</b>${next[0].year ? ` <span class="dim">(${next[0].year})</span>` : ''}</div>${bProg(Math.floor(s.seen / s.owned * 100), s.seen === s.owned, 4)}</div><span class="go">${ICON.play}</span></div>` : ''}
+  ${next.length ? `<div class="bnext" data-k="${esc(next[0].key)}"><div class="th">${img(posterSrc(next[0], SZ.thumb), '')}</div><div style="flex:1;min-width:0"><div class="k">👁 Marathon · ${s.seen} / ${s.owned} vus</div><div class="t">À regarder ensuite : <b>${esc(next[0].title)}</b>${next[0].year ? ` <span class="dim">(${next[0].year})</span>` : ''}</div>${bProg(Math.floor(s.seen / s.owned * 100), s.seen === s.owned, 4)}</div><span class="go">${ICON.play}</span></div>` : ''}
   <div class="bdet-tools"><div class="seg sm" id="bcf">${[['all', 'Tous', s.total], ['own', 'Acquis', s.owned], ['pend', 'En attente', s.pending], ['miss', 'Manquants', miss.length]].map(([k, l, n]) => `<button data-v="${k}" class="${U.cf === k ? 'on' : ''}"${n || k === 'all' ? '' : ' disabled'}>${l} · ${n}</button>`).join('')}</div>
     <span class="dim" style="font-size:13px">Numérotés dans l’ordre de la liste</span></div>
   <div class="pgrid bcells" data-ctx id="bcells"></div>
@@ -336,11 +338,11 @@ function renderBingoDetail(type, name) {
 
   const cell = c => {
     const n = `<span class="bnum">${c.i + 1}</span>`;
-    if (c.own) return `<div class="pcard" data-k="${esc(c.own.key)}"><div class="bcell own skel">${img(posterSrc(c.own), c.title)}${n}<span class="bstamp">✓</span>${c.seen ? '<span class="mini seen bseen">VU</span>' : ''}</div>
+    if (c.own) return `<div class="pcard" data-k="${esc(c.own.key)}"><div class="bcell own skel">${posterImg(c.own)}${n}<span class="bstamp">✓</span>${c.seen ? '<span class="mini seen bseen">VU</span>' : ''}</div>
       <div class="pt">${esc(c.own.title)}</div><div class="pm" style="color:var(--green)">${['Acquis', c.own.year, c.own.fmt].filter(Boolean).join(' · ')}</div></div>`;
     if (c.pend) {
       const w = c.pend.wish;
-      return `<div class="pcard" data-k="${esc(c.pend.key)}"><div class="bcell pend ${w ? 'wish' : 'soon'}">${img(posterSrc(c.pend), '')}${n}<div style="font-size:30px">${w ? '🎁' : '📅'}</div><div class="lab">${w ? 'Wishlist' : 'Prochainement'}</div>${!w && c.pend.added ? `<div class="dim" style="font-size:12px">${countdown(c.pend.added)}</div>` : ''}</div>
+      return `<div class="pcard" data-k="${esc(c.pend.key)}"><div class="bcell pend ${w ? 'wish' : 'soon'}">${img(posterSrc(c.pend, SZ.mid), '')}${n}<div style="font-size:30px">${w ? '🎁' : '📅'}</div><div class="lab">${w ? 'Wishlist' : 'Prochainement'}</div>${!w && c.pend.added ? `<div class="dim" style="font-size:12px">${countdown(c.pend.added)}</div>` : ''}</div>
         <div class="pt">${esc(c.title)}</div><div class="pm">${w ? 'Dans ta wishlist' : 'Arrive le ' + fmtDate(c.pend.added)}</div></div>`;
     }
     return `<div class="pcard"><div class="bcell miss">${n}<div style="font-size:30px;opacity:.45">📼</div><div class="lab">Manquant</div>
@@ -428,8 +430,29 @@ function openBingoEditor(cur) {
 }
 
 /* ==========================================================
-   Intégrations : recherche globale & fiche film
+   Intégrations : recherche globale, fiche film, regroupement par saga
    ========================================================== */
+/* Films des défis absents de la base (ni possédés, ni en wishlist) dont le titre contient q */
+function bingoMissing(q) {
+  const f = fold(q), map = new Map();
+  if (f.length < 3) return [];
+  BTYPES.forEach(t => Object.entries(BINGO[t].ref()).forEach(([name, titles]) => titles.forEach(title => {
+    if (!fold(title).includes(f)) return;
+    const k = bkey(title), e = map.get(k) || { title, names: [], ids: [] };
+    if (!map.has(k) && bFind(title).length) return;
+    e.names.push(name); e.ids.push(bid(t, name)); map.set(k, e);
+  })));
+  return [...map.values()].sort((a, b) => fold(b.title).startsWith(f) - fold(a.title).startsWith(f) || a.title.length - b.title.length);
+}
+let SAGIX = null;
+function sagasOf(m) {
+  if (!SAGIX || SAGIX.src !== S.movies) {
+    const map = new Map();
+    Object.keys(BINGO.sagas.ref()).forEach(n => bingoState('sagas', n).cells.forEach(c => { const x = c.own || c.pend; if (x) map.set(x.key, uniq([...(map.get(x.key) || []), n])); }));
+    SAGIX = { src: S.movies, map };
+  }
+  return SAGIX.map.get(m.key) || [];
+}
 function bingoSearch(q) {
   const f = fold(q);
   return BTYPES.flatMap(t => Object.keys(BINGO[t].ref()).filter(n => fold(n).includes(f)).map(n => bingoState(t, n))).slice(0, 4);
