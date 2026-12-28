@@ -72,6 +72,8 @@ const ICON = {
   sliders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>',
   keys: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>',
   link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.5 0l3-3A4.6 4.6 0 0 0 13 4.5l-1 1M14 10a4.5 4.5 0 0 0-6.5 0l-3 3a4.6 4.6 0 0 0 6.5 6.5l1-1"/></svg>',
+  gem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6.5 4h11L22 10 12 21 2 10zM2 10h20M9.5 4 7.5 10 12 21l4.5-11-2-6"/></svg>',
+  crown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>',
   spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M11 4c.8 4.7 2.3 6.2 7 7-4.7.8-6.2 2.3-7 7-.8-4.7-2.3-6.2-7-7 4.7-.8 6.2-2.3 7-7zM19 15.5v5M16.5 18h5"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
 };
@@ -367,6 +369,8 @@ function minis(m) {
   const l = [m.fmt === '4K' && '<span class="k4">4K</span>', m.steel && '<span class="steel">STEEL</span>'].filter(Boolean).join('');
   return (l && `<div class="corner l"><span class="mini">${l}</span></div>`) + (isSeen(m) ? '<div class="corner r"><span class="mini seen" title="Vu">VU</span></div>' : '');
 }
+/* Couleurs du film, floutées, en éclairage de fond */
+const ambBg = m => m?.land ? `<div class="amb-in" style="background-image:url(&quot;${esc(encodeURI(TMR.test(m.land) ? tm(m.land, 'w300') : m.land).replace(/%25/g, '%'))}&quot;)"></div>` : '';
 function pcard(m, extra = '') {
   return `<div class="pcard" data-k="${esc(m.key)}" tabindex="0" role="button"><div class="pp skel">${posterImg(m)}${minis(m)}</div>
   <div class="pt">${esc(m.title)}</div>
@@ -561,10 +565,12 @@ function renderNotice() {
 /* Ordre des catégories : tiré au sort à chaque visite de l'accueil, mais conservé quand on y revient avec
    « retour » ou quand la page se redessine derrière une fiche (sinon tout bougerait sous les yeux) */
 let homeOrder = [];
+const HERO_S = 8; // la bannière change de film toutes les 8 secondes
 function renderHome() {
   resetRows();
   const owned = list('owned');
   const heroes = shuffle(owned.filter(m => m.land)).slice(0, 7);
+  const wide = matchMedia('(min-width:1200px)').matches; // grand écran : des vignettes pour choisir le film de la bannière
   const rows = [];
   const recent = [...owned].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 16);
   rows.push(rowHTML('Ajouts récents', recent, 'land', { sub: recent[0] ? 'dernier : ' + fmtDate(recent[0].added) : '' }));
@@ -577,7 +583,7 @@ function renderHome() {
     .sort((a, b) => b.added.localeCompare(a.added));
   if (ago.length >= 2) rows.push(rowHTML('À la même époque, les années passées', ago, 'poster', { sub: `tes ajouts autour du ${fmtDate(TODAY).replace(/ \d{4}$/, '')}`, extra: m => { const n = yNow - +m.added.slice(0, 4); return `<span style="color:var(--accent2);font-weight:600">il y a ${plural(n, 'an')}</span>`; } }));
   const soon = list('soon').sort((a, b) => a.added.localeCompare(b.added));
-  rows.push(rowHTML('Bientôt dans la collection', soon, 'poster', { link: '#/prochainement', extra: m => `<span style="color:var(--accent2);font-weight:600">${countdown(m.added)}</span>` }));
+  rows.push(rowHTML('Bientôt dans la collection', soon, 'poster', { link: '#/prochainement', extra: m => `<span style="color:var(--blue);font-weight:600">${countdown(m.added)}</span>` }));
   const unseen = shuffle(owned.filter(m => !isSeen(m))).slice(0, 18);
   const nUnseen = owned.filter(m => !isSeen(m)).length;
   if (unseen.length) rows.push(rowHTML('Pas encore vus', unseen, 'land', { sub: `${nUnseen} à découvrir` }));
@@ -599,17 +605,23 @@ function renderHome() {
 
   view.innerHTML = `${heroes.length ? `<section class="hero" id="hero">${heroes.map((m, i) => `<div class="hero-slide${i ? '' : ' on'}">${i ? '' : heroImg(m, true)}</div>`).join('')}
     <div class="hero-info"><div class="wrap" id="heroInfo"></div></div>
-    <div class="hero-dots">${heroes.map((_, i) => `<button data-i="${i}" class="${i ? '' : 'on'}" aria-label="Film ${i + 1}"><i></i></button>`).join('')}</div></section>` : '<div style="height:30px"></div>'}
+    <div class="hero-dots">${heroes.map((m, i) => `<button data-i="${i}" class="${i ? '' : 'on'}" aria-label="${esc(m.title)}" title="${esc(m.title)}">${wide ? `<img src="${esc(tm(m.land, 'w300') || m.land)}" alt="" decoding="async" referrerpolicy="no-referrer"><svg viewBox="0 0 92 52" aria-hidden="true"><rect x="1" y="1" width="90" height="50" rx="5" pathLength="100"/></svg>` : ''}<i></i></button>`).join('')}</div></section>` : '<div style="height:30px"></div>'}
     <div class="rows wrap"><div class="spots" id="spots">${spotsHTML(soon, owned)}</div>${rows.join('')}</div>`;
   initRows(view);
   bindSpots(owned);
   if (!heroes.length) return;
-  let cur = 0;
+  let cur = 0, spent = 0; // spent : temps d'affichage du film en cours, en ms
   const slides = $$('.hero-slide', view);
   // une seule bannière chargée à la fois, puis la suivante juste avant son tour
   const fill = i => { i %= heroes.length; if (slides[i].isConnected && !slides[i].firstChild) slides[i].innerHTML = heroImg(heroes[i]); };
+  const hero = $('#hero'), dots = $('.hero-dots', view);
+  // Le minuteur ne s'arrête que si la bannière n'est pas à l'écran : fiche ouverte, page défilée ou autre onglet
+  const tick = dt => {
+    spent += dt;
+    dots.style.setProperty('--p', Math.min(100, spent / HERO_S / 10));
+  };
   const show = i => {
-    cur = (i + heroes.length) % heroes.length;
+    cur = (i + heroes.length) % heroes.length; spent = 0; tick(0);
     fill(cur); setTimeout(fill, 3000, cur + 1);
     const m = heroes[cur];
     slides.forEach((s, j) => s.classList.toggle('on', j === cur));
@@ -622,10 +634,16 @@ function renderHome() {
     $('#heroRandom').onclick = openRandom;
   };
   show(0);
-  // Défilement automatique piloté par la barre de progression du point actif (se met en pause au survol)
-  $('.hero-dots', view).addEventListener('animationend', e => { if (e.target.parentNode?.classList.contains('on')) show(cur + 1); });
+  let last = performance.now();
+  S.heroTimer = setInterval(() => {
+    const now = performance.now(), dt = Math.min(now - last, 1000); last = now;
+    if (document.hidden || document.body.classList.contains('noscroll') || scrollY > hero.offsetHeight * .7) return;
+    if (spent + dt < HERO_S * 1000) return tick(dt);
+    const next = slides[(cur + 1) % heroes.length].querySelector('.img');
+    if (next && !next.complete && spent < HERO_S * 1500) return tick(dt); // image suivante encore en route : on lui laisse un instant
+    show(cur + 1);
+  }, 250);
   $$('.hero-dots button', view).forEach(b => b.onclick = () => show(+b.dataset.i));
-  const hero = $('#hero');
   let tx = null;
   hero.addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
   hero.addEventListener('touchend', e => { if (tx == null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) show(cur + (d < 0 ? 1 : -1)); tx = null; });
@@ -769,7 +787,7 @@ function renderCatalog(scope) {
     $$('[data-f]', box).forEach(b => b.onclick = () => { const k = b.dataset.f, v = b.dataset.v; f[k] = f[k].includes(v) ? f[k].filter(x => x !== v) : [...f[k], v]; upd(); });
     $$('[data-more]', box).forEach(b => b.onclick = () => { more.add(b.dataset.more); renderPanel(); });
     const mr = $('#minR');
-    mr.oninput = () => { $('#minV').textContent = +mr.value ? '★ ' + mr.value : 'toutes'; }; mr.onchange = () => { f.min = +mr.value; upd(); };
+    mr.style.setProperty('--p', mr.value / 9 * 100 + '%'); mr.oninput = () => { mr.style.setProperty('--p', mr.value / 9 * 100 + '%'); $('#minV').textContent = +mr.value ? '★ ' + mr.value : 'toutes'; }; mr.onchange = () => { f.min = +mr.value; upd(); };
   };
   const renderResults = () => {
     const res = applyFilters(base, f);
@@ -827,15 +845,29 @@ function renderUpcoming() {
   const soon = list('soon').sort((a, b) => a.added.localeCompare(b.added));
   const months = {};
   soon.forEach(m => (months[m.added.slice(0, 7)] ||= []).push(m));
-  const budget = sum(soon, m => m.price);
+  const budget = sum(soon, m => m.price), next = soon[0];
+  const eds = m => `${m.fmt ? `<span class="pill ${m.fmt === '4K' ? 'k4' : 'br'}">${m.fmt}</span>` : ''}${m.steel ? '<span class="pill steel">Steelbook</span>' : ''}`;
+  const price = m => m.price ? `<span class="pill">${money(m.price, 2)}</span>` : '';
+  const month = ([k, arr]) => {
+    const [y, mo] = k.split('-'), rest = arr.filter(m => m !== next), cost = sum(arr, m => m.price);
+    if (!rest.length) return '';
+    const n = rest.length < arr.length ? `${rest.length} autre${rest.length > 1 ? 's' : ''} édition${rest.length > 1 ? 's' : ''}` : plural(arr.length, 'édition');
+    return `<div class="tl-month"><h3>${MONTHS[+mo - 1]} ${y} <small>${n}${cost ? ` · ${money(cost, 2)}${rest.length < arr.length ? ' en tout' : ''}` : ''}</small></h3><div class="up-grid">${rest.map(m => { const d = daysUntil(m.added); return `
+      <div class="up-card" data-k="${esc(m.key)}" tabindex="0" role="button"><div class="th skel">${img(posterSrc(m, SZ.mid), m.title)}</div><div class="tx">
+        <div class="tt">${esc(m.title)}</div><div class="muted">${fmtDate(m.added)}${m.year ? ' · ' + m.year : ''}</div>
+        <div class="up-b"><div class="cd">${d} <small>jour${d > 1 ? 's' : ''}</small></div></div>
+        <div class="ps">${eds(m)}${price(m)}</div>
+      </div></div>`; }).join('')}</div></div>`;
+  };
+  const d = next ? daysUntil(next.added) : 0;
   view.innerHTML = `<div class="page wrap"><div class="page-head"><div><h1 class="page-title">Prochainement</h1>
     <div class="page-sub">${soon.length ? `${plural(soon.length, 'édition')} en précommande${budget ? ` · ${money(budget, 2)} à prévoir` : ''}` : 'Aucune précommande en cours.'}</div></div></div>
-    ${soon.length ? `<div class="timeline" data-ctx>${Object.entries(months).map(([k, arr]) => { const [y, mo] = k.split('-'); return `<div class="tl-month"><h3>${MONTHS[+mo - 1]} ${y}${sum(arr, m => m.price) ? ` <small>${plural(arr.length, 'édition')} · ${money(sum(arr, m => m.price), 2)}</small>` : ''}</h3><div class="up-grid">${arr.map(m => `
-      <div class="up-card" data-k="${esc(m.key)}" tabindex="0" role="button"><div class="th skel">${img(posterSrc(m, SZ.mid), m.title)}</div><div style="min-width:0">
-        <div class="tt">${esc(m.title)}</div><div class="muted" style="font-size:13px">${fmtDate(m.added)}${m.year ? ' · ' + m.year : ''}</div>
-        <div class="cd">${daysUntil(m.added)} <small>jour${daysUntil(m.added) > 1 ? 's' : ''}</small></div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">${m.fmt ? `<span class="pill ${m.fmt === '4K' ? 'k4' : 'br'}">${m.fmt}</span>` : ''}${m.steel ? '<span class="pill steel">Steelbook</span>' : ''}${m.price ? `<span class="pill">${money(m.price, 2)}</span>` : ''}</div>
-      </div></div>`).join('')}</div></div>`; }).join('')}</div>`
+    ${soon.length ? `<div data-ctx><section class="next" data-k="${esc(next.key)}" tabindex="0" role="button">${ambBg(next)}<div class="next-bg">${img(landSrc(next, SZ.hero), '')}</div>
+      <div class="th skel">${img(posterSrc(next), next.title)}</div>
+      <div class="tx"><div class="kick">${ico('box')} Prochaine sortie</div><div class="big">${d <= 0 ? 'Aujourd’hui' : d === 1 ? 'Demain' : `J-${d}`}</div>
+        <h2>${esc(next.title)}</h2><div class="s">${[fmtDate(next.added), next.publisher && esc(next.publisher), next.directors[0] && esc(next.directors[0])].filter(Boolean).join(' · ')}</div>
+        <div class="ps">${eds(next)}${price(next)}${next.year ? `<span class="pill">${next.year}</span>` : ''}${next.runtime ? `<span class="pill">${fmtRt(next.runtime)}</span>` : ''}</div></div></section>
+      ${soon.length > 1 ? `<div class="timeline">${Object.entries(months).map(month).join('')}</div>` : ''}</div>`
       : `<div class="empty"><div class="big">${ico('cal')}</div><h3>Rien à l'horizon</h3><p>Ajoute un film avec une date d'ajout future : il apparaîtra ici jusqu'à sa sortie.</p></div>`}</div>`;
 }
 
@@ -893,8 +925,8 @@ function renderPerson(name) {
   const bingoT = REFS.referenceFilmographies?.[name] ? 'directors' : REFS.referenceActors?.[name] ? 'actors' : null;
   const bs = bingoT && bingoState(bingoT, name);
   const roles = [dir.length && `Réalisation de ${plural(dir.length, 'film')}`, act.length && `À l'affiche de ${plural(act.length, 'film')}`].filter(Boolean).join(' · ');
-  const sec = (t, arr) => arr.length ? `<div class="section-title">${t} · ${arr.length}</div><div class="pgrid" data-ctx>${arr.map(m => pcard(m)).join('')}</div>` : '';
-  view.innerHTML = `<div class="page wrap"><div class="person-head"><div class="person-av">${avatar(name)}</div>
+  const sec = (t, arr) => arr.length ? `<div class="section-title">${t} <small>${arr.length}</small></div><div class="pgrid" data-ctx>${arr.map(m => pcard(m)).join('')}</div>` : '';
+  view.innerHTML = `<div class="page wrap"><div class="person-head">${ambBg([...films].filter(m => m.land).sort((a, b) => b.owned - a.owned || (b.rating || 0) - (a.rating || 0))[0])}<div class="person-av">${avatar(name)}</div>
     <div style="flex:1;min-width:240px"><h1 class="page-title">${esc(name)}</h1><div class="page-sub">${roles}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><span class="pill">${owned.length} dans la collection</span><span class="pill green">${owned.filter(isSeen).length} vus</span>${rated.length ? `<span class="pill" style="color:var(--gold)">★ ${(sum(rated, m => m.rating) / rated.length).toFixed(1)} de moyenne</span>` : ''}
       ${bs ? `<a class="pill red" href="#/bingo/${bingoT}/${encodeURIComponent(name)}">${ico('target')} Bingo : ${bs.pct} %</a>` : ''}</div>
@@ -953,7 +985,7 @@ function fillFilm(ov, m) {
   ['Plus-value', g != null && m.price ? `<span class="${g >= 0 ? 'up' : 'down'}">${g >= 0 ? '+' : ''}${money(g, 2)}</span>` : '']].filter(x => x[1]);
   const mine = myRating(m);
   ov.querySelector('.sheet').innerHTML = `
-    <div class="m-hero">${img(landSrc(m, SZ.hero), m.title)}</div>
+    ${ambBg(m)}<div class="m-hero">${img(landSrc(m, SZ.hero), m.title)}</div>
     <div class="m-top"><div style="display:flex;gap:8px">${ctx.length > 1 ? `<button class="icon-btn" id="mPrev" ${pos <= 0 ? 'disabled style="opacity:.3"' : ''} title="Précédent (←)">${ICON.l}</button><button class="icon-btn" id="mNext" ${pos >= ctx.length - 1 ? 'disabled style="opacity:.3"' : ''} title="Suivant (→)">${ICON.r}</button><span class="pill" style="align-self:center;background:rgba(0,0,0,.55)">${pos + 1} / ${ctx.length}</span>` : ''}</div>
       <button class="icon-btn" id="mClose" title="Fermer (Échap)">${ICON.x}</button></div>
     <div class="m-body">
@@ -961,7 +993,7 @@ function fillFilm(ov, m) {
       <div class="m-info">
         <h2 class="m-title">${esc(m.title)}</h2>
         <div class="m-meta">${[m.year, fmtRt(m.runtime), m.rating && `★ ${m.rating}`, esc(m.country)].map((x, i) => x ? `<span${i === 2 ? ' class="rating"' : ''}>${x}</span>` : '').join('')}</div>
-        <div class="m-pills">${statusPill}${m.fmt ? `<span class="pill ${m.fmt === '4K' ? 'k4' : 'br'}">${m.fmt === '4K' ? '4K UHD' : 'Blu-ray'}</span>` : ''}${m.steel ? '<span class="pill steel">Steelbook</span>' : ''}${m.imax ? '<span class="pill">IMAX</span>' : ''}${m.publisher ? `<span class="pill" role="button" tabindex="0" data-pub="${esc(m.publisher)}" title="Voir tous les films de cet éditeur" style="cursor:pointer">${esc(m.publisher)}</span>` : ''}${m.hdr ? `<span class="pill">${m.hdr}</span>` : ''}${m.audio ? `<span class="pill">${esc(m.audio)}</span>` : ''}</div>
+        <div class="m-pills">${statusPill}${m.fmt ? `<span class="pill ${m.fmt === '4K' ? 'k4' : 'br'}">${m.fmt === '4K' ? '4K UHD' : 'Blu-ray'}</span>` : ''}${m.steel ? '<span class="pill steel">Steelbook</span>' : ''}${m.imax ? '<span class="pill">IMAX</span>' : ''}${m.publisher ? `<span class="pill" role="button" tabindex="0" data-pub="${esc(m.publisher)}" title="Voir tous les films de cet éditeur" style="cursor:pointer">${esc(m.publisher)}</span>` : ''}</div>
         ${m.wish && typeof wishSheetHTML === 'function' ? wishSheetHTML(m) : ''}
         <div class="m-actions">
           ${m.wish ? '' : `<button class="btn sm${isSeen(m) ? ' on' : ''}" id="mSeen">${ICON.eye} ${isSeen(m) ? 'Vu' : 'Marquer comme vu'}</button>`}
@@ -1235,7 +1267,7 @@ function renderSettings() {
       <div class="btns"><button class="btn" id="sUExp">${ICON.dl} Sauvegarder</button><button class="btn" id="sUImp">${ICON.ul} Restaurer</button></div></div>
     <div class="set-card kb-only"><h3>${ico('keys')} Raccourcis</h3><p style="line-height:2"><span class="kbd">Ctrl K</span> ou <span class="kbd">/</span> rechercher · <span class="kbd">R</span> film au hasard · <span class="kbd">N</span> ajouter un film · <span class="kbd">← →</span> film précédent / suivant · <span class="kbd">Échap</span> fermer</p></div>
   </div>
-  <div class="section-title">Qualité des données · ${iss.length ? plural(iss.length, 'point') + ' à vérifier' : 'tout est propre ✨'}</div>
+  <div class="section-title">Qualité des données <small>${iss.length ? plural(iss.length, 'point') + ' à vérifier' : 'tout est propre'}</small></div>
   <div>${iss.map(issueHTML).join('')}</div>
   <div id="imgRes"></div><button class="btn sm" id="sImg" style="margin-top:8px">${ico('search')} Vérifier les images</button></div>`;
   $('#sExp').onclick = exportCollection;

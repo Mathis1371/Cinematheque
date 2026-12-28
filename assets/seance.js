@@ -44,7 +44,7 @@ function openRandom() {
   const ov = overlay(`<div class="editor" style="width:min(560px,100%)"><div class="editor-h"><h2>${ico('dice')} Que regarder ce soir ?</h2><button class="icon-btn" data-close aria-label="Fermer">${ICON.x}</button></div>
     <div class="roulette">
       <div class="seg sm wide" id="rMode"><button data-v="one">Un film</button><button data-v="many">Plusieurs films</button></div>
-      <div id="rOne"><div class="roul-stage" id="rStage"><div class="ph">?</div></div><div class="roul-title" id="rTitle">Prêt à tirer au sort</div><div class="muted" id="rSub" style="margin-top:6px;min-height:22px"></div></div>
+      <div id="rOne"><div class="roul-stage" id="rStage"><div class="ph">${ico('dice')}</div></div><div class="roul-title" id="rTitle">Prêt à tirer au sort</div><div class="muted" id="rSub" style="margin-top:6px;min-height:22px"></div></div>
       <div id="rMany" class="hidden"></div>
       <div class="form-grid" style="text-align:left;margin-top:18px">
         <div class="c3" data-m="one"><label for="rG">Genre</label><select class="select" id="rG"><option value="">Peu importe</option>${genres.map(g => `<option>${esc(g)}</option>`).join('')}</select></div>

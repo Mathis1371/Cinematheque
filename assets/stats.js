@@ -5,10 +5,10 @@
    ========================================================== */
 'use strict';
 
-/* Couleurs vérifiées sur fond #16161a (daltonisme, contraste). Une couleur = un sens :
-   bleu = la collection, orange = la wishlist, gris = le reste ; bleu ▲ / rouge ▼ = gain / perte. */
-const VZ = { own: '#3987e5', wish: '#d95926', loss: '#e66767', rest: '#6b6b78', paid: '#9b9ba8' };
-const HEAT = ['rgba(255,255,255,.04)', '#184f95', '#256abf', '#3987e5', '#6da7ec', '#9ec5f4'];
+/* Mêmes couleurs que partout sur le site. Une couleur = un sens :
+   rouge = la collection, violet = la wishlist, vert ▲ / rose ▼ = gain / perte (toujours avec la flèche ou la position), gris = le reste. */
+const VZ = { own: '#dc393c', wish: '#b38cff', up: '#3ecf8e', loss: '#ff8a8c', rest: '#6b6b78', paid: '#a3a3b0' };
+const HEAT = ['rgba(255,255,255,.04)', '#4b1a1d', '#7f2427', '#b32d30', '#e5383b', '#ff8b8d'];
 const MON_S = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
 /* ---------- Infobulle ---------- */
@@ -166,16 +166,16 @@ function facts() {
   const { o, all, P } = D, out = [], add = (ic, t, title, films) => out.push([ic, t.replace(/ %/g, '\u00a0%'), films && set(title, films)]);
   const months = groupBy(o, m => m.added.slice(0, 7)), [bk, bf] = months[0];
   const mName = k => `${MONTHS[+k.slice(5) - 1]} ${k.slice(0, 4)}`;
-  if (months.length > 1 && bf.length > 2) add('📅', `Mois record : <b>${mName(bk)}</b>, avec ${plural(bf.length, 'film')} pour ${eur(sum(bf, m => m.price))}.`, `Achetés en ${mName(bk)}`, bf);
+  if (months.length > 1 && bf.length > 2) add(ico('cal'), `Mois record : <b>${mName(bk)}</b>, avec ${plural(bf.length, 'film')} pour ${eur(sum(bf, m => m.price))}.`, `Achetés en ${mName(bk)}`, bf);
   const both = o.filter(m => m.price > 0 && m.value != null), up = both.filter(m => m.value > m.price);
-  if (both.length > 4) add('📈', `<b>${up.length} films sur ${both.length}</b> valent aujourd'hui plus que leur prix d'achat.`, 'Valent plus que leur prix', up);
+  if (both.length > 4) add(ico('chart'), `<b>${up.length} films sur ${both.length}</b> valent aujourd'hui plus que leur prix d'achat.`, 'Valent plus que leur prix', up);
   const byEd = valueGroups(both, combo, 4), b = byEd[0];
-  if (byEd.length > 1 && b.p > 5) add('💎', `Les <b>${esc(b.k)}</b> prennent le plus de valeur : ${b.p > 0 ? '+' : ''}${b.p} % en moyenne.`, b.k, b.films);
+  if (byEd.length > 1 && b.p > 5) add(ico('gem'), `Les <b>${esc(b.k)}</b> prennent le plus de valeur : ${b.p > 0 ? '+' : ''}${b.p} % en moyenne.`, b.k, b.films);
   const top = [...o].sort((x, y) => (y.value || 0) - (x.value || 0)).slice(0, 10), worth = sum(o, m => m.value);
-  if (o.length >= 30) add('👑', `Tes 10 films les plus cotés représentent <b>${pct(sum(top, m => m.value), worth)} %</b> de la valeur totale.`, 'Les 10 plus cotés', top);
+  if (o.length >= 30) add(ico('crown'), `Tes 10 films les plus cotés représentent <b>${pct(sum(top, m => m.value), worth)} %</b> de la valeur totale.`, 'Les 10 plus cotés', top);
   const dir = groupBy(o, m => m.directors)[0];
-  if (dir && dir[1].length > 2) { const a = groupBy(dir[1], m => m.people.filter(p => p !== dir[0]))[0]; add('🎬', `<b>${esc(dir[0])}</b> est le plus présent : ${dir[1].length} films${a && a[1].length > 1 ? `, dont ${a[1].length} avec ${esc(a[0])}` : ''}.`, dir[0], dir[1]); }
-  if (!P.prev) { const t = trophies(all).find(x => x.cur < x.goal); if (t) out.push(['🏆', `Prochain trophée : <b>${esc(t.nm)}</b>, tu en es à ${t.eur ? eur(t.cur) : t.cur}.`]); }
+  if (dir && dir[1].length > 2) { const a = groupBy(dir[1], m => m.people.filter(p => p !== dir[0]))[0]; add(ico('clap'), `<b>${esc(dir[0])}</b> est le plus présent : ${dir[1].length} films${a && a[1].length > 1 ? `, dont ${a[1].length} avec ${esc(a[0])}` : ''}.`, dir[0], dir[1]); }
+  if (!P.prev) { const t = trophies(all).find(x => x.cur < x.goal); if (t) out.push([ico('trophy'), `Prochain trophée : <b>${esc(t.nm)}</b>, tu en es à ${t.eur ? eur(t.cur) : t.cur}.`]); }
   return out.slice(0, 5);
 }
 
@@ -194,7 +194,7 @@ function tabBuy() {
     const yrs = uniq(months.map(k => k.slice(0, 4))).reverse(), max = Math.max(1, ...[...byM.values()].map(val));
     rhythm = `<div class="heat"><span></span>${MON_S.map(m => `<span class="hm">${m[0].toUpperCase()}</span>`).join('')}${yrs.map(y => `<span class="hy">${y}</span>${MON_S.map((_, i) => {
       const k = `${y}-${pad(i + 1)}`, f = byM.get(k) || [], v = val(f), l = v ? Math.min(5, Math.ceil(v / max * 5)) : 0;
-      return `<span class="hc${f.length ? ' click' : ''}" style="background:${HEAT[l]};color:${l >= 3 ? '#0a0a0c' : '#fff'}" data-tip="${esc(tip(name(k), f, eur(sum(f, m => m.price))))}"${set(`Achetés en ${name(k)}`, f)}>${v ? Math.round(v) : ''}</span>`;
+      return `<span class="hc${f.length ? ' click' : ''}" style="background:${HEAT[l]};color:${l >= 5 ? '#0a0a0c' : '#fff'}" data-tip="${esc(tip(name(k), f, eur(sum(f, m => m.price))))}"${set(`Achetés en ${name(k)}`, f)}>${v ? Math.round(v) : ''}</span>`;
     }).join('')}`).join('')}</div><div class="heat-legend"><span>Moins</span>${HEAT.map(c => `<i style="background:${c}"></i>`).join('')}<span>Plus</span></div>`;
   } else {
     // sur téléphone, une longue période est regroupée par trimestre : des barres assez larges pour le doigt
@@ -214,7 +214,7 @@ function tabBuy() {
   const worthBy = rows.length ? `<div class="db-list">${rows.map(r => `<div class="db click" data-tip="${esc(`<b>${esc(r.k)}</b><br>${plural(r.films.length, 'film')}<br>Payé en moyenne ${money(r.paid, 2)}<br>Vaut en moyenne ${money(r.value, 2)}`)}"${set(r.k, r.films)}><span class="n">${esc(r.k)}</span>
       <span class="t"><i class="ln0 ${r.p < 0 ? 'neg' : ''}" style="left:${X(Math.min(r.paid, r.value))}%;width:${X(Math.abs(r.value - r.paid))}%"></i><i class="dot a" style="left:${X(r.paid)}%"></i><i class="dot b ${r.p < 0 ? 'neg' : ''}" style="left:${X(r.value)}%"></i></span>
       <span class="c">${r.p > 0 ? '▲ +' : r.p < 0 ? '▼ −' : ''}${Math.abs(r.p)} %</span></div>`).join('')}<div class="db axis"><span></span><span class="t"><em style="left:0">0 €</em><em style="left:100%">${eur(top)}</em></span><span></span></div></div>
-    <div class="legend"><span><i class="ring"></i>Prix payé (moyenne)</span><span><i style="background:${VZ.own}"></i>Valeur en hausse</span><span><i style="background:${VZ.loss}"></i>Valeur en baisse</span></div>${GV[S.ui.statsG][2] > 1 ? note('Groupes d’au moins 3 films achetés.') : ''}` : '<div class="dim">Pas assez de films achetés sur cette période.</div>';
+    <div class="legend"><span><i class="ring"></i>Prix payé (moyenne)</span><span><i style="background:${VZ.up}"></i>▲ Valeur en hausse</span><span><i style="background:${VZ.loss}"></i>▼ Valeur en baisse</span></div>${GV[S.ui.statsG][2] > 1 ? note('Groupes d’au moins 3 films achetés.') : ''}` : '<div class="dim">Pas assez de films achetés sur cette période.</div>';
 
   const moves = both.map(m => [m, m.value - m.price]).sort((a, b) => b[1] - a[1]), side = pick('statsMv', [['up', '▲ Hausses'], ['down', '▼ Baisses']]);
   const mv = (S.ui.statsMv === 'up' ? moves.filter(x => x[1] > 0) : moves.filter(x => x[1] < 0).reverse()).slice(0, 6);
@@ -341,7 +341,7 @@ function trophies(o) {
 function tabTrophies() {
   const T = trophies(D.all), won = T.filter(t => t.k === 1), todo = T.filter(t => t.k < 1), f = (t, v) => t.eur ? eur(v) : v;
   return `${todo.length ? `<div class="section-title">Les plus proches</div><div class="next-t">${todo.map(t => `<div class="nt"><span class="ic">${t.ic}</span><div><div class="nm">${t.nm}</div><div class="prog"><div style="width:${t.k * 100}%"></div></div></div><b>${f(t, t.cur)}<small>encore ${f(t, t.goal - t.cur)}</small></b></div>`).join('')}</div>` : ''}
-    <div class="section-title">Débloqués · ${won.length} sur ${T.length}</div><div class="trophies">${won.map(t => `<div class="trophy won"><div class="ic">${t.ic}</div><div class="nm">${t.nm}</div><div class="pc">tu en es à ${f(t, t.cur)}</div></div>`).join('')}</div>`;
+    <div class="section-title">Débloqués <small>${won.length} sur ${T.length}</small></div><div class="trophies">${won.map(t => `<div class="trophy won"><div class="ic">${t.ic}</div><div class="nm">${t.nm}</div><div class="pc">tu en es à ${f(t, t.cur)}</div></div>`).join('')}</div>`;
 }
 
 /* ==========================================================
@@ -362,12 +362,12 @@ const DRAW = {
     el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Payé ${eur(end.a)}, vaut ${eur(end.b)}">
       ${Array.from({ length: sc.n + 1 }, (_, i) => `<line x1="${L}" x2="${W - R}" y1="${Y(i * sc.step)}" y2="${Y(i * sc.step)}" class="gl"/>${svgText(L - 8, Y(i * sc.step) + 4, eur(i * sc.step), 'ax', 'end')}`).join('')}
       ${pts.map((p, i) => yearly ? (p.k.endsWith('-01') ? svgText(X(i), H - 6, p.k.slice(0, 4)) : '') : (!D.narrow || i % 2 === 0 ? svgText(X(i), H - 6, MON_S[+p.k.slice(5) - 1].replace('.', '')) : '')).join('')}
-      <path d="${path('b')}${[...pts].reverse().map((p, i) => `L${X(pts.length - 1 - i).toFixed(1)},${Y(p.a).toFixed(1)}`).join('')}Z" fill="${VZ.own}" opacity=".12"/>
-      <path d="${path('a')}" fill="none" stroke="${VZ.paid}" stroke-width="2" stroke-linejoin="round"/><path d="${path('b')}" fill="none" stroke="${VZ.own}" stroke-width="2" stroke-linejoin="round"/>
-      <circle cx="${X(pts.length - 1)}" cy="${Y(end.a)}" r="4" fill="${VZ.paid}" class="ring"/><circle cx="${X(pts.length - 1)}" cy="${Y(end.b)}" r="4" fill="${VZ.own}" class="ring"/>
+      <path d="${path('b')}${[...pts].reverse().map((p, i) => `L${X(pts.length - 1 - i).toFixed(1)},${Y(p.a).toFixed(1)}`).join('')}Z" fill="${VZ.up}" opacity=".12"/>
+      <path d="${path('a')}" fill="none" stroke="${VZ.paid}" stroke-width="2" stroke-linejoin="round"/><path d="${path('b')}" fill="none" stroke="${VZ.up}" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="${X(pts.length - 1)}" cy="${Y(end.a)}" r="4" fill="${VZ.paid}" class="ring"/><circle cx="${X(pts.length - 1)}" cy="${Y(end.b)}" r="4" fill="${VZ.up}" class="ring"/>
       ${svgText(W - R + 9, yb + 4, eur(end.b), 'sl', 'start')}${svgText(W - R + 9, ya + 4, eur(end.a), 'sl', 'start')}
-      <g class="cross" visibility="hidden"><line y1="${T}" y2="${H - B}" class="cr"/><circle r="4" fill="${VZ.paid}" class="ring"/><circle r="4" fill="${VZ.own}" class="ring"/></g></svg>
-      <div class="legend"><span><i style="background:${VZ.own}"></i>Valeur aujourd’hui</span><span><i style="background:${VZ.paid}"></i>Prix payé</span><span class="dim">cumul des achats, mois par mois</span></div>`;
+      <g class="cross" visibility="hidden"><line y1="${T}" y2="${H - B}" class="cr"/><circle r="4" fill="${VZ.paid}" class="ring"/><circle r="4" fill="${VZ.up}" class="ring"/></g></svg>
+      <div class="legend"><span><i style="background:${VZ.up}"></i>Valeur aujourd’hui</span><span><i style="background:${VZ.paid}"></i>Prix payé</span><span class="dim">cumul des achats, mois par mois</span></div>`;
     const g = $('.cross', el), svg = $('svg', el), [l, ca, cb] = g.children;
     const move = e => {
       const i = Math.max(0, Math.min(pts.length - 1, Math.round((e.clientX - svg.getBoundingClientRect().left - L) / (W - L - R) * (pts.length - 1)))), p = pts[i], x = X(i);
@@ -382,7 +382,7 @@ const DRAW = {
     const pts = D.o.filter(m => m.price > 0 && m.value != null), W = el.clientWidth, H = Math.round(Math.min(400, Math.max(260, W * .62))), L = 46, R = 12, T = 12, B = 40;
     const sx = scale(Math.max(...pts.map(m => m.price))), sy = scale(Math.max(...pts.map(m => m.value))), X = v => L + v / sx.top * (W - L - R), Y = v => H - B - v / sy.top * (H - T - B), lim = Math.min(sx.top, sy.top);
     const byGap = [...pts].sort((a, b) => (b.value - b.price) - (a.value - a.price)), named = byGap.filter(m => m.value > m.price).slice(0, 2);
-    const color = m => m.value > m.price ? VZ.own : m.value < m.price ? VZ.loss : VZ.rest, up = pts.filter(m => m.value > m.price), down = pts.filter(m => m.value < m.price);
+    const color = m => m.value > m.price ? VZ.up : m.value < m.price ? VZ.loss : VZ.rest, up = pts.filter(m => m.value > m.price), down = pts.filter(m => m.value < m.price);
     /* Les films au même endroit forment un seul point, plus gros, qui ouvre leur liste */
     const dots = [];
     pts.forEach(m => { const x = X(m.price), y = Y(m.value), d = dots.find(d => color(d.f[0]) === color(m) && Math.hypot(d.x - x, d.y - y) < 9); d ? d.f.push(m) : dots.push({ x: +x.toFixed(1), y: +y.toFixed(1), f: [m] }); });
@@ -394,6 +394,6 @@ const DRAW = {
       <line x1="${X(0)}" y1="${Y(0)}" x2="${X(lim)}" y2="${Y(lim)}" class="diag"/>${svgText(X(lim) - 2, Y(lim) + 30, 'valeur = prix', 'ax', 'end')}
       ${dots.map(d => `<circle cx="${d.x}" cy="${d.y}" r="12" class="pt-hit" ${d.at}/>`).join('')}${dots.map(d => `<circle cx="${d.x}" cy="${d.y}" r="${d.f.length > 1 ? 6.5 : 4.5}" fill="${color(d.f[0])}" class="ring pt" ${d.at}/>`).join('')}
       ${named.map(m => { const right = X(m.price) + 10 + m.title.length * 7 < W; return svgText(X(m.price) + (right ? 10 : -10), Y(m.value) + 4, esc(m.title.length > 26 ? m.title.slice(0, 25) + '…' : m.title), 'sl', right ? 'start' : 'end'); }).join('')}</svg>
-      <div class="legend"><span${set('Valent plus que leur prix', up)}><i style="background:${VZ.own}"></i>▲ Vaut plus <b>${up.length}</b></span><span${set('Valent moins que leur prix', down)}><i style="background:${VZ.loss}"></i>▼ Vaut moins <b>${down.length}</b></span>${dots.some(d => d.f.length > 1) ? '<span class="dim">gros point = plusieurs films</span>' : ''}</div>`;
+      <div class="legend"><span${set('Valent plus que leur prix', up)}><i style="background:${VZ.up}"></i>▲ Vaut plus <b>${up.length}</b></span><span${set('Valent moins que leur prix', down)}><i style="background:${VZ.loss}"></i>▼ Vaut moins <b>${down.length}</b></span>${dots.some(d => d.f.length > 1) ? '<span class="dim">gros point = plusieurs films</span>' : ''}</div>`;
   },
 };

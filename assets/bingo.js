@@ -163,7 +163,7 @@ function bShop(title) {
     <div class="shops">${shopLinks({ title, steel: true, fmt: '4K' }).map(([n, u, c]) => `<a class="shop" href="${u}" target="_blank" rel="noopener" style="color:${c}">${n}${ICON.ext}</a>`).join('')}</div></div></div>`);
   $$('[data-close]', ov).forEach(b => b.onclick = () => closeOverlay(ov));
 }
-const section = (t, body, sub) => `<div class="section-title">${t}${sub ? ` <span class="st-sub">${sub}</span>` : ''}</div>${body}`;
+const section = (t, body, sub) => `<div class="section-title">${t}${sub ? ` <span class="row-sub">${sub}</span>` : ''}</div>${body}`;
 
 /* ==========================================================
    ACCUEIL DU BINGO
@@ -313,7 +313,7 @@ function renderBingoDetail(type, name) {
   if (!['all', 'own', 'pend', 'miss'].includes(U.cf)) U.cf = 'all';
 
   view.innerHTML = `<div class="page wrap bingo-page"><a href="#/bingo/${type}" class="back-link">‹ ${b.t}</a>
-  <div class="bdh${s.done ? ' done' : ''}">
+  <div class="bdh${s.done ? ' done' : ''}">${ambBg(s.cells.filter(c => c.own?.land).sort((a, b) => (b.own.rating || 0) - (a.own.rating || 0))[0]?.own)}
     <div class="person-av${avCls(type)}">${bingoAvatar(type, name, s)}</div>
     <div class="info">
       <div class="kick">${b.ic} ${b.one}</div>
