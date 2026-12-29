@@ -1501,7 +1501,7 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/sSQDxwm4r28YpJSQVyVOtpYVs0E.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/dwFgqr0Qfa8KhV2UyrA8YS7khTS.jpg",
       "altPoster": "https://static.fnac-static.com/multimedia/Images/FR/NR/cd/93/26/19305421/1507-1/tsp20250904085043/Le-Silence-des-agneaux-Edition-Collector-Limitee-Steelbook-Blu-ray-4K-Ultra-HD.jpg",
-      "categories": ["Classiques", "Années 90", "Top 10", "Récompensés aux Oscars", "Horreur"],
+      "categories": ["Classiques", "Années 90", "Récompensés aux Oscars", "Horreur"],
       "technicalSpecs": {
         "resolution": "4K",
         "hdr": "Dolby Vision",
@@ -1584,24 +1584,6 @@
       "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2025-12-10"
-    },
-    {
-      "id": "tt10676052",
-      "title": "Les Quatre Fantastiques: Premiers pas",
-      "year": 2025,
-      "genres": ["Science-fiction", "Aventure", "Action", "Super héros"],
-      "people": ["Pedro Pascal", "Vanessa Kirby", "Ebon Moss-Bachrach", "Joseph Quinn", "Ralph Ineson", "Julia Garner"],
-      "directors": ["Matt Shakman"],
-      "runtime": 114,
-      "rating": 7.0,
-      "overview": "L'une des familles les plus emblématiques de Marvel arrive sur grand écran: les 4 Fantastiques.",
-      "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/rNc4KARs6fVa4axzvuv3NfUiNy1.jpg",
-      "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/7u80OGgz2NytCjSuKonxM8VTuZI.jpg",
-      "altPoster": "https://static.fnac-static.com/multimedia/Images/FR/NR/b2/96/24/19175090/1507-1/tsp20250924083241/Les-4-Fantastiques-Premiers-pas-Edition-Limitee-Steelbook-Blu-ray-4K-Ultra-HD.jpg",
-      "categories": ["wishlist"],
-      "tags": ["4K", "steelbook"],
-      "country": "États-Unis",
-      "added": "2025-11-26"
     },
     {
       "id": "tt0099487",
@@ -1727,7 +1709,7 @@
       "id": "tt0073195",
       "title": "Les Dents de la mer",
       "year": 1975,
-      "price": 60.00,
+      "price": 0.00,
       "marketValue": 60.00,
       "genres": ["Thriller", "Horreur", "Aventure", "Catastrophe"],
       "people": ["Roy Scheider", "Robert Shaw", "Richard Dreyfuss", "Lorraine Gary", "Murray Hamilton", "Carl Gottlieb", "Jeffrey Kramer"],
@@ -2735,6 +2717,8 @@
       "id": "tt0093058",
       "title": "Full Metal Jacket",
       "year": 1987,
+      "price": 29.99,
+      "marketValue": 30.00,
       "genres": ["Drame", "Guerre"],
       "people": ["Matthew Modine", "R. Lee Ermey", "Vincent D'Onofrio", "Adam Baldwin", "Arliss Howard", "Kevin Major Howard", "Tim Colceri"],
       "directors": ["Stanley Kubrick"],
@@ -2744,11 +2728,17 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/kMKyx1k8hWWscYFnPbnxxN4Eqo4.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/lQvuJEeT8sA2jBNZCIOAI4ypYtQ.jpg",
       "altPoster": "https://static.fnac-static.com/multimedia/Images/FR/NR/95/83/19/18449301/1507-1/tsp20250218145106/Full-Metal-Jacket-Steelbook-Blu-ray-4K-Ultra-HD.jpg",
-      "categories": ["wishlist"],
+      "categories": ["Classiques", "Guerre"],
+      "technicalSpecs": {
+        "resolution": "4K",
+        "hdr": "HDR10",
+        "audio": "DTS-HD MA 5.1",
+        "bitrate": "63"
+      },
       "tags": ["4K", "steelbook"],
       "publisher": "Warner Bros",
       "country": "États-Unis",
-      "added": "2026-11-11"
+      "added": "2026-12-29"
     },
     {
       "id": "tt6751668",
@@ -3005,6 +2995,7 @@
       "title": "Orange mécanique",
       "year": 1971,
       "price": 29.99,
+      "marketValue": 35.00,
       "genres": ["Science-fiction", "Crime"],
       "people": ["Malcolm McDowell", "Adrienne Corri", "Patrick Magee", "Warren Clarke", "John Clive", "Michael Bates", "Miriam Karlin", "Clive Francis", "Aubrey Morris"],
       "directors": ["Stanley Kubrick"],
@@ -3014,7 +3005,15 @@
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/hfs2NljEaNq5VQlLbLLdp4Elb1V.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/gbYOu3VcD26g5to6I40AgFXdEFr.jpg",
       "altPoster": "https://m.media-amazon.com/images/I/61ORhazT6wS._AC_UF350,350_QL80_.jpg",
+      "categories": ["Classiques", "Science-fiction"],
+      "technicalSpecs": {
+        "resolution": "4K",
+        "hdr": "HDR10",
+        "audio": "DTS-HD MA 5.1",
+        "bitrate": "50"
+      },
       "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
       "country": "Royaume-Uni",
       "added": "2026-12-25"
     },
@@ -4789,6 +4788,8 @@
       "id": "tt0948470",
       "title": "The Amazing Spider-Man",
       "year": 2012,
+      "price": 0.00,
+      "marketValue": 5.00,
       "genres": ["Science-fiction", "Action", "Super héros"],
       "people": ["Andrew Garfield", "Emma Stone", "Sally Field", "Rhys Ifans", "Kelsey Chow", "Jamie Foxx", "Irfan Khan", "Denis Leary"],
       "directors": ["Marc Webb"],
@@ -4797,12 +4798,17 @@
       "overview": "Après avoir été mordu par une araignée génétiquement modifiée, Peter Parker acquiert de nouveaux pouvoirs semblables à ceux d'une araignée et tente de résoudre le mystère de la mort mystérieuse de son père.",
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/jexoNYnPd6vVrmygwF6QZmWPFdu.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/3W9F1P02LjZMYPGc8YwKtnZqK6O.jpg",
-      "altPoster": "https://images.static-bluray.com/movies/covers/245324_large.jpg?t=1613667870",
-      "categories": ["wishlist"],
-      "tags": ["4K", "amaray"],
+      "altPoster": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRdx4jns_xF-64ABaj2koDRcb3QzJpB_H2xrscBpj6sg&s=10",
+      "categories": ["Blockbusters", "Films d'action", "Science-fiction"],
+      "technicalSpecs": {
+        "resolution": "1080p",
+        "audio": "DTS-HD MA 5.1",
+        "bitrate": "25"
+      },
+      "tags": ["blu-ray", "steelbook"],
       "publisher": "Sony Pictures",
       "country": "États-Unis",
-      "added": "2026-12-31"
+      "added": "2026-12-25"
     },
     {
       "id": "tt1872181",
@@ -4835,7 +4841,10 @@
       "overview": "Inspirée de la véritable histoire du groupe de pompiers d'élite appelé Granite Mountain Hotshots qui risquèrent tout pour protéger une petite ville d'un incendie de forêt historique.",
       "poster": "https://media.themoviedb.org/t/p/w440_and_h660_face/cjLfzrXjqntTifBfZ1qF91gYCd6.jpg",
       "netflixPoster": "https://media.themoviedb.org/t/p/w1000_and_h563_face/jSisznd2K5sUhO2LZN9uP5djRBd.jpg",
+      "altPoster": "https://m.media-amazon.com/images/I/81p4JeaGZ3L._AC_UF894,1000_QL80_.jpg",
       "categories": ["wishlist"],
+      "tags": ["blu-ray", "amaray"],
+      "publisher": "Sony Pictures",
       "country": "États-Unis",
       "added": "2026-12-31"
     },
@@ -6322,6 +6331,13 @@
       "poster": "https://image.tmdb.org/t/p/original/4Lsv8iwwrupCaMUiNu5wvhxAyYk.jpg",
       "netflixPoster": "https://image.tmdb.org/t/p/original/hoJGzhFWnjAZcftutsoqXkTTzFt.jpg",
       "altPoster": "https://images.static-bluray.com/movies/covers/415011_large.jpg?t=1781840745",
+      "categories": ["Classiques", "Top 10"],
+      "technicalSpecs": {
+        "resolution": "4K",
+        "hdr": "Dolby Vision",
+        "audio": "DTS-HD MA 5.1",
+        "bitrate": "60"
+      },
       "tags": ["4K", "steelbook"],
       "publisher": "ESC",
       "country": "Italie",
@@ -6614,7 +6630,7 @@
     },
     {
       "id": "tt10676052",
-      "title": "The Fantastic Four: First Steps",
+      "title": "Les Quatre Fantastiques: Premiers pas",
       "year": 2025,
       "genres": ["Science-fiction", "Action", "Aventure"],
       "people": ["Pedro Pascal", "Vanessa Kirby", "Ebon Moss-Bachrach", "Joseph Quinn", "Ralph Ineson", "Julia Garner", "Paul Walter Hauser", "John Malkovich", "Natasha Lyonne", "Sarah Niles", "Mark Gatiss"],
@@ -6687,6 +6703,85 @@
       "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2026-12-21"
+    },
+    {
+      "id": "tt0109506",
+      "title": "The Crow",
+      "year": 1994,
+      "price": 0.00,
+      "marketValue": 30.00,
+      "genres": ["Action", "Fantastique", "Super héros"],
+      "people": ["Brandon Lee", "Ernie Hudson", "Michael Wincott", "Bai Ling", "David Patrick Kelly", "Michael Massee", "Jon Polito", "Tony Todd", "Michael Berryman", "Anna Thomson", "Marco Rodríguez", "Sofia Shinas"],
+      "directors": ["Alex Proyas"],
+      "runtime": 102,
+      "rating": 7.5,
+      "overview": "Un homme assassiné violemment revient à la vie pour venger son meurtre et celui de sa fiancée.",
+      "poster": "https://image.tmdb.org/t/p/original/rMMB3v6jYHjsvXRNJYESacoTD7j.jpg",
+      "netflixPoster": "https://image.tmdb.org/t/p/original/sUKBBzyG1HpSee7m8WDoeivUgz.jpg",
+      "altPoster": "https://4k-ultra-hd.fr/wp-content/uploads/2026/08/the-crow-4k-steelbook-1.jpg.webp",
+      "categories": ["Années 90", "Films d'action"],
+      "technicalSpecs": {
+        "resolution": "4K",
+        "hdr": "Dolby Vision",
+        "audio": "DTS-HD MA 5.1",
+        "bitrate": "52"
+      },
+      "tags": ["4K", "steelbook"],
+      "publisher": "Paramount",
+      "country": "États-Unis",
+      "added": "2026-12-25"
+    },
+    {
+      "id": "tt5969696",
+      "title": "Battleship Island",
+      "year": 2017,
+      "price": 0.00,
+      "marketValue": 5.00,
+      "genres": ["Histoire", "Action", "Drame"],
+      "people": ["Hwang Jeong-min", "So Ji-sub", "Song Joong-ki", "Lee Jung-hyun", "Kim Su-an", "Lee Geung-young", "Kim Min-jae"],
+      "directors": ["Ryoo Seung-wan"],
+      "runtime": 132,
+      "rating": 7.1,
+      "overview": "La tentative d'évasion pendant la période coloniale japonaise de 400 Coréens emmenés de force sur l'île d'Hashima où ils sont forcés à la mine.",
+      "poster": "https://image.tmdb.org/t/p/original/iuVASPE5WtlUsqllyWhjcjWkBvT.jpg",
+      "netflixPoster": "https://image.tmdb.org/t/p/original/dkqCGYjpVYAc0Alae594eOs2MiV.jpg",
+      "altPoster": "https://m.media-amazon.com/images/I/61L6rwPgbdS._AC_UF894,1000_QL80_.jpg",
+      "categories": ["Films d'action"],
+      "technicalSpecs": {
+        "resolution": "1080p",
+        "audio": "DTS-HD MA 5.1",
+        "bitrate": "34"
+      },
+      "tags": ["blu-ray", "steelbook"],
+      "publisher": "HK Vidéo",
+      "country": "Corée du Sud",
+      "added": "2026-12-25"
+    },
+    {
+      "id": "tt1637688",
+      "title": "Time Out",
+      "year": 2011,
+      "price": 0.00,
+      "marketValue": 5.00,
+      "genres": ["Action", "Science-fiction", "Thriller", "Crime"],
+      "people": ["Amanda Seyfried", "Justin Timberlake", "Collins Pennie", "Cillian Murphy", "Olivia Wilde", "Matthew Bomer", "Alex Pettyfer", "Vincent Kartheiser", "Johnny Galecki", "Elena Satine", "Yaya DaCosta", "Rachel Roberts"],
+      "directors": ["Andrew Niccol"],
+      "runtime": 109,
+      "rating": 6.7,
+      "overview": "Dans un avenir où les gens cessent de vieillir à 25 ans, mais sont conçus pour ne vivre qu'une année de plus, avoir les moyens de se sortir de la situation donne une occasion d'obtenir la jeunesse immortelle. Will Salas se retrouve accusé de meurtre et en fuite avec un otage - un lien qui devient un élément important de la lutte contre le système.",
+      "poster": "https://image.tmdb.org/t/p/original/A9cXeUzYJ2z8xniNpZGDZgU2XaD.jpg",
+      "netflixPoster": "https://image.tmdb.org/t/p/original/cTrK0R8XCUClZ73M2EBRYY2YE7h.jpg",
+      "altPoster": "https://thumbs.coleka.com/media/item/201709/10/blu-ray-steelbook-time-out_250x250.webp",
+      "categories": ["Films d'action", "Science-fiction"],
+      "technicalSpecs": {
+        "resolution": "1080p",
+        "audio": "DTS-HD MA 5.1",
+        "bitrate": "31"
+      },
+      "tags": ["blu-ray", "steelbook"],
+      "publisher": "20th Century Studios",
+      "country": "États-Unis",
+      "added": "2026-12-28"
     }
   ]
 }
