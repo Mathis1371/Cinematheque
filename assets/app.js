@@ -607,27 +607,37 @@ function renderHome() {
 
   view.innerHTML = `${heroes.length ? `<section class="hero" id="hero">${heroes.map((m, i) => `<div class="hero-slide${i ? '' : ' on'}">${i ? '' : heroImg(m, true)}</div>`).join('')}
     <div class="hero-info"><div class="wrap" id="heroInfo"></div></div>
-    <div class="hero-dots">${heroes.map((m, i) => `<button data-i="${i}" class="${i ? '' : 'on'}" aria-label="${esc(m.title)}" title="${esc(m.title)}">${wide ? `<img src="${esc(tm(m.land, 'w300') || m.land)}" alt="" decoding="async" referrerpolicy="no-referrer"><b><i></i></b>` : '<i></i>'}</button>`).join('')}</div></section>` : '<div style="height:30px"></div>'}
+    <div class="hero-dots">${heroes.map((m, i) => `<button data-i="${i}" class="${i ? '' : 'on'}" aria-label="${esc(m.title)}" title="${esc(m.title)}">${wide ? `<img src="${esc(tm(m.land, 'w300') || m.land)}" alt="" decoding="async" referrerpolicy="no-referrer"><b><u><i></i></u></b>` : '<i></i>'}</button>`).join('')}</div></section>` : '<div style="height:30px"></div>'}
     <div class="rows wrap"><div class="spots" id="spots">${spotsHTML(soon, owned)}</div>${rows.join('')}</div>`;
   initRows(view);
   bindSpots(owned);
   if (!heroes.length) return;
-  let cur = 0, spent = 0; // spent : temps d'affichage du film en cours, en ms
+  let cur = 0, bar = null, waits = 0; // bar : animation du trait, qui sert aussi de minuteur
   const slides = $$('.hero-slide', view);
   // une seule bannière chargée à la fois, puis la suivante juste avant son tour
   const fill = i => { i %= heroes.length; if (slides[i].isConnected && !slides[i].firstChild) slides[i].innerHTML = heroImg(heroes[i]); };
   const hero = $('#hero'), dots = $('.hero-dots', view);
   // Le minuteur ne s'arrête que si la bannière n'est pas à l'écran : fiche ouverte, page défilée ou autre onglet
-  const tick = dt => {
-    spent += dt;
-    dots.style.setProperty('--p', Math.min(100, spent / HERO_S / 10));
+  const away = () => document.hidden || document.body.classList.contains('noscroll') || scrollY > hero.offsetHeight * .7;
+  // Une seule animation du début à la fin, menée par la carte graphique : le trait avance sans à-coups
+  const startBar = () => {
+    bar?.cancel(); waits = 0;
+    bar = $$('i', dots)[cur].animate([{ transform: 'translateX(-100%)' }, { transform: 'none' }], { duration: HERO_S * 1000, fill: 'forwards' });
+    bar.onfinish = next;
+  };
+  const next = () => {
+    if (!hero.isConnected || away()) return;
+    const im = slides[(cur + 1) % heroes.length].querySelector('.img');
+    if (im && !im.complete && waits++ < 16) return; // image suivante encore en route : on lui laisse un instant
+    show(cur + 1);
   };
   const show = i => {
-    cur = (i + heroes.length) % heroes.length; spent = 0; tick(0);
+    cur = (i + heroes.length) % heroes.length;
     fill(cur); setTimeout(fill, 3000, cur + 1);
     const m = heroes[cur];
     slides.forEach((s, j) => s.classList.toggle('on', j === cur));
     $$('.hero-dots button', view).forEach((s, j) => s.classList.toggle('on', j === cur));
+    startBar();
     $('#heroInfo').innerHTML = `<div class="hero-kicker">${m.steel ? 'Steelbook' : 'Édition'} ${m.fmt || ''}<span class="since"> · Dans ma collection${m.added ? ` depuis ${MONTHS[+m.added.slice(5, 7) - 1]} ${m.added.slice(0, 4)}` : ''}</span></div>
       <h1 class="hero-title${m.title.length > 26 ? ' long' : ''}">${esc(m.title)}</h1>
       <div class="hero-meta">${m.rating ? `<span class="rating">★ ${m.rating}</span>` : ''}${m.year ? `<span>${m.year}</span>` : ''}${m.runtime ? `<span>${fmtRt(m.runtime)}</span>` : ''}<span>${esc(m.genres.slice(0, 3).join(' · '))}</span>${m.hdr ? `<span class="pill">${m.hdr}</span>` : ''}${isSeen(m) ? '<span class="pill green">Vu</span>' : ''}</div>
@@ -636,14 +646,10 @@ function renderHome() {
     $('#heroRandom').onclick = openRandom;
   };
   show(0);
-  let last = performance.now();
   S.heroTimer = setInterval(() => {
-    const now = performance.now(), dt = Math.min(now - last, 1000); last = now;
-    if (document.hidden || document.body.classList.contains('noscroll') || scrollY > hero.offsetHeight * .7) return;
-    if (spent + dt < HERO_S * 1000) return tick(dt);
-    const next = slides[(cur + 1) % heroes.length].querySelector('.img');
-    if (next && !next.complete && spent < HERO_S * 1500) return tick(dt); // image suivante encore en route : on lui laisse un instant
-    show(cur + 1);
+    if (bar.playState === 'finished') next();
+    else if (away()) bar.pause();
+    else if (bar.playState === 'paused') bar.play();
   }, 250);
   $$('.hero-dots button', view).forEach(b => b.onclick = () => show(+b.dataset.i));
   let tx = null;

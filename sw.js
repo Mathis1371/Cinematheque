@@ -3,7 +3,7 @@
      le fichier n'a pas changé) ; hors ligne, ou si le réseau traîne plus de 3 s, on prend la copie locale
    - scripts, styles et polices de la version en cours : copie locale tout de suite, vérifiée en arrière-plan
    - affiches TMDB : gardées en cache pour un affichage instantané et hors ligne */
-const V = 25, SHELL = 'cine-shell-v' + V, IMG = 'cine-img-v2';
+const V = 26, SHELL = 'cine-shell-v' + V, IMG = 'cine-img-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'assets/style.css', 'assets/references.js', 'assets/format.js', 'assets/app.js', 'assets/bingo.js',
   'assets/wishlist.js', 'assets/collection.js', 'assets/stats.js', 'assets/seance.js', 'assets/remplir.js', 'assets/mobile.js', 'assets/fonts/inter.woff2', 'assets/fonts/bebas-neue.woff2',
   'data/movies.json', 'assets/icons/icon-192.png'];
