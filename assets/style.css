@@ -1385,25 +1385,15 @@ body:not(.scrolled):has(#hero) .h-actions>*{background:rgba(10,10,12,.42);border
 .up-card .ps{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
 
 /* ==========================================================
-   Vie de la collection : prêts, inventaire, index A–Z, petites affiches
+   Inventaire, index A–Z, petites affiches
    ========================================================== */
 .scard{min-width:0;content-visibility:auto;contain-intrinsic-size:auto 340px}
-.corner.b{top:auto;bottom:8px;left:8px}
-.mini.lent{color:#ffb86b}
-.lent-to{color:#ffb86b;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lent-link{color:#ffb86b;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,184,107,.4)}
-.wpanel.lent{background:rgba(255,184,107,.07);border-color:rgba(255,184,107,.24)}
-.wpanel.lent .lp{flex:1;min-width:0}
-.wpanel.lent .lbl{margin-bottom:4px}
-.editor.loan{width:min(460px,100%)}
-.editor.loan .form-grid{align-content:start}
-.loan-ok .btn{width:100%;justify-content:center}
 
 .pgrid.mini-g{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:16px 11px}
 .pgrid.mini-g .pcard{contain-intrinsic-size:auto 200px}
 .pgrid.mini-g .pt{font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pgrid.mini-g .pm{display:none}
-.pgrid.mini-g .corner{top:5px}.pgrid.mini-g .corner.l,.pgrid.mini-g .corner.b{left:5px}.pgrid.mini-g .corner.r{right:5px}.pgrid.mini-g .corner.b{top:auto;bottom:5px}
+.pgrid.mini-g .corner{top:5px}.pgrid.mini-g .corner.l{left:5px}.pgrid.mini-g .corner.r{right:5px}
 .pgrid.mini-g .mini{font-size:8.5px;padding:4px 5px;letter-spacing:.3px}
 
 .cat [data-k]{scroll-margin-top:calc(var(--header) + var(--sat) + 14px)}
@@ -1430,7 +1420,6 @@ body:not(.scrolled):has(#hero) .h-actions>*{background:rgba(10,10,12,.42);border
   .cat .head-acts{flex-wrap:nowrap}
   .cat .head-acts .btn:not(.primary){width:40px;padding:0;justify-content:center}
   .cat .toolbar .seg button{padding:0 11px}
-  .wpanel.lent .lp{flex:1 1 100%}
   .pgrid.mini-g{grid-template-columns:repeat(3,1fr);gap:12px 8px}
 }
 

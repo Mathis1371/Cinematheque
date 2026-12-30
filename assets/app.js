@@ -288,13 +288,12 @@ function exportCollection() {
 function importText(text) {
   try {
     const p = JSON.parse(text.slice(0, text.lastIndexOf('}') + 1));
-    if (!p.movies && (p.seen || p.ratings || p.bingos || p.wish || p.loans)) {
+    if (!p.movies && (p.seen || p.ratings || p.bingos || p.wish)) {
       Object.assign(S.user.seen, p.seen || {}); Object.assign(S.user.ratings, p.ratings || {});
       if (Array.isArray(p.bingos)) { S.user.bingos ||= []; p.bingos.forEach(b => { const i = S.user.bingos.findIndex(x => x.name === b.name); if (i >= 0) S.user.bingos[i] = b; else S.user.bingos.push(b); }); }
       if (Array.isArray(p.bingoPins)) S.user.bingoPins = uniq([...(S.user.bingoPins || []), ...p.bingoPins]);
       if (p.bingoDone) S.user.bingoDone = { ...p.bingoDone, ...(S.user.bingoDone || {}) };
       if (p.wish) S.user.wish = { ...(S.user.wish || {}), ...p.wish };
-      if (p.loans) S.user.loans = { ...S.user.loans, ...p.loans };
       saveUser();
       toast('Données personnelles restaurées'); route(); return;
     }
@@ -369,14 +368,14 @@ function avatar(name) {
 /* ---------- Gabarits de cartes ---------- */
 function minis(m) {
   const l = [m.fmt === '4K' && '<span class="k4">4K</span>', m.steel && '<span class="steel">STEEL</span>'].filter(Boolean).join('');
-  return (l && `<div class="corner l"><span class="mini">${l}</span></div>`) + (isSeen(m) ? '<div class="corner r"><span class="mini seen" title="Vu">VU</span></div>' : '') + loanBadge(m);
+  return (l && `<div class="corner l"><span class="mini">${l}</span></div>`) + (isSeen(m) ? '<div class="corner r"><span class="mini seen" title="Vu">VU</span></div>' : '');
 }
 /* Couleurs du film, floutées, en éclairage de fond */
 const ambBg = m => m?.land ? `<div class="amb-in" style="background-image:url(&quot;${esc(encodeURI(TMR.test(m.land) ? tm(m.land, 'w300') : m.land).replace(/%25/g, '%'))}&quot;)"></div>` : '';
 function pcard(m, extra = '') {
   return `<div class="pcard" data-k="${esc(m.key)}" tabindex="0" role="button"><div class="pp skel">${posterImg(m)}${minis(m)}</div>
   <div class="pt">${esc(m.title)}</div>
-  <div class="pm">${extra || (loanOf(m) ? `<span class="lent-to">chez ${esc(loanOf(m).to)} · ${loanAgo(loanOf(m))}</span>` : '') || [m.year, m.runtime && fmtRt(m.runtime)].filter(Boolean).join(' · ')}${!extra && !loanOf(m) && m.rating ? `<span class="rating">★ ${m.rating}</span>` : ''}</div></div>`;
+  <div class="pm">${extra || [m.year, m.runtime && fmtRt(m.runtime)].filter(Boolean).join(' · ')}${!extra && m.rating ? `<span class="rating">★ ${m.rating}</span>` : ''}</div></div>`;
 }
 function lcard(m) {
   return `<div class="lcard skel" data-k="${esc(m.key)}" tabindex="0" role="button">${landImg(m)}${minis(m)}
@@ -700,7 +699,6 @@ const FACETS = {
   fmt: { t: 'Format', get: m => [m.fmt], lab: v => v === '4K' ? '4K UHD' : v },
   ed: { t: 'Édition', get: m => [m.ed] },
   seen: { t: 'Visionnage', own: true, get: m => [isSeen(m) ? 'yes' : 'no'], lab: v => v === 'yes' ? 'Vus' : 'Pas encore vus' },
-  loan: { t: 'Prêt', own: true, get: m => Object.keys(S.user.loans).length ? [loanOf(m) ? 'yes' : 'no'] : [], lab: v => v === 'yes' ? 'Prêtés' : 'Chez moi' },
   dur: { t: 'Durée', get: m => [!m.runtime ? '' : m.runtime < 105 ? 's' : m.runtime <= 140 ? 'm' : 'x'], lab: v => ({ s: '< 1h45', m: '1h45 – 2h20', x: '> 2h20' })[v], order: ['s', 'm', 'x'] },
   decade: { t: 'Décennie', get: m => [m.decade], lab: v => `${v.slice(2)}s`, chip: v => `Années ${v}`, num: true },
   hdr: { t: 'HDR', own: true, get: m => [m.hdr] },
@@ -755,10 +753,10 @@ function applyFilters(arr, f) {
 function renderCatalog(scope) {
   const f = fOf(scope);
   const base = list(scope);
-  const isWish = scope === 'wish', nLent = base.filter(loanOf).length;
+  const isWish = scope === 'wish';
   view.innerHTML = `<div class="page wrap cat">
     <div class="page-head"><div><h1 class="page-title">${isWish ? 'Wishlist' : 'Ma collection'}</h1>
-      <div class="page-sub">${isWish ? `${plural(base.length, 'film')} convoité${base.length > 1 ? 's' : ''} · ${base.filter(m => m.steel).length} en steelbook` : `${plural(base.length, 'film')} · ${base.filter(m => m.fmt === '4K').length} en 4K · ${base.filter(m => isSeen(m)).length} vus${nLent ? ` · <button class="lent-link" id="catLent">${plural(nLent, 'prêté')}</button>` : ''}`}</div></div>
+      <div class="page-sub">${isWish ? `${plural(base.length, 'film')} convoité${base.length > 1 ? 's' : ''} · ${base.filter(m => m.steel).length} en steelbook` : `${plural(base.length, 'film')} · ${base.filter(m => m.fmt === '4K').length} en 4K · ${base.filter(m => isSeen(m)).length} vus`}</div></div>
       <div class="head-acts">${isWish ? `<button class="btn" id="catShare" aria-label="Liste de cadeaux">${ICON.gift}<span class="lg">Liste de cadeaux</span></button>` : ''}<button class="btn" id="catRandom" aria-label="Un film au hasard">${ICON.dice}<span class="lg">Au hasard</span></button><button class="btn primary" id="catAdd">+ Ajouter</button></div></div>
     <div class="toolbar">
       <div class="field">${ICON.search}<input class="input" id="q" type="search" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${matchMedia('(max-width:520px)').matches ? 'Rechercher' : 'Titre, réalisateur, acteur, genre…'}" value="${esc(f.q)}" autocomplete="off"></div>
@@ -817,7 +815,6 @@ function renderCatalog(scope) {
   $$('.seg button', view).forEach(b => b.onclick = () => { f.view = b.dataset.v; $$('.seg button', view).forEach(x => x.classList.toggle('on', x === b)); upd(); });
   $('#catAdd').onclick = () => openEditor(null, isWish ? { wish: true } : {});
   if (isWish) $('#catShare').onclick = openShare;
-  if (nLent) $('#catLent').onclick = () => goCatalog({ loan: 'yes' });
   $('#catRandom').onclick = () => { const r = applyFilters(base, f); if (r.length) openFilm(r[Math.random() * r.length | 0].key, r.map(m => m.key)); };
   if (!$('#sort').value) { f.sort = 'title'; f.dir = 'asc'; $('#sort').value = 'title'; }
   renderPanel(); renderResults();
@@ -1000,11 +997,10 @@ function fillFilm(ov, m) {
         <h2 class="m-title">${esc(m.title)}</h2>
         <div class="m-meta">${[m.year, fmtRt(m.runtime), m.rating && `★ ${m.rating}`, esc(m.country)].map((x, i) => x ? `<span${i === 2 ? ' class="rating"' : ''}>${x}</span>` : '').join('')}</div>
         <div class="m-pills">${statusPill}${m.fmt ? `<span class="pill ${m.fmt === '4K' ? 'k4' : 'br'}">${m.fmt === '4K' ? '4K UHD' : 'Blu-ray'}</span>` : ''}${m.steel ? '<span class="pill steel">Steelbook</span>' : ''}${m.imax ? '<span class="pill">IMAX</span>' : ''}${m.publisher ? `<span class="pill" role="button" tabindex="0" data-pub="${esc(m.publisher)}" title="Voir tous les films de cet éditeur" style="cursor:pointer">${esc(m.publisher)}</span>` : ''}</div>
-        ${m.wish && typeof wishSheetHTML === 'function' ? wishSheetHTML(m) : ''}${loanPanel(m)}
+        ${m.wish && typeof wishSheetHTML === 'function' ? wishSheetHTML(m) : ''}
         <div class="m-actions">
           ${m.wish ? '' : `<button class="btn sm${isSeen(m) ? ' on' : ''}" id="mSeen">${ICON.eye} ${isSeen(m) ? 'Vu' : 'Marquer comme vu'}</button>`}
           ${m.wish ? `<button class="btn sm primary" id="mBought">${ICON.cart} Je l'ai acheté</button>` : ''}
-          ${m.owned && !loanOf(m) ? `<button class="btn sm" id="mLend">${ICON.user} Prêter</button>` : ''}
           <button class="btn sm" id="mEdit">${ICON.edit} Modifier</button>
           ${m.wish ? '' : `<span class="stars" id="mStars" title="Ma note">${Array.from({ length: 10 }, (_, i) => `<button data-v="${i + 1}" class="${i < mine ? 'on' : ''}" aria-label="${i + 1}/10">${ICON.star}</button>`).join('')}<span class="val">${mine ? mine + '/10' : ''}</span></span>`}
         </div>
@@ -1046,7 +1042,6 @@ function fillFilm(ov, m) {
     stars.onmouseleave = () => paint(myRating(m));
   }
   q('#mEdit').onclick = () => openEditor(m);
-  bindLoan(ov, m);
   q('#mBought') && (q('#mBought').onclick = () => openEditor(m, { bought: true }));
   if (m.wish && typeof bindWishSheet === 'function') bindWishSheet(ov, m);
   initRows(ov);
@@ -1165,7 +1160,7 @@ function openEditor(m, opt = {}) {
   const del = $('#edDel', ov);
   if (del) del.onclick = () => {
     if (!confirm(`Supprimer « ${m.title} » de la collection ?`)) return;
-    touch(m.raw); S.raw.splice(m.i, 1); delete S.user.seen[m.key]; delete S.user.ratings[m.key]; delete S.user.loans[m.key]; saveUser();
+    touch(m.raw); S.raw.splice(m.i, 1); delete S.user.seen[m.key]; delete S.user.ratings[m.key]; saveUser();
     build(); persist(); closeOverlay(ov); if (filmOv) closeOverlay(filmOv); refreshBehind(); toast('Film supprimé');
   };
 }
@@ -1271,7 +1266,7 @@ function renderSettings() {
     <div class="set-card"><h3>${ico('box')} Ma collection</h3><p>${S.canSave ? '<b class="ok">✓ Enregistrement automatique.</b> Tes ajouts et modifications sont écrits directement dans <code>data/movies.json</code>. Une copie du jour est gardée dans <code>data/sauvegardes</code>.' : 'Les ajouts et modifications faits ici sont gardés dans ce navigateur. Exporte <code>movies.json</code> puis remplace celui du dossier <code>data/</code>, ou modifie ta collection sur le Mac avec « Lancer le site » : tout s\'enregistre alors tout seul.'}</p>
       <div class="btns"><button class="btn${S.canSave ? '' : ' primary'}" id="sExp">${ICON.dl} Exporter movies.json</button><button class="btn" id="sImp">${ICON.ul} Importer un JSON</button>${S.canSave ? '<button class="btn" id="sNotes">★ Mettre à jour les notes IMDb</button>' : ''}
       ${S.source === 'local' && S.fileAvailable ? '<button class="btn danger" id="sReset">Revenir au fichier data/movies.json</button>' : ''}</div><p id="sNotesRes" class="dim" style="font-size:13px;margin:10px 0 0" aria-live="polite"></p></div>
-    <div class="set-card"><h3>${ico('eye')} Mes données perso</h3><p>${nSeen} films vus, ${nRat} notes personnelles, ${plural((S.user.bingos || []).length, 'défi')} Bingo perso et ${Object.keys(S.user.wish || {}).length} prix visés et ${plural(Object.keys(S.user.loans).length, 'prêt')}, gardés dans ce navigateur. Fais une sauvegarde pour les retrouver sur un autre appareil.</p>
+    <div class="set-card"><h3>${ico('eye')} Mes données perso</h3><p>${nSeen} films vus, ${nRat} notes personnelles, ${plural((S.user.bingos || []).length, 'défi')} Bingo perso et ${Object.keys(S.user.wish || {}).length} prix visés, gardés dans ce navigateur. Fais une sauvegarde pour les retrouver sur un autre appareil.</p>
       <div class="btns"><button class="btn" id="sUExp">${ICON.dl} Sauvegarder</button><button class="btn" id="sUImp">${ICON.ul} Restaurer</button></div></div>
     <div class="set-card"><h3>${ico('list')} Inventaire</h3><p>La liste de tes films avec édition, prix payé et valeur estimée, à imprimer ou à ouvrir dans un tableur. Utile pour l'assurance.</p>
       <div class="btns"><a class="btn" href="#/inventaire">Ouvrir l'inventaire</a></div></div>
@@ -1294,7 +1289,7 @@ function renderSettings() {
   });
   $('#sImg').onclick = checkImages;
   $('#sReset') && ($('#sReset').onclick = () => { if (!confirm('Abandonner les modifications non exportées et recharger data/movies.json ?')) return; localStorage.removeItem(LS.col); location.reload(); });
-  $('#sUExp').onclick = () => download('mes-donnees-cinematheque.json', { seen: S.user.seen, ratings: S.user.ratings, bingos: S.user.bingos || [], bingoPins: S.user.bingoPins || [], bingoDone: S.user.bingoDone || {}, wish: S.user.wish || {}, loans: S.user.loans });
+  $('#sUExp').onclick = () => download('mes-donnees-cinematheque.json', { seen: S.user.seen, ratings: S.user.ratings, bingos: S.user.bingos || [], bingoPins: S.user.bingoPins || [], bingoDone: S.user.bingoDone || {}, wish: S.user.wish || {} });
   $('#sUImp').onclick = pickFile;
 }
 function renderWelcome() {
