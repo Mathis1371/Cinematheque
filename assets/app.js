@@ -607,7 +607,7 @@ function renderHome() {
 
   view.innerHTML = `${heroes.length ? `<section class="hero" id="hero">${heroes.map((m, i) => `<div class="hero-slide${i ? '' : ' on'}">${i ? '' : heroImg(m, true)}</div>`).join('')}
     <div class="hero-info"><div class="wrap" id="heroInfo"></div></div>
-    <div class="hero-dots">${heroes.map((m, i) => `<button data-i="${i}" class="${i ? '' : 'on'}" aria-label="${esc(m.title)}" title="${esc(m.title)}">${wide ? `<img src="${esc(tm(m.land, 'w300') || m.land)}" alt="" decoding="async" referrerpolicy="no-referrer"><svg viewBox="0 0 92 52" aria-hidden="true"><rect x="1" y="1" width="90" height="50" rx="5" pathLength="100"/></svg>` : ''}<i></i></button>`).join('')}</div></section>` : '<div style="height:30px"></div>'}
+    <div class="hero-dots">${heroes.map((m, i) => `<button data-i="${i}" class="${i ? '' : 'on'}" aria-label="${esc(m.title)}" title="${esc(m.title)}">${wide ? `<img src="${esc(tm(m.land, 'w300') || m.land)}" alt="" decoding="async" referrerpolicy="no-referrer"><b><i></i></b>` : '<i></i>'}</button>`).join('')}</div></section>` : '<div style="height:30px"></div>'}
     <div class="rows wrap"><div class="spots" id="spots">${spotsHTML(soon, owned)}</div>${rows.join('')}</div>`;
   initRows(view);
   bindSpots(owned);
