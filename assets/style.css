@@ -160,7 +160,7 @@ img{display:block;max-width:100%}
 .corner{position:absolute;top:8px;z-index:2;display:flex;gap:4px}
 .corner.l{left:8px}.corner.r{right:8px}
 /* 4K et Steel réunis dans une seule étiquette, sans flou (coûteux quand il y en a 160 à l'écran) */
-.mini{display:inline-flex;align-items:center;font-size:10px;font-weight:800;letter-spacing:.6px;line-height:1;padding:5px 7px;border-radius:var(--r1);background:rgba(10,10,12,.82);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.mini{display:inline-flex;align-items:center;font-size:11px;font-weight:800;letter-spacing:.4px;line-height:1;padding:5px 7px;border-radius:var(--r1);background:rgba(10,10,12,.82);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 .mini .k4{color:#ffd76a}.mini .steel{color:#d5dde6}.mini.seen{color:var(--green)}
 .mini .k4+.steel{margin-left:6px;padding-left:6px;border-left:1px solid rgba(255,255,255,.2)}
 
@@ -280,8 +280,8 @@ textarea.input{height:auto;padding:10px 14px;resize:vertical;min-height:90px;lin
 .m-meta .sep{width:3px;height:3px;border-radius:50%;background:var(--dim)}
 .m-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
 .m-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
-.stars{display:inline-flex;gap:2px;align-items:center}
-.stars button{width:20px;height:20px;color:#3a3a44;transition:.12s}
+.stars{display:inline-flex;gap:0;align-items:center}
+.stars button{width:24px;height:24px;padding:2px;color:#3a3a44;transition:.12s}
 .stars button svg{width:100%;height:100%}
 .stars button.on{color:var(--gold)}
 .stars .val{font-size:13px;font-weight:700;color:var(--gold);margin-left:6px;min-width:30px}
@@ -985,7 +985,7 @@ img{-webkit-touch-callout:none}
   .input,.select,input,select,textarea{font-size:16px}
   /* Zones tactiles plus confortables */
   .chip{height:36px;padding:0 14px}
-  .stars{gap:4px}.stars button{width:28px;height:28px}
+  .stars{gap:0;touch-action:pan-y}.stars button{width:36px;height:44px;padding:0 5px}
   .seg button{height:42px;padding:0 14px}
   .hero-dots button{position:relative}
   .hero-dots button::after{content:"";position:absolute;inset:-14px -4px}
@@ -1062,8 +1062,6 @@ img{-webkit-touch-callout:none}
   .sgrid{grid-template-columns:repeat(2,1fr);gap:12px}
 
   /* Fiche : note perso sur toute la largeur, recherche, fenêtres compactes */
-  .m-actions .stars{display:flex;flex-basis:100%;min-width:0;max-width:100%;gap:2px;margin-top:2px}
-  .m-actions .stars button{flex:1 1 0;width:auto;min-width:0;max-width:30px;height:30px}
   .palette-in input{min-width:0}
   .editor-f .btn{flex:1 1 auto;padding:0 12px;height:44px}
   .roulette{padding:18px 18px 22px}
@@ -1392,7 +1390,7 @@ body:not(.scrolled):has(#hero) .h-actions>*{background:rgba(10,10,12,.42);border
 .pgrid.mini-g .pt{font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pgrid.mini-g .pm{display:none}
 .pgrid.mini-g .corner{top:5px}.pgrid.mini-g .corner.l{left:5px}.pgrid.mini-g .corner.r{right:5px}
-.pgrid.mini-g .mini{font-size:8.5px;padding:4px 5px;letter-spacing:.3px}
+.pgrid.mini-g .mini{font-size:9.5px;padding:4px 5px;letter-spacing:.3px}
 
 .cat [data-k]{scroll-margin-top:calc(var(--header) + var(--sat) + 14px)}
 .az{position:fixed;z-index:30;right:max(0px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
@@ -1436,4 +1434,27 @@ body:not(.scrolled):has(#hero) .h-actions>*{background:rgba(10,10,12,.42);border
   .inv .table{font-size:10pt}.inv .table th,.inv .table td{padding:4px 6px;border-color:#bbb}
   .inv .table .hide-sm{display:table-cell}
   .inv .table tr{break-inside:avoid}.inv .table-wrap{overflow:visible}
+}
+
+/* Bas de page caché pendant le chargement : sinon il apparaît puis saute quand les films arrivent */
+#view:has(>.loading)~.footer{display:none}
+
+/* Ma note sur petit écran : rangée pleine largeur sous l'affiche */
+@media (max-width:700px){
+  .m-body>.stars{grid-column:1/-1;display:flex;flex-wrap:wrap}
+  .m-body>.stars button{flex:1 1 0;width:auto;min-width:0;height:44px;padding:0 3px;display:grid;place-items:center}
+  .m-body>.stars button svg{width:100%;max-width:28px;height:auto;aspect-ratio:1}
+  .m-body>.stars .val{order:-1;flex:0 0 100%;margin:0;font-size:14px}
+  .m-body>.stars .val::before{content:"Ma note";margin-right:8px;color:var(--muted);font-weight:600}
+}
+
+/* Zones tactiles : le dessin ne change pas, seule la zone qui réagit au doigt grandit */
+@media (hover:none) and (pointer:coarse){
+  .btn,.icon-btn,.search-trigger,.chip,.bchip{position:relative}
+  .btn::after,.icon-btn::after,.search-trigger::after,.chip::after,.bchip::after,.bpin::after{content:"";position:absolute;inset:-4px 0}
+  .h-actions{gap:10px}
+  .h-actions .icon-btn::after,.h-actions .search-trigger::after{inset:-5px}
+  .page-head .icon-btn::after,.bpin::after{inset:-3px}
+  .m-actions{row-gap:12px}.m-actions .btn.sm::after{inset:-6px 0}
+  .bma .btn::after{inset:-3px 0}
 }

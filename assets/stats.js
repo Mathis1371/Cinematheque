@@ -84,7 +84,7 @@ function hList(groups, { n = 8, fmt = v => v, more } = {}) {
 /* Répartition d'un tout : la part principale en bleu, le reste en gris, les pourcentages dans la barre */
 function shareBar(title, total, parts) {
   parts = parts.filter(p => p[1].length);
-  return `<div class="share"><div class="sub">${title}</div><div class="share-bar">${parts.map(([l, f], i) => { const p = pct(f.length, total); return `<div class="p${Math.min(i, 2)}" style="flex:${f.length}" data-tip="${esc(tip(l, f, p + ' %'))}"${set(l, f)}>${p >= 12 ? p + ' %' : ''}</div>`; }).join('')}</div>
+  return `<div class="share"><div class="sub">${title}</div><div class="share-bar">${parts.map(([l, f], i) => { const p = pct(f.length, total); return `<div class="p${Math.min(i, 2)}" style="flex:${f.length}" data-tip="${esc(tip(l, f, p + ' %'))}" aria-label="${esc(l)}, ${p} %"${set(l, f)}>${p >= 12 ? p + ' %' : ''}</div>`; }).join('')}</div>
     <div class="legend">${parts.map(([l, f], i) => `<span><i class="p${Math.min(i, 2)}"></i>${esc(l)} <b>${f.length}</b></span>`).join('')}</div></div>`;
 }
 const people = (films, get, n) => leaders(groupBy(films, get).map(([k, f]) => [k, f.length]), n);

@@ -443,6 +443,7 @@ function overlay(html, onClose) {
   ov.innerHTML = html;
   ov._onClose = onClose; ov._from = document.activeElement;
   document.body.appendChild(ov);
+  nameFields(ov);
   stack.push(ov);
   document.body.classList.add('noscroll');
   requestAnimationFrame(() => ov.classList.add('show'));
@@ -450,6 +451,18 @@ function overlay(html, onClose) {
   if (panel) { panel.tabIndex = -1; panel.focus({ preventScroll: true }); }
   ov.addEventListener('mousedown', e => { if (e.target === ov) closeOverlay(ov); });
   return ov;
+}
+/* VoiceOver : relie chaque libellé à son champ, donne un nom à la fenêtre et aux boutons sans texte */
+let fieldN = 0;
+function nameFields(ov) {
+  const panel = ov.firstElementChild, h = $('h2', ov);
+  if (panel) { panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); if (h) panel.setAttribute('aria-label', h.textContent.trim()); }
+  $$('label:not([for])', ov).forEach(l => {
+    if (l.querySelector('input,select,textarea')) return;
+    const el = $('input,select,textarea', l.parentElement);
+    if (el) l.htmlFor = el.id ||= `champ${++fieldN}`;
+  });
+  $$('[data-close]:not([aria-label])', ov).forEach(b => { if (!b.textContent.trim()) b.setAttribute('aria-label', 'Fermer'); });
 }
 /* nav = fermeture due à un changement de page (on ne touche pas à l'historique) */
 function closeOverlay(ov = stack[stack.length - 1], nav = false) {
@@ -767,9 +780,9 @@ function renderCatalog(scope) {
     <div class="toolbar">
       <div class="field">${ICON.search}<input class="input" id="q" type="search" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${matchMedia('(max-width:520px)').matches ? 'Rechercher' : 'Titre, réalisateur, acteur, genre…'}" value="${esc(f.q)}" autocomplete="off"></div>
       <button class="btn" id="fToggle">${ICON.filter} Filtres <span id="fCount"></span></button>
-      <select class="select" id="sort">${Object.entries(SORTS).filter(([k]) => !isWish || !['price', 'value', 'gain', 'mine'].includes(k)).map(([k, v]) => `<option value="${k}"${f.sort === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
+      <select class="select" id="sort" aria-label="Trier par">${Object.entries(SORTS).filter(([k]) => !isWish || !['price', 'value', 'gain', 'mine'].includes(k)).map(([k, v]) => `<option value="${k}"${f.sort === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
       <button class="icon-btn" id="dir" title="Inverser l'ordre" style="border-radius:12px;width:42px;height:42px">${f.dir === 'asc' ? '↑' : '↓'}</button>
-      <select class="select" id="group">${Object.entries(GROUPS).map(([k, v]) => `<option value="${k}"${f.group === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
+      <select class="select" id="group" aria-label="Regrouper">${Object.entries(GROUPS).map(([k, v]) => `<option value="${k}"${f.group === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
       <div class="seg"><button data-v="grid" class="${f.view === 'grid' ? 'on' : ''}" title="Grille" aria-label="Grille">${ICON.grid}</button><button data-v="mini" class="${f.view === 'mini' ? 'on' : ''}" title="Petites affiches" aria-label="Petites affiches">${ICON.mini}</button><button data-v="list" class="${f.view === 'list' ? 'on' : ''}" title="Liste" aria-label="Liste">${ICON.list}</button></div>
     </div>
     <div id="fPanel"></div><div class="active-filters" id="fActive"></div><div id="results"></div></div>`;
@@ -956,7 +969,7 @@ function openFilm(key, ctx = [], fromHistory = false) {
   lastCtx = filmOv._ctx = ctx;
   fillFilm(filmOv, m);
   let sx = null, sy = 0;
-  filmOv.addEventListener('touchstart', e => { if (e.touches.length === 1 && !e.target.closest('.scroller,input,textarea')) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } else sx = null; }, { passive: true });
+  filmOv.addEventListener('touchstart', e => { if (e.touches.length === 1 && !e.target.closest('.scroller,.stars,input,textarea')) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } else sx = null; }, { passive: true });
   filmOv.addEventListener('touchend', e => {
     if (sx == null) return;
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
@@ -983,6 +996,7 @@ function shopLinks(m) {
 }
 function fillFilm(ov, m) {
   ov._key = m.key;
+  ov.firstElementChild.setAttribute('aria-label', m.title);
   if (history.state?.film) history.replaceState({ ...history.state, film: m.key }, '');
   const ctx = ov._ctx || [];
   const pos = ctx.indexOf(m.key);
@@ -1008,7 +1022,7 @@ function fillFilm(ov, m) {
           ${m.wish ? '' : `<button class="btn sm${isSeen(m) ? ' on' : ''}" id="mSeen">${ICON.eye} ${isSeen(m) ? 'Vu' : 'Marquer comme vu'}</button>`}
           ${m.wish ? `<button class="btn sm primary" id="mBought">${ICON.cart} Je l'ai acheté</button>` : ''}
           <button class="btn sm" id="mEdit">${ICON.edit} Modifier</button>
-          ${m.wish ? '' : `<span class="stars" id="mStars" title="Ma note">${Array.from({ length: 10 }, (_, i) => `<button data-v="${i + 1}" class="${i < mine ? 'on' : ''}" aria-label="${i + 1}/10">${ICON.star}</button>`).join('')}<span class="val">${mine ? mine + '/10' : ''}</span></span>`}
+          ${m.wish ? '' : `<span class="stars" id="mStars" role="group" aria-label="Ma note" title="Ma note">${Array.from({ length: 10 }, (_, i) => `<button data-v="${i + 1}" class="${i < mine ? 'on' : ''}" aria-label="${i + 1}/10">${ICON.star}</button>`).join('')}<span class="val">${mine ? mine + '/10' : ''}</span></span>`}
         </div>
       </div>
       <div class="m-rest">
@@ -1040,12 +1054,23 @@ function fillFilm(ov, m) {
   q('#mSeen') && (q('#mSeen').onclick = () => { if (isSeen(m)) delete S.user.seen[m.key]; else S.user.seen[m.key] = 1; saveUser(); fillFilm(ov, m); refreshBehind(); toast(isSeen(m) ? `« ${m.title} » marqué comme vu` : 'Retiré des films vus'); });
   const stars = q('#mStars');
   if (stars) {
-    const paint = v => $$('button', stars).forEach((b, i) => b.classList.toggle('on', i < v));
+    const val = stars.querySelector('.val');
+    const paint = v => { $$('button', stars).forEach((b, i) => b.classList.toggle('on', i < v)); val.textContent = v ? v + '/10' : ''; };
+    const rate = v => { if (v) S.user.ratings[m.key] = v; else delete S.user.ratings[m.key]; saveUser(); paint(v); };
     $$('button', stars).forEach(b => {
       b.onmouseenter = () => paint(+b.dataset.v);
-      b.onclick = () => { const v = +b.dataset.v; if (myRating(m) === v) delete S.user.ratings[m.key]; else S.user.ratings[m.key] = v; saveUser(); stars.querySelector('.val').textContent = myRating(m) ? myRating(m) + '/10' : ''; paint(myRating(m)); };
+      b.onclick = () => { const v = +b.dataset.v; rate(myRating(m) === v ? 0 : v); };
     });
     stars.onmouseleave = () => paint(myRating(m));
+    // Au doigt : glisser sur la rangée choisit la note, relâcher l'enregistre
+    let x0 = null, slide = 0;
+    const at = x => { const a = stars.querySelector('button').getBoundingClientRect(), z = $$('button', stars)[9].getBoundingClientRect(); return Math.min(10, Math.max(1, Math.ceil((x - a.left) / (z.right - a.left) * 10))); };
+    stars.addEventListener('touchstart', e => { x0 = e.touches.length === 1 && e.target.closest('button') ? e.touches[0].clientX : null; slide = 0; }, { passive: true });
+    stars.addEventListener('touchmove', e => { if (x0 == null) return; const x = e.touches[0].clientX; if (slide || Math.abs(x - x0) > 8) paint(slide = at(x)); }, { passive: true });
+    stars.addEventListener('touchend', e => { if (slide) { e.preventDefault(); rate(slide); } x0 = null; slide = 0; });
+    stars.addEventListener('touchcancel', () => { x0 = null; slide = 0; paint(myRating(m)); });
+    // Petit écran : la rangée prend toute la largeur, sous l'affiche
+    if (matchMedia('(max-width:700px)').matches) q('.m-info').after(stars);
   }
   q('#mEdit').onclick = () => openEditor(m);
   q('#mBought') && (q('#mBought').onclick = () => openEditor(m, { bought: true }));
@@ -1129,6 +1154,7 @@ function openEditor(m, opt = {}) {
   };
   ['title', 'year'].forEach(n => form.elements[n].addEventListener('input', debounce(dupe, 200)));
   bindAutofill($('#edAuto', ov), form, { isNew: !m, refresh: () => { pv(); dupe(); } });
+  nameFields(ov);
   dupe();
 
   const collect = () => {
