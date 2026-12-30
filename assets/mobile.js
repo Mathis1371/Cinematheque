@@ -115,12 +115,12 @@
   /* ---------- Export sur iPhone : feuille de partage (Fichiers, AirDrop vers le Mac…) ---------- */
   if (touch && navigator.canShare && typeof download === 'function') {
     const saveFile = download;
-    window.download = (name, data) => {
+    window.download = (name, data, type = 'application/json') => {
       const text = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
       let file;
-      try { file = new File([text], name, { type: 'application/json' }); } catch (e) { return saveFile(name, data); }
-      if (!navigator.canShare({ files: [file] })) return saveFile(name, data);
-      navigator.share({ files: [file], title: name }).catch(err => { if (!err || err.name !== 'AbortError') saveFile(name, data); });
+      try { file = new File([text], name, { type }); } catch (e) { return saveFile(name, data, type); }
+      if (!navigator.canShare({ files: [file] })) return saveFile(name, data, type);
+      navigator.share({ files: [file], title: name }).catch(err => { if (!err || err.name !== 'AbortError') saveFile(name, data, type); });
     };
   }
 

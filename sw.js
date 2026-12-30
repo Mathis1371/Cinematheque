@@ -1,10 +1,11 @@
 /* Cinémathèque — service worker
    - fichiers du site et movies.json : on demande au réseau s'il y a du nouveau (rien n'est retéléchargé si
      le fichier n'a pas changé) ; hors ligne, ou si le réseau traîne plus de 3 s, on prend la copie locale
+   - scripts, styles et polices de la version en cours : copie locale tout de suite, vérifiée en arrière-plan
    - affiches TMDB : gardées en cache pour un affichage instantané et hors ligne */
-const SHELL = 'cine-shell-v22', IMG = 'cine-img-v2';
+const V = 23, SHELL = 'cine-shell-v' + V, IMG = 'cine-img-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'assets/style.css', 'assets/references.js', 'assets/format.js', 'assets/app.js', 'assets/bingo.js',
-  'assets/wishlist.js', 'assets/stats.js', 'assets/seance.js', 'assets/remplir.js', 'assets/mobile.js', 'assets/fonts/inter.woff2', 'assets/fonts/bebas-neue.woff2',
+  'assets/wishlist.js', 'assets/collection.js', 'assets/stats.js', 'assets/seance.js', 'assets/remplir.js', 'assets/mobile.js', 'assets/fonts/inter.woff2', 'assets/fonts/bebas-neue.woff2',
   'data/movies.json', 'assets/icons/icon-192.png'];
 const MAX_IMG = 1400, WAIT = 3000;
 
@@ -26,6 +27,14 @@ async function networkFirst(e) {
   try { return await Promise.race([net, slow]); }
   catch (err) { return (await saved()) || Response.error(); }
   finally { clearTimeout(timer); }
+}
+/* Seulement si la page demande bien cette version (?v=) : après une mise à jour, l'ancienne copie ne sert jamais */
+async function cacheFirst(e) {
+  const c = await caches.open(SHELL), key = e.request.url.split(/[?#]/)[0], hit = await c.match(key);
+  if (!hit) return networkFirst(e);
+  // après l'affichage : la vérification ne doit pas ralentir la collection ni les affiches
+  e.waitUntil(new Promise(ok => setTimeout(ok, 4000)).then(() => fetch(new Request(key, { cache: 'no-cache' }))).then(res => res.ok && c.put(key, res)).catch(() => { }));
+  return hit;
 }
 let trimTimer = null;
 async function trim() {
@@ -49,6 +58,6 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
-  if (u.origin === location.origin) { if (!/\/(api|data\/sauvegardes)\//.test(u.pathname)) e.respondWith(networkFirst(e)); return; }
+  if (u.origin === location.origin) { if (!/\/(api|data\/sauvegardes)\//.test(u.pathname)) e.respondWith(u.search === '?v=' + V || /\.woff2$/.test(u.pathname) ? cacheFirst(e) : networkFirst(e)); return; }
   if (/(^|\.)(themoviedb\.org|tmdb\.org)$/.test(u.hostname) && req.destination === 'image') { e.respondWith(image(req)); }
 });

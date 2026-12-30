@@ -32,8 +32,8 @@
   <link rel="preload" href="assets/fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
   <!-- La collection se charge pendant que le reste de la page arrive -->
   <script>if (location.protocol !== 'file:') { window.__movies = fetch('data/movies.json', { cache: 'no-cache' }); window.__movies.catch(() => { }); }</script>
-  <!-- ?v=22 : à augmenter quand on modifie ces fichiers, pour que tous les appareils prennent la nouvelle version -->
-  <link rel="stylesheet" href="assets/style.css?v=22">
+  <!-- ?v=23 : à augmenter quand on modifie ces fichiers, pour que tous les appareils prennent la nouvelle version -->
+  <link rel="stylesheet" href="assets/style.css?v=23">
 </head>
 <body>
   <header class="header">
@@ -89,14 +89,15 @@
   <button class="totop" id="totop" title="Haut de page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 15 6-6 6 6"/></svg></button>
   <input type="file" id="fileInput" accept="application/json,.json" hidden>
 
-  <script src="assets/references.js?v=22"></script>
-  <script src="assets/format.js?v=22"></script>
-  <script src="assets/app.js?v=22"></script>
-  <script src="assets/bingo.js?v=22"></script>
-  <script src="assets/wishlist.js?v=22"></script>
-  <script src="assets/stats.js?v=22"></script>
-  <script src="assets/seance.js?v=22"></script>
-  <script src="assets/remplir.js?v=22"></script>
-  <script src="assets/mobile.js?v=22"></script>
+  <script src="assets/references.js?v=23"></script>
+  <script src="assets/format.js?v=23"></script>
+  <script src="assets/app.js?v=23"></script>
+  <script src="assets/bingo.js?v=23"></script>
+  <script src="assets/wishlist.js?v=23"></script>
+  <script src="assets/collection.js?v=23"></script>
+  <script src="assets/stats.js?v=23"></script>
+  <script src="assets/seance.js?v=23"></script>
+  <script src="assets/remplir.js?v=23"></script>
+  <script src="assets/mobile.js?v=23"></script>
 </body>
 </html>

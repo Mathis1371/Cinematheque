@@ -1383,3 +1383,70 @@ body:not(.scrolled) .st-bar{background:transparent;-webkit-backdrop-filter:none;
 body:not(.scrolled):has(#hero) .nav a{color:#ececf2;text-shadow:0 1px 6px rgba(0,0,0,.75)}
 body:not(.scrolled):has(#hero) .h-actions>*{background:rgba(10,10,12,.42);border-color:rgba(255,255,255,.2);color:#ececf2}
 .up-card .ps{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+
+/* ==========================================================
+   Vie de la collection : prêts, inventaire, index A–Z, petites affiches
+   ========================================================== */
+.scard{min-width:0;content-visibility:auto;contain-intrinsic-size:auto 340px}
+.corner.b{top:auto;bottom:8px;left:8px}
+.mini.lent{color:#ffb86b}
+.lent-to{color:#ffb86b;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lent-link{color:#ffb86b;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,184,107,.4)}
+.wpanel.lent{background:rgba(255,184,107,.07);border-color:rgba(255,184,107,.24)}
+.wpanel.lent .lp{flex:1;min-width:0}
+.wpanel.lent .lbl{margin-bottom:4px}
+.editor.loan{width:min(460px,100%)}
+.editor.loan .form-grid{align-content:start}
+.loan-ok .btn{width:100%;justify-content:center}
+
+.pgrid.mini-g{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:16px 11px}
+.pgrid.mini-g .pcard{contain-intrinsic-size:auto 200px}
+.pgrid.mini-g .pt{font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgrid.mini-g .pm{display:none}
+.pgrid.mini-g .corner{top:5px}.pgrid.mini-g .corner.l,.pgrid.mini-g .corner.b{left:5px}.pgrid.mini-g .corner.r{right:5px}.pgrid.mini-g .corner.b{top:auto;bottom:5px}
+.pgrid.mini-g .mini{font-size:8.5px;padding:4px 5px;letter-spacing:.3px}
+
+.cat [data-k]{scroll-margin-top:calc(var(--header) + var(--sat) + 14px)}
+.az{position:fixed;z-index:30;right:max(0px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.az button{width:clamp(16px,3vw,30px);height:min(19px,calc((100dvh - 230px)/27));display:grid;place-items:center;font-size:10.5px;font-weight:700;line-height:1;color:var(--dim);pointer-events:none}
+.az:hover button{color:var(--muted)}
+.az button.on{color:#fff;position:relative}
+.az button.on::after{content:attr(data-l);position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-family:var(--display);font-weight:400;font-size:26px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.az button:focus-visible{outline:2px solid var(--accent2);outline-offset:-2px;color:#fff}
+@media (max-height:480px){.az{display:none}}
+
+@media (min-width:821px){
+  /* Recherche, filtres et tri restent sous la main en faisant défiler la collection */
+  .cat .toolbar{position:sticky;top:calc(var(--header) + var(--sat));z-index:25;margin:0 calc(-1*var(--gut)) 6px;padding:8px var(--gut)}
+  .scrolled .cat .toolbar{background:rgba(14,14,17,.94)}
+  .cat [data-k]{scroll-margin-top:calc(var(--header) + var(--sat) + 72px)}
+}
+@media (max-width:520px){
+  /* Titre et boutons sur une seule ligne : les affiches commencent plus haut */
+  .cat .page-head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px}
+  .cat .page-head>div:first-child{display:contents}
+  .cat .page-sub{grid-column:1/-1;grid-row:2;margin:0}
+  .cat .page-title{font-size:36px}
+  .cat .head-acts{flex-wrap:nowrap}
+  .cat .head-acts .btn:not(.primary){width:40px;padding:0;justify-content:center}
+  .cat .toolbar .seg button{padding:0 11px}
+  .wpanel.lent .lp{flex:1 1 100%}
+  .pgrid.mini-g{grid-template-columns:repeat(3,1fr);gap:12px 8px}
+}
+
+.inv-sum{display:flex;gap:10px 36px;flex-wrap:wrap;margin-bottom:12px}
+.inv-sum span{display:block;font-size:12px;color:var(--muted)}
+.inv-sum b{font-family:var(--display);font-weight:400;font-size:30px;letter-spacing:.5px}
+.inv-note{font-size:13px;margin:0 0 14px}
+.inv .table th{cursor:default}
+@media print{
+  @page{margin:14mm}
+  :root{color-scheme:light}
+  html,body{background:#fff!important;color:#000!important;padding:0!important}
+  body::before,body::after,.header,.tabbar,.footer,.toasts,.totop,.saved,.ptr,#notice,.head-acts,.az{display:none!important}
+  .page{padding:0!important;animation:none}.wrap{max-width:none;padding:0}
+  .inv .page-title,.inv .page-sub,.inv .dim,.inv-sum span,.inv-sum b,.inv .table,.inv .table th,.inv .table td{color:#000!important}
+  .inv .table{font-size:10pt}.inv .table th,.inv .table td{padding:4px 6px;border-color:#bbb}
+  .inv .table .hide-sm{display:table-cell}
+  .inv .table tr{break-inside:avoid}.inv .table-wrap{overflow:visible}
+}
