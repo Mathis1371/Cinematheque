@@ -98,8 +98,14 @@ S.ui.filters ??= {};
 S.ui.steel ??= 'all';
 const saveUser = () => writeJSON(LS.user, S.user);
 const saveUI = () => writeJSON(LS.ui, S.ui);
-const isSeen = m => !!S.user.seen[m.key];
-const myRating = m => S.user.ratings[m.key] || 0;
+const isSeen = m => !!S.user.seen[m.fk];
+const myRating = m => S.user.ratings[m.fk] || 0;
+/* Plusieurs éditions d'un même film (champ « copy » : 2, 3… dans movies.json) : fk est commun à toutes, donc
+   « vu » et « ma note » aussi. onePer(liste) ne garde qu'une édition par film, la 4K de préférence. */
+const onePer = arr => { const g = new Map(); arr.forEach(m => { const x = g.get(m.fk); if (!x || (x.fmt !== '4K' && m.fmt === '4K')) g.set(m.fk, m); }); return [...g.values()]; };
+const editionsOf = m => S.movies.filter(x => x.fk === m.fk);
+const edName = m => [m.fmt, m.ed].filter(Boolean).join(' ') || 'Édition non précisée';
+const nEditions = arr => { const n = onePer(arr).length; return n === arr.length ? '' : ` · ${arr.length} éditions`; };
 
 /* ---------- Normalisation ---------- */
 function normHdr(s) { s = fold(s); if (!s) return ''; if (s.includes('vision')) return 'Dolby Vision'; if (s.includes('hdr')) return 'HDR10'; return s; }
@@ -114,10 +120,12 @@ function normAudio(s) {
 
 function build() {
   const cnt = {};
-  S.raw.forEach(r => { const id = r.id || ''; cnt[id] = (cnt[id] || 0) + 1; });
+  const ident = r => r.id && r.copy > 1 ? `${r.id}~${r.copy}` : String(r.id || '');
+  S.raw.forEach(r => { const id = ident(r); cnt[id] = (cnt[id] || 0) + 1; });
   const used = new Set();
   S.movies = S.raw.map((r, i) => {
-    let key = r.id && cnt[r.id] === 1 ? String(r.id) : `${r.id || 'film'}~${slug(r.title)}`;
+    const id = ident(r);
+    let key = id && cnt[id] === 1 ? id : `${id || 'film'}~${slug(r.title)}`;
     while (used.has(key)) key += '_';
     used.add(key);
     const tags = Array.isArray(r.tags) ? r.tags : [];
@@ -130,7 +138,7 @@ function build() {
     const res = specs.resolution || '';
     const fmt = tl.includes('4k') ? '4K' : (tl.some(t => t.includes('blu')) || res === '1080p') ? 'Blu-ray' : '';
     const m = {
-      key, i, raw: r, id: r.id || '',
+      key, fk: r.id && r.copy > 1 ? String(r.id) : key, i, raw: r, id: r.id || '',
       title: String(r.title || 'Sans titre'), year: Number(r.year) || null,
       genres: Array.isArray(r.genres) ? uniq(r.genres) : [],
       people: Array.isArray(r.people) ? uniq(r.people) : [],
@@ -177,7 +185,7 @@ const list = st => S.movies.filter(m => m.status === st);
    Ouvert avec « Lancer le site » sur le Mac, chaque modification est écrite directement dans
    data/movies.json (voir serveur.py). Ailleurs (site en ligne, iPhone), elle est gardée dans le
    navigateur jusqu'à l'export. */
-const rawKey = r => `${r.id || ''}|${tkey(r.title)}`;
+const rawKey = r => `${r.id || ''}|${tkey(r.title)}${r.copy > 1 ? '|' + r.copy : ''}`;
 const touch = r => { if (r) S.ch[rawKey(r)] = 1; };       // films modifiés depuis la dernière version du fichier
 const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, canon(v[k])]) : v;
 const norm = arr => JSON.stringify(arr.map(r => canon(cleanRaw(r)))); // comparaison sans tenir compte de l'ordre des champs
@@ -551,10 +559,10 @@ window.addEventListener('popstate', e => {
 });
 
 function updateCounts() {
-  const c = { owned: list('owned').length, wish: list('wish').length, soon: list('soon').length };
+  const c = { owned: onePer(list('owned')).length, wish: list('wish').length, soon: list('soon').length };
   $$('[data-c]').forEach(el => el.textContent = c[el.dataset.c] || '');
   const o = list('owned');
-  $('#footStats').textContent = `${plural(o.length, 'film')} · ${o.filter(m => m.fmt === '4K').length} en 4K · ${o.filter(m => m.steel).length} steelbooks`;
+  $('#footStats').textContent = `${plural(onePer(o).length, 'film')}${nEditions(o)} · ${o.filter(m => m.fmt === '4K').length} en 4K · ${o.filter(m => m.steel).length} steelbooks`;
 }
 
 function renderNotice() {
@@ -583,11 +591,11 @@ let homeOrder = [];
 const HERO_S = 8; // la bannière change de film toutes les 8 secondes
 function renderHome() {
   resetRows();
-  const owned = list('owned');
+  const owned = onePer(list('owned'));
   const heroes = shuffle(owned.filter(m => m.land)).slice(0, 7);
   const wide = matchMedia('(min-width:1200px)').matches; // grand écran : des vignettes pour choisir le film de la bannière
   const rows = [];
-  const recent = [...owned].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 16);
+  const recent = list('owned').sort((a, b) => b.added.localeCompare(a.added)).slice(0, 16);
   rows.push(rowHTML('Ajouts récents', recent, 'land', { sub: recent[0] ? 'dernier : ' + fmtDate(recent[0].added) : '' }));
   let top = owned.filter(m => m.cats.includes('Top 10')).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 10);
   if (top.length < 3) top = [...owned].sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 10);
@@ -775,7 +783,7 @@ function renderCatalog(scope) {
   const isWish = scope === 'wish';
   view.innerHTML = `<div class="page wrap cat">
     <div class="page-head"><div><h1 class="page-title">${isWish ? 'Wishlist' : 'Ma collection'}</h1>
-      <div class="page-sub">${isWish ? `${plural(base.length, 'film')} convoité${base.length > 1 ? 's' : ''} · ${base.filter(m => m.steel).length} en steelbook` : `${plural(base.length, 'film')} · ${base.filter(m => m.fmt === '4K').length} en 4K · ${base.filter(m => isSeen(m)).length} vus`}</div></div>
+      <div class="page-sub">${isWish ? `${plural(base.length, 'film')} convoité${base.length > 1 ? 's' : ''} · ${base.filter(m => m.steel).length} en steelbook` : `${plural(onePer(base).length, 'film')}${nEditions(base)} · ${base.filter(m => m.fmt === '4K').length} en 4K · ${onePer(base).filter(isSeen).length} vus`}</div></div>
       <div class="head-acts">${isWish ? `<button class="btn" id="catShare" aria-label="Liste de cadeaux">${ICON.gift}<span class="lg">Liste de cadeaux</span></button>` : ''}<button class="btn" id="catRandom" aria-label="Un film au hasard">${ICON.dice}<span class="lg">Au hasard</span></button><button class="btn primary" id="catAdd">+ Ajouter</button></div></div>
     <div class="toolbar">
       <div class="field">${ICON.search}<input class="input" id="q" type="search" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${matchMedia('(max-width:520px)').matches ? 'Rechercher' : 'Titre, réalisateur, acteur, genre…'}" value="${esc(f.q)}" autocomplete="off"></div>
@@ -902,7 +910,7 @@ function renderSteel() {
   const fl = S.ui.steel;
   const shown = fl === 'all' ? all : all.filter(m => m.status === fl);
   const groups = new Map();
-  shown.forEach(m => { const k = m.alt || m.poster || m.key; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); });
+  shown.forEach(m => { const k = m.alt || (m.fk !== m.key ? m.key : m.poster) || m.key; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(m); });
   const val = sum(all.filter(m => m.owned), m => m.value);
   const lab = { owned: ['green', ico('check') + ' Collection'], soon: ['blue', ico('cal') + ' À venir'], wish: ['purple', ico('gift') + ' Wishlist'] };
   view.innerHTML = `<div class="page wrap">
@@ -938,7 +946,9 @@ function goCatalog(patch) {
    PERSONNE
    ========================================================== */
 function renderPerson(name) {
-  const films = S.movies.filter(m => m.directors.includes(name) || m.people.includes(name)).sort((a, b) => (b.year || 0) - (a.year || 0));
+  const every = S.movies.filter(m => m.directors.includes(name) || m.people.includes(name)), inColl = every.filter(m => m.owned);
+  // un film en plusieurs éditions ne compte qu'une fois ; une édition possédée passe avant une édition attendue
+  const films = onePer(inColl).concat(onePer(every.filter(m => !m.owned && !inColl.some(x => x.fk === m.fk)))).sort((a, b) => (b.year || 0) - (a.year || 0));
   if (!films.length) { view.innerHTML = `<div class="page wrap"><div class="empty"><h3>Aucun film avec ${esc(name)}</h3></div></div>`; return; }
   const dir = films.filter(m => m.directors.includes(name)), act = films.filter(m => m.people.includes(name));
   const owned = films.filter(m => m.owned);
@@ -977,7 +987,7 @@ function openFilm(key, ctx = [], fromHistory = false) {
   }, { passive: true });
 }
 function similar(m) {
-  const sc = S.movies.filter(x => x !== m && x.status !== 'wish').map(x => {
+  const sc = onePer(S.movies.filter(x => x.fk !== m.fk && x.status !== 'wish')).map(x => {
     let s = 0;
     x.directors.forEach(d => m.directors.includes(d) && (s += 4));
     x.genres.forEach(g => m.genres.includes(g) && (s += 1));
@@ -999,7 +1009,7 @@ function fillFilm(ov, m) {
   ov.firstElementChild.setAttribute('aria-label', m.title);
   if (history.state?.film) history.replaceState({ ...history.state, film: m.key }, '');
   const ctx = ov._ctx || [];
-  const pos = ctx.indexOf(m.key);
+  const pos = ctx.indexOf(m.key), eds = editionsOf(m);
   const sim = similar(m);
   const g = m.value != null && m.price != null ? m.value - m.price : null;
   const statusPill = m.wish ? `<span class="pill purple">${ico('gift')} Wishlist</span>` : m.soon ? `<span class="pill blue">${ico('cal')} Arrive le ${fmtDate(m.added)}</span>` : `<span class="pill green">${ico('check')} Dans ma collection</span>`;
@@ -1024,6 +1034,7 @@ function fillFilm(ov, m) {
           <button class="btn sm" id="mEdit">${ICON.edit} Modifier</button>
           ${m.wish ? '' : `<span class="stars" id="mStars" role="group" aria-label="Ma note" title="Ma note">${Array.from({ length: 10 }, (_, i) => `<button data-v="${i + 1}" class="${i < mine ? 'on' : ''}" aria-label="${i + 1}/10">${ICON.star}</button>`).join('')}<span class="val">${mine ? mine + '/10' : ''}</span></span>`}
         </div>
+        <div class="m-eds" id="mEds">${eds.length > 1 ? `<span class="lbl">Mes éditions</span>${eds.map(x => `<button class="chip${x === m ? ' on' : ''}" data-ed="${esc(x.key)}"${x === m ? ' aria-current="true"' : ''}>${esc(edName(x))} <span class="n">${x.wish ? 'wishlist' : x.soon ? fmtDate(x.added) : 'possédé'}</span></button>`).join('')}` : ''}<button class="chip add" id="mAddEd">+ Autre édition</button></div>
       </div>
       <div class="m-rest">
         <div class="tabs"><button class="on" data-t="a">Résumé</button><button data-t="b">Édition & technique</button><button data-t="c">Trouver / acheter</button></div>
@@ -1051,12 +1062,12 @@ function fillFilm(ov, m) {
   $$('[data-pub]', ov).forEach(b => b.onclick = () => goCatalog({ pub: b.dataset.pub }));
   let alt = false;
   q('#mFlip') && (q('#mFlip').onclick = () => { alt = !alt; const pp = q('#mPoster'); pp.style.transition = 'transform .25s'; pp.style.transform = 'rotateY(90deg)'; setTimeout(() => { pp.innerHTML = img(alt ? [editionSrc(m.alt), m.alt] : posterSrc(m), m.title, alt ? 'fit' : ''); pp.style.transform = ''; }, 200); });
-  q('#mSeen') && (q('#mSeen').onclick = () => { if (isSeen(m)) delete S.user.seen[m.key]; else S.user.seen[m.key] = 1; saveUser(); fillFilm(ov, m); refreshBehind(); toast(isSeen(m) ? `« ${m.title} » marqué comme vu` : 'Retiré des films vus'); });
+  q('#mSeen') && (q('#mSeen').onclick = () => { if (isSeen(m)) delete S.user.seen[m.fk]; else S.user.seen[m.fk] = 1; saveUser(); fillFilm(ov, m); refreshBehind(); toast(isSeen(m) ? `« ${m.title} » marqué comme vu` : 'Retiré des films vus'); });
   const stars = q('#mStars');
   if (stars) {
     const val = stars.querySelector('.val');
     const paint = v => { $$('button', stars).forEach((b, i) => b.classList.toggle('on', i < v)); val.textContent = v ? v + '/10' : ''; };
-    const rate = v => { if (v) S.user.ratings[m.key] = v; else delete S.user.ratings[m.key]; saveUser(); paint(v); };
+    const rate = v => { if (v) S.user.ratings[m.fk] = v; else delete S.user.ratings[m.fk]; saveUser(); paint(v); };
     $$('button', stars).forEach(b => {
       b.onmouseenter = () => paint(+b.dataset.v);
       b.onclick = () => { const v = +b.dataset.v; rate(myRating(m) === v ? 0 : v); };
@@ -1073,6 +1084,13 @@ function fillFilm(ov, m) {
     if (matchMedia('(max-width:700px)').matches) q('.m-info').after(stars);
   }
   q('#mEdit').onclick = () => openEditor(m);
+  if (matchMedia('(max-width:700px)').matches) (stars || q('.m-info')).after(q('#mEds'));
+  q('#mAddEd').onclick = () => openEditor(null, { edition: m, wish: false, prefill: editionBase(m) });
+  $$('[data-ed]', ov).forEach(b => b.onclick = () => {
+    const x = S.byKey.get(b.dataset.ed); if (!x || x === m) return;
+    if (!ctx.includes(x.key)) lastCtx = ov._ctx = ctx.map(k => k === m.key ? x.key : k); // garde la place dans la liste
+    fillFilm(ov, x);
+  });
   q('#mBought') && (q('#mBought').onclick = () => openEditor(m, { bought: true }));
   if (m.wish && typeof bindWishSheet === 'function') bindWishSheet(ov, m);
   initRows(ov);
@@ -1088,6 +1106,16 @@ function refreshBehind() { updateCounts(); const y = window.scrollY; route(); wi
 /* ==========================================================
    ÉDITEUR (ajout / modification)
    ========================================================== */
+/* Ce qui appartient au film, sans ce qui est propre à une édition (prix, code-barres, photo du boîtier, technique…) */
+function editionBase(m) {
+  const { copy, price, marketValue, ean, publisher, editeur, 'éditeur': ed2, altPoster, technicalSpecs, tags, added, ...film } = m.raw;
+  return film;
+}
+/* Le même film est-il déjà enregistré ? Même identifiant, ou même titre et même année à un an près */
+function sameFilm(title, year, id, except) {
+  const k = tkey(title), imdb = /^tt\d+$/;
+  return S.movies.filter(x => x !== except && (id && x.id === id || k && tkey(x.title) === k && (!year || !x.year || Math.abs(x.year - year) <= 1) && !(imdb.test(id) && imdb.test(x.id) && x.id !== id)));
+}
 function openEditor(m, opt = {}) {
   const r = m ? m.raw : (opt.prefill || {});
   const sp = r.technicalSpecs || {};
@@ -1098,7 +1126,7 @@ function openEditor(m, opt = {}) {
   const allCats = uniq(S.movies.flatMap(x => x.cats)).sort((a, b) => a.localeCompare(b, 'fr'));
   const v = x => esc(x ?? '');
   const ov = overlay(`<div class="editor">
-    <div class="editor-h"><h2>${m ? (opt.bought ? '🎉 Bienvenue dans la collection' : 'Modifier « ' + esc(m.title) + ' »') : 'Ajouter un film'}</h2><button class="icon-btn" data-close>${ICON.x}</button></div>
+    <div class="editor-h"><h2>${m ? (opt.bought ? '🎉 Bienvenue dans la collection' : 'Modifier « ' + esc(m.title) + ' »') : opt.edition ? 'Autre édition de « ' + esc(opt.edition.title) + ' »' : 'Ajouter un film'}</h2><button class="icon-btn" data-close>${ICON.x}</button></div>
     <form class="editor-b form-grid" id="edForm" autocomplete="off">
       <div class="c6 autofill" id="edAuto"></div>
       <div class="c3"><label>Titre *</label><input class="input" name="title" required value="${v(r.title)}"><div class="dupe" id="edDupe"></div></div>
@@ -1106,7 +1134,7 @@ function openEditor(m, opt = {}) {
       <div class="c1"><label>Durée (min)</label><input class="input" name="runtime" type="number" value="${v(r.runtime)}"></div>
       <div class="c1"><label>Note /10</label><input class="input" name="rating" type="number" step="0.1" min="0" max="10" value="${v(r.rating)}"></div>
       <div class="c2"><label>Statut</label><select class="select" name="status"><option value="owned"${!wish ? ' selected' : ''}>Collection (ou précommande)</option><option value="wish"${wish ? ' selected' : ''}>Wishlist</option></select></div>
-      <div class="c2"><label>Date d'ajout / d'arrivée</label><input class="input" name="added" type="date" value="${v(opt.bought ? TODAY : normDate(r.added) || TODAY)}"></div>
+      <div class="c2"><label>Date d'ajout / d'arrivée</label><input class="input" name="added" type="date" value="${v(opt.bought ? TODAY : normDate(r.added) || TODAY)}">${m ? '' : '<div class="hint">Pas encore reçu ? Mets sa date de sortie : il ira dans Prochainement.</div>'}</div>
       <div class="c2"><label>Pays</label><input class="input" name="country" list="dlCountry" value="${v(r.country)}"></div>
       <div class="c2"><label>Format</label><select class="select" name="fmt"><option value="4K"${tl.includes('4k') ? ' selected' : ''}>4K UHD</option><option value="blu-ray"${tl.some(t => t.includes('blu')) ? ' selected' : ''}>Blu-ray</option><option value=""${!tl.includes('4k') && !tl.some(t => t.includes('blu')) ? ' selected' : ''}>Non précisé</option></select></div>
       <div class="c2"><label>Édition</label><select class="select" name="ed"><option value="steelbook"${tl.some(t => t.includes('steel')) ? ' selected' : ''}>Steelbook</option><option value="amaray"${tl.includes('amaray') ? ' selected' : ''}>Amaray</option><option value=""${!tl.some(t => t.includes('steel')) && !tl.includes('amaray') ? ' selected' : ''}>Autre / non précisé</option></select></div>
@@ -1148,12 +1176,12 @@ function openEditor(m, opt = {}) {
   ['poster', 'netflixPoster', 'altPoster'].forEach(n => form.elements[n].addEventListener('change', pv)); pv();
   if (opt.bought) setTimeout(() => form.elements.price.focus(), 300);
   const dupe = () => {
-    const k = tkey(form.elements.title.value), y = +form.elements.year.value || 0;
-    const d = k ? S.movies.filter(x => x !== m && tkey(x.title) === k && (!y || !x.year || Math.abs(x.year - y) <= 1)) : [];
-    $('#edDupe', ov).textContent = d.length ? `⚠️ Déjà dans ${{ owned: 'ta collection', soon: 'tes précommandes', wish: 'ta wishlist' }[d[0].status]} : ${[d[0].title, d[0].year, d[0].fmt, d[0].ed].filter(Boolean).join(' · ')}` : '';
+    const d = sameFilm(form.elements.title.value, +form.elements.year.value || 0, form.elements.id.value.trim(), m).filter(x => !m || x.fk !== m.fk);
+    const where = { owned: 'dans ta collection', soon: 'en précommande', wish: 'dans ta wishlist' };
+    $('#edDupe', ov).textContent = d.length ? `${m ? '⚠️ ' : ''}Déjà ${d.map(x => `${where[x.status]} en ${edName(x)}`).join(', ')}.${m ? '' : ' Il sera enregistré comme une autre édition du même film.'}` : '';
   };
-  ['title', 'year'].forEach(n => form.elements[n].addEventListener('input', debounce(dupe, 200)));
-  bindAutofill($('#edAuto', ov), form, { isNew: !m, refresh: () => { pv(); dupe(); } });
+  ['title', 'year', 'id'].forEach(n => form.elements[n].addEventListener('input', debounce(dupe, 200)));
+  bindAutofill($('#edAuto', ov), form, { isNew: !m && !opt.edition, refresh: () => { pv(); dupe(); } });
   nameFields(ov);
   dupe();
 
@@ -1180,19 +1208,23 @@ function openEditor(m, opt = {}) {
   $('#edCopy', ov).onclick = () => { const o = collect(); if (!o) return; navigator.clipboard?.writeText(JSON.stringify(o, null, 2) + ',').then(() => toast('JSON copié'), () => toast('Copie impossible')); };
   $('#edSave', ov).onclick = () => {
     const o = collect(); if (!o) return;
+    if (!m) { // déjà enregistré : c'est une autre édition du même film
+      const twin = opt.edition || sameFilm(o.title, o.year, form.elements.id.value.trim())[0];
+      if (twin?.id) { o.id = twin.id; o.copy = Math.max(...S.movies.filter(x => x.id === twin.id).map(x => x.raw.copy || 1)) + 1; }
+    }
     derive(o, m?.raw); touch(m?.raw); touch(o);
     if (m) S.raw[m.i] = o; else S.raw.push(o);
     build(); persist();
     const key = S.movies[m ? m.i : S.movies.length - 1].key;
     closeOverlay(ov);
     refreshBehind();
-    toast((m ? 'Modifications enregistrées' : `« ${o.title} » ajouté`) + (S.canSave ? '' : ' dans ce navigateur seulement, pas dans movies.json'));
-    openFilm(key, filmOv ? (filmOv._ctx || []).map(k => k === m?.key ? key : k) : [key]);
+    toast((m ? 'Modifications enregistrées' : o.copy > 1 ? `Nouvelle édition de « ${o.title} » ajoutée` : `« ${o.title} » ajouté`) + (S.canSave ? '' : ' dans ce navigateur seulement, pas dans movies.json'));
+    openFilm(key, filmOv ? (filmOv._ctx || []).map(k => k === (m || opt.edition)?.key ? key : k) : [key]);
   };
   const del = $('#edDel', ov);
   if (del) del.onclick = () => {
-    if (!confirm(`Supprimer « ${m.title} » de la collection ?`)) return;
-    touch(m.raw); S.raw.splice(m.i, 1); delete S.user.seen[m.key]; delete S.user.ratings[m.key]; saveUser();
+    if (!confirm(editionsOf(m).length > 1 ? `Supprimer seulement l'édition ${edName(m)} de « ${m.title} » ?` : `Supprimer « ${m.title} » de la collection ?`)) return;
+    touch(m.raw); S.raw.splice(m.i, 1); if (editionsOf(m).length < 2) { delete S.user.seen[m.fk]; delete S.user.ratings[m.fk]; } saveUser();
     build(); persist(); closeOverlay(ov); if (filmOv) closeOverlay(filmOv); refreshBehind(); toast('Film supprimé');
   };
 }
@@ -1257,9 +1289,9 @@ function openPalette() {
 function issues() {
   const out = [];
   const add = (ic, t, films, hint) => films.length && out.push({ ic, t, films, hint });
-  const ids = {}; S.movies.forEach(m => m.id && (ids[m.id] ||= []).push(m));
+  const ids = {}; S.movies.forEach(m => m.id && m.fk === m.key && (ids[m.id] ||= []).push(m));
   Object.entries(ids).filter(([, a]) => a.length > 1).forEach(([id, a]) => add('🆔', `Identifiant en double : ${id}`, a, 'Chaque film doit avoir son propre ID (IMDb). Le site les distingue, mais corrige-les à la source.'));
-  const titles = {}; S.movies.forEach(m => (titles[tkey(m.title) + m.year] ||= []).push(m));
+  const titles = {}; onePer(S.movies).forEach(m => (titles[tkey(m.title) + m.year] ||= []).push(m));
   Object.values(titles).filter(a => a.length > 1).forEach(a => add('👯', `Film présent plusieurs fois : ${a[0].title}`, a));
   add('🖼️', 'Sans affiche', S.movies.filter(m => !m.poster));
   add('📅', 'Date d\'ajout mal formée (ex. « 2026-6-10 »)', S.movies.filter(m => m.raw.added && m.raw.added !== m.added), 'Corrigée automatiquement à l\'affichage ; un export la remet au bon format.');

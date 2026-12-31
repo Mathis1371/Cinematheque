@@ -1038,7 +1038,7 @@ img{-webkit-touch-callout:none}
   .m-similar{padding-bottom:calc(30px + var(--sab))}
 
   /* Fenêtres (ajout, modification, « Ce soir ? », défis) : feuille iOS qui monte du bas */
-  .overlay:has(> .editor){padding:calc(var(--sat) + 10px) 0 0;align-items:stretch}
+  .overlay:has(> .editor){padding:calc(var(--sat) + 10px) 0 0;align-items:flex-start}
   .editor{width:100%!important;min-height:100%;border-radius:var(--r5) var(--r5) 0 0;border-bottom:0;display:flex;flex-direction:column;transform:translateY(60px)}
   .editor-h{position:sticky;top:0;z-index:3;background:var(--bg2);border-radius:var(--r5) var(--r5) 0 0;padding:16px 18px 14px}
   .editor-h::before{content:"";position:absolute;top:6px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:var(--r1);background:var(--line2)}
@@ -1458,3 +1458,10 @@ body:not(.scrolled):has(#hero) .h-actions>*{background:rgba(10,10,12,.42);border
   .m-actions{row-gap:12px}.m-actions .btn.sm::after{inset:-6px 0}
   .bma .btn::after{inset:-3px 0}
 }
+
+/* Plusieurs éditions d'un même film */
+.m-eds{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-6px 0 20px}
+.m-eds .lbl{flex:0 0 100%;font-size:13px;color:var(--muted);font-weight:600}
+.m-eds .chip.add{border-style:dashed}
+.hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
+@media (max-width:700px){.m-body>.m-eds{grid-column:1/-1;margin:0 0 6px}}

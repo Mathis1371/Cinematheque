@@ -58,7 +58,7 @@ function openRandom() {
   const q = s => $(s, ov);
   q('[data-close]').onclick = () => closeOverlay(ov);
   let spinning = false, winner = null, last = '';
-  const pool = () => o.filter(m => !q('#rU').checked || !isSeen(m));
+  const pool = () => onePer(o).filter(m => !q('#rU').checked || !isSeen(m));
   const mode = v => {
     U.mode = v; saveUI();
     $$('#rMode button', ov).forEach(b => b.classList.toggle('on', b.dataset.v === v));

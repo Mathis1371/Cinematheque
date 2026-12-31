@@ -9,7 +9,7 @@ const RAW = new WeakMap();   // film → son texte d'origine { lead, body }
 const ORIG = new WeakMap();  // film modifié → texte du film dont il est issu
 const SRC0 = { head: '{\n  "movies": [', trail: '\n  ', tail: ']\n}\n' };
 let SRC = { ...SRC0 };
-const FIELD_ORDER = ['id', 'title', 'year', 'ean', 'price', 'marketValue', 'genres', 'people', 'directors', 'runtime', 'rating', 'overview', 'poster', 'netflixPoster', 'altPoster', 'categories', 'technicalSpecs', 'tags', 'publisher', 'country', 'added'];
+const FIELD_ORDER = ['id', 'copy', 'title', 'year', 'ean', 'price', 'marketValue', 'genres', 'people', 'directors', 'runtime', 'rating', 'overview', 'poster', 'netflixPoster', 'altPoster', 'categories', 'technicalSpecs', 'tags', 'publisher', 'country', 'added'];
 
 /* Découpe un objet ou un tableau JSON en morceaux de texte (un par élément) */
 function splitTop(t, i) {

@@ -15,9 +15,9 @@ function invCSV() {
 }
 function renderInventory() {
   const films = invFilms(), noVal = films.filter(m => m.value == null).length, noPrice = films.filter(m => m.price == null).length;
-  view.innerHTML = `<div class="page wrap inv"><div class="page-head"><div><h1 class="page-title">Inventaire</h1><div class="page-sub">${plural(films.length, 'film')} au ${fmtDate(TODAY)}</div></div>
+  view.innerHTML = `<div class="page wrap inv"><div class="page-head"><div><h1 class="page-title">Inventaire</h1><div class="page-sub">${plural(onePer(films).length, 'film')}${nEditions(films)} au ${fmtDate(TODAY)}</div></div>
       <div class="head-acts"><button class="btn" id="iCsv">${ICON.dl} Tableur</button><button class="btn primary" id="iPrint">Imprimer / PDF</button></div></div>
-    <div class="inv-sum"><div><span>Films</span><b>${films.length}</b></div><div><span>Prix payé</span><b>${money(sum(films, m => m.price), 2)}</b></div><div><span>Valeur estimée</span><b>${money(sum(films, m => m.value), 2)}</b></div></div>
+    <div class="inv-sum"><div><span>${nEditions(films) ? 'Éditions' : 'Films'}</span><b>${films.length}</b></div><div><span>Prix payé</span><b>${money(sum(films, m => m.price), 2)}</b></div><div><span>Valeur estimée</span><b>${money(sum(films, m => m.value), 2)}</b></div></div>
     ${noVal || noPrice ? `<p class="dim inv-note">Non compté${noVal + noPrice > 1 ? 's' : ''} dans les totaux : ${[noPrice && `${plural(noPrice, 'film')} sans prix`, noVal && `${plural(noVal, 'film')} sans valeur estimée`].filter(Boolean).join(', ')}.</p>` : ''}
     <div class="table-wrap"><table class="table"><thead><tr><th>Titre</th><th class="hide-sm">Année</th><th>Édition</th><th class="hide-sm">Éditeur</th><th class="hide-sm">Ajouté le</th><th class="num">Payé</th><th class="num">Valeur</th></tr></thead>
     <tbody data-ctx>${films.map(m => `<tr data-k="${esc(m.key)}" tabindex="0"><td class="t">${esc(m.title)}</td><td class="hide-sm">${m.year || ''}</td><td>${esc(invEd(m))}</td><td class="hide-sm">${esc(m.publisher)}</td><td class="hide-sm">${m.added.split('-').reverse().join('/')}</td><td class="num">${m.price != null ? money(m.price, 2) : '–'}</td><td class="num">${m.value != null ? money(m.value, 2) : '–'}</td></tr>`).join('')}</tbody></table></div></div>`;

@@ -62,7 +62,7 @@ function bingoState(type, name) {
     if (type === 'sagas' || type === 'custom') return cands.find(ok) || null;
     // Réalisateurs : on vérifie le crédit. Acteurs : le casting est souvent partiel,
     // donc un titre sans homonyme est accepté même si l'acteur n'est pas listé.
-    return cands.find(m => ok(m) && credited(m)) || (type === 'actors' && cands.length === 1 && ok(cands[0]) ? cands[0] : null);
+    return cands.find(m => ok(m) && credited(m)) || (type === 'actors' && onePer(cands).length === 1 && cands.find(ok) || null);
   };
   const cells = titles.map((title, i) => {
     const c = bFind(title);

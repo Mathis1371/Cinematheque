@@ -141,10 +141,10 @@ addEventListener('resize', debounce(() => { if (innerWidth === statW) return; st
 
 /* ---------- 1. Vue d'ensemble ---------- */
 function tabOverview() {
-  const { o, prev, P } = D, spent = sum(o, m => m.price), worth = sum(o, m => m.value), paid = o.filter(m => m.price > 0), hours = sum(o, m => m.runtime) / 60;
-  const d30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), recent = o.filter(m => m.added >= d30);
+  const { o, prev, P } = D, spent = sum(o, m => m.price), worth = sum(o, m => m.value), paid = o.filter(m => m.price > 0), films = onePer(o), hours = sum(films, m => m.runtime) / 60;
+  const d30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), recent = films.filter(m => m.added >= d30);
   return `<div class="kpis four">
-    ${kpi('Films', o.length, '', prev ? delta(o.length, prev.length, P.prev.label) : `${recent.length ? '+' + recent.length : 'aucun'} ces 30 derniers jours`, 'hl')}
+    ${kpi('Films', films.length, o.length > films.length ? `· ${o.length} éditions` : '', prev ? delta(films.length, onePer(prev).length, P.prev.label) : `${recent.length ? '+' + recent.length : 'aucun'} ces 30 derniers jours`, 'hl')}
     ${kpi('Valeur estimée', Math.round(worth).toLocaleString('fr-FR'), '€', `${gain(worth - spent)} par rapport au prix payé`)}
     ${kpi('Dépensé', Math.round(spent).toLocaleString('fr-FR'), '€', `${money(avg(paid, m => m.price), 2)} par film`)}
     ${kpi('Temps de film', Math.round(hours), 'h', `${dec1(hours / 24)} jours sans s'arrêter`)}
@@ -153,8 +153,8 @@ function tabOverview() {
     ${card('Ce que j’ai payé, ce que ça vaut', '<div class="ln" data-draw="line"></div>', 's8')}
     ${card('À retenir', `<ul class="facts">${facts().map(([ic, t, attr]) => `<li${attr || ''}><span>${ic}</span><div>${t}</div></li>`).join('')}</ul>`, 's4')}
     ${card('Éditions', editions(o) + hdrShare(o), 's4')}
-    ${card('Genres', hList(groupBy(o, m => m.genres), { n: 7 }), 's4')}
-    ${card('Réalisateurs', people(o, m => m.directors, 5), 's4')}
+    ${card('Genres', hList(groupBy(films, m => m.genres), { n: 7 }), 's4')}
+    ${card('Réalisateurs', people(films, m => m.directors, 5), 's4')}
   </div>`;
 }
 const hdrShare = o => { const k4 = o.filter(m => m.fmt === '4K'); return k4.length ? shareBar('HDR des disques 4K', k4.length, [...groupBy(k4, m => m.hdr), ['Non renseigné', k4.filter(m => !m.hdr)]].slice(0, 3)) : ''; };
@@ -173,7 +173,7 @@ function facts() {
   if (byEd.length > 1 && b.p > 5) add(ico('gem'), `Les <b>${esc(b.k)}</b> prennent le plus de valeur : ${b.p > 0 ? '+' : ''}${b.p} % en moyenne.`, b.k, b.films);
   const top = [...o].sort((x, y) => (y.value || 0) - (x.value || 0)).slice(0, 10), worth = sum(o, m => m.value);
   if (o.length >= 30) add(ico('crown'), `Tes 10 films les plus cotés représentent <b>${pct(sum(top, m => m.value), worth)} %</b> de la valeur totale.`, 'Les 10 plus cotés', top);
-  const dir = groupBy(o, m => m.directors)[0];
+  const dir = groupBy(onePer(o), m => m.directors)[0];
   if (dir && dir[1].length > 2) { const a = groupBy(dir[1], m => m.people.filter(p => p !== dir[0]))[0]; add(ico('clap'), `<b>${esc(dir[0])}</b> est le plus présent : ${dir[1].length} films${a && a[1].length > 1 ? `, dont ${a[1].length} avec ${esc(a[0])}` : ''}.`, dir[0], dir[1]); }
   if (!P.prev) { const t = trophies(all).find(x => x.cur < x.goal); if (t) out.push([ico('trophy'), `Prochain trophée : <b>${esc(t.nm)}</b>, tu en es à ${t.eur ? eur(t.cur) : t.cur}.`]); }
   return out.slice(0, 5);
@@ -245,7 +245,7 @@ function yearTable() {
 
 /* ---------- 3. Films ---------- */
 function tabFilms() {
-  const { o, narrow } = D, yrs = o.map(m => m.year).filter(Boolean), rated = o.filter(m => m.rating), rt = o.filter(m => m.runtime);
+  const { narrow } = D, o = onePer(D.o), yrs = o.map(m => m.year).filter(Boolean), rated = o.filter(m => m.rating), rt = o.filter(m => m.runtime);
   const what = pick('statsC', [['genre', 'Genres'], ['cat', 'Catégories'], ['saga', 'Sagas']]), who = pick('statsWho', [['dir', 'Réalisateurs'], ['act', 'Acteurs'], ['duo', 'Duos']]), where = pick('statsPub', [['pub', 'Éditeurs'], ['country', 'Pays']]);
   const lists = { genre: m => m.genres, cat: m => m.cats, saga: m => sagasOf(m) };
   const duos = () => groupBy(o, m => m.directors.flatMap(d => m.people.filter(p => p !== d).map(p => d + '|' + p))).filter(e => e[1].length > 1).slice(0, narrow ? 8 : 14)
@@ -254,7 +254,7 @@ function tabFilms() {
   const noPub = o.filter(m => !m.publisher), pubs = groupBy(o, m => S.ui.statsPub === 'pub' ? m.publisher : m.country);
   const dur = [['< 1h30', 0, 90], ['1h30', 90, 110], ['1h50', 110, 130], ['2h10', 130, 150], ['2h30', 150, 170], ['2h50 +', 170, 1e9]];
   const durT = (a, b) => a === 0 ? 'Moins de 1h30' : b > 1e6 ? '2h50 et plus' : `De ${fmtRt(a)} à ${fmtRt(b - 1)}`;
-  const by = (f, v, d = 1) => [...o].filter(f).sort((a, b) => (v(a) - v(b)) * d)[0];
+  const by = (f, v, d = 1) => D.o.filter(f).sort((a, b) => (v(a) - v(b)) * d)[0];
   const rec = [['Le plus ancien', by(m => m.year, m => m.year), m => m.year], ['Le plus récent', by(m => m.year, m => m.year, -1), m => m.year], ['Le plus court', by(m => m.runtime, m => m.runtime), m => fmtRt(m.runtime)], ['Le plus long', by(m => m.runtime, m => m.runtime, -1), m => fmtRt(m.runtime)],
     ['Le mieux noté', by(m => m.rating, m => m.rating, -1), m => '★ ' + m.rating], ['Le moins bien noté', by(m => m.rating, m => m.rating), m => '★ ' + m.rating], ['Le plus cher', by(m => m.price, m => m.price, -1), m => money(m.price, 2)], ['Le plus coté', by(m => m.value, m => m.value, -1), m => eur(m.value)]];
   return `<div class="kpis four">
@@ -294,7 +294,7 @@ function tabTech() {
 
 /* ---------- 5. Vus & notes (seulement si tu t'en sers) ---------- */
 function tabSeen() {
-  const { o } = D, seen = o.filter(isSeen), unseen = o.filter(m => !isSeen(m)), mine = o.filter(myRating), diffs = mine.filter(m => m.rating).map(m => [m, myRating(m) - m.rating]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 5);
+  const o = onePer(D.o), seen = o.filter(isSeen), unseen = o.filter(m => !isSeen(m)), mine = o.filter(myRating), diffs = mine.filter(m => m.rating).map(m => [m, myRating(m) - m.rating]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 5);
   return `<div class="kpis four">${kpi('Vus', pct(seen.length, o.length), '%', `${seen.length} films sur ${o.length}`)}${kpi('Reste à voir', Math.round(sum(unseen, m => m.runtime) / 60), 'h', plural(unseen.length, 'film'))}
     ${kpi('Ma note moyenne', mine.length ? dec1(avg(mine, myRating)) : '–', '/10', plural(mine.length, 'film noté', 'films notés'))}${kpi('Note du public', mine.length ? dec1(avg(mine.filter(m => m.rating), m => m.rating)) : '–', '/10', 'pour les mêmes films')}</div>
   <div class="st-grid">
@@ -328,14 +328,14 @@ function tabWish() {
 
 /* ---------- 7. Trophées ---------- */
 function trophies(o) {
-  const n = f => o.filter(f).length, g = s => n(m => m.genres.some(x => fold(x).includes(s))), worth = sum(o, m => m.value), seen = n(isSeen);
+  const films = onePer(o), n = f => o.filter(f).length, nf = f => films.filter(f).length, g = s => nf(m => m.genres.some(x => fold(x).includes(s))), worth = sum(o, m => m.value), seen = nf(isSeen);
   const bingo = ['directors', 'sagas', 'actors'].reduce((t, k) => t + Object.keys(BINGO[k].ref()).filter(name => bingoState(k, name).done).length, 0);
   return [
-    ['📼', '50 films', 50, o.length], ['📀', '100 films', 100, o.length], ['🏛️', '250 films', 250, o.length], ['✨', '50 films en 4K', 50, n(m => m.fmt === '4K')], ['💎', '100 films en 4K', 100, n(m => m.fmt === '4K')],
-    ['🛡️', '25 steelbooks', 25, n(m => m.steel)], ['⚔️', '100 steelbooks', 100, n(m => m.steel)], ['🚀', '25 films de SF', 25, g('science')], ['🦇', "10 films d'horreur", 10, g('horreur')], ['🎞️', "10 films d'avant 1980", 10, n(m => m.year && m.year < 1980)],
-    ['🇫🇷', '10 films français', 10, n(m => m.country === 'France')], ['🌍', '5 pays différents', 5, uniq(o.map(m => m.country).filter(Boolean)).length], ['🎬', '100 réalisateurs différents', 100, uniq(o.flatMap(m => m.directors)).length],
+    ['📼', '50 films', 50, films.length], ['📀', '100 films', 100, films.length], ['🏛️', '250 films', 250, films.length], ['✨', '50 films en 4K', 50, n(m => m.fmt === '4K')], ['💎', '100 films en 4K', 100, n(m => m.fmt === '4K')],
+    ['🛡️', '25 steelbooks', 25, n(m => m.steel)], ['⚔️', '100 steelbooks', 100, n(m => m.steel)], ['🚀', '25 films de SF', 25, g('science')], ['🦇', "10 films d'horreur", 10, g('horreur')], ['🎞️', "10 films d'avant 1980", 10, nf(m => m.year && m.year < 1980)],
+    ['🇫🇷', '10 films français', 10, nf(m => m.country === 'France')], ['🌍', '5 pays différents', 5, uniq(o.map(m => m.country).filter(Boolean)).length], ['🎬', '100 réalisateurs différents', 100, uniq(o.flatMap(m => m.directors)).length],
     ['🔊', '50 pistes Dolby Atmos', 50, n(m => m.audio === 'Dolby Atmos')], ['🌈', '50 disques Dolby Vision', 50, n(m => m.hdr === 'Dolby Vision')], ['💰', 'Collection à 5 000 €', 5000, Math.round(worth), true], ['🎯', 'Un bingo complété', 1, bingo], ['🏅', '5 bingos complétés', 5, bingo],
-    ...(seen ? [['🍿', '50 films vus', 50, seen], ['👑', 'Tout vu', o.length, seen]] : []),
+    ...(seen ? [['🍿', '50 films vus', 50, seen], ['👑', 'Tout vu', films.length, seen]] : []),
   ].map(([ic, nm, goal, cur, eur]) => ({ ic, nm, goal, cur, eur, k: Math.min(1, cur / goal) })).sort((a, b) => b.k - a.k);
 }
 function tabTrophies() {
