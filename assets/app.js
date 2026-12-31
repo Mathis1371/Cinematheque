@@ -185,6 +185,8 @@ const list = st => S.movies.filter(m => m.status === st);
    Ouvert avec « Lancer le site » sur le Mac, chaque modification est écrite directement dans
    data/movies.json (voir serveur.py). Ailleurs (site en ligne, iPhone), elle est gardée dans le
    navigateur jusqu'à l'export. */
+/* Écriture uniforme des titres : apostrophe droite, « Titre : Sous-titre », « Vol. 2 » */
+const cleanTitle = s => String(s || '').replace(/’/g, "'").replace(/\s*:\s+/g, ' : ').replace(/\bVol\.\s*(?=\d)/g, 'Vol. ').replace(/\s+/g, ' ').trim();
 const rawKey = r => `${r.id || ''}|${tkey(r.title)}${r.copy > 1 ? '|' + r.copy : ''}`;
 const touch = r => { if (r) S.ch[rawKey(r)] = 1; };       // films modifiés depuis la dernière version du fichier
 const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.keys(v).sort().map(k => [k, canon(v[k])]) : v;
@@ -1200,7 +1202,7 @@ function openEditor(m, opt = {}) {
     delete base.technicalSpecs; delete base.editeur; delete base['éditeur'];
     const id = val('id') || r.id || (slug(val('title')) + (val('year') ? '-' + val('year') : ''));
     return cleanRaw({
-      ...base, id, title: val('title'), year: num('year'), price: isW ? undefined : num('price'), marketValue: isW ? undefined : num('marketValue'), ean: val('ean'),
+      ...base, id, title: cleanTitle(val('title')), year: num('year'), price: isW ? undefined : num('price'), marketValue: isW ? undefined : num('marketValue'), ean: val('ean'),
       genres: list('genres'), people: list('people'), directors: list('directors'), runtime: num('runtime'), rating: num('rating'), overview: val('overview'),
       poster: val('poster'), netflixPoster: val('netflixPoster'), altPoster: val('altPoster'), categories: uniq(cats2), technicalSpecs: specs, tags: uniq(tags), country: val('country'), publisher: val('publisher'), added: val('added') || TODAY,
     });

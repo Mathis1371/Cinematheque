@@ -10,6 +10,11 @@ const REFS = window.REFS || { referenceFilmographies: {}, referenceSagas: {}, re
 S.user.bingos ??= [];      // défis perso : [{ id, name, ic, titles: [] }]
 S.user.bingoPins ??= [];   // défis épinglés : ['type|nom']
 S.user.bingoDone ??= {};   // défis complétés : { 'type|nom': 'AAAA-MM-JJ' }
+{ // saga renommée (« Mission : Impossible ») : on garde l'épingle et la date de complétion
+  const a = 'sagas|Mission: Impossible', b = 'sagas|Mission : Impossible', U = S.user;
+  if (U.bingoPins.includes(a)) U.bingoPins = U.bingoPins.map(x => x === a ? b : x);
+  if (a in U.bingoDone) { U.bingoDone[b] ??= U.bingoDone[a]; delete U.bingoDone[a]; }
+}
 S.ui.bingo = { q: '', f: 'all', sort: 'pct', cf: 'all', ...(S.ui.bingo || {}) };
 
 const BINGO = {
@@ -27,11 +32,12 @@ const avCls = type => type === 'sagas' ? ' sq' : type === 'custom' ? ' emo' : ''
 /* ---------- Correspondance des titres ----------
    Plus tolérante qu'avant : chiffres romains (II = 2), ordinaux (3e = 3ème),
    « & » = « et », et une faute de frappe d'écart sur les titres longs. Les chiffres, eux, doivent être
-   identiques : « Retour vers le futur 2 » n'est pas « Retour vers le futur » mal tapé. */
+   identiques, et « partie 2 » vaut « 2ème partie » : « Retour vers le futur 2 » n'est pas « Retour vers le futur » mal tapé. */
 const ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10 };
 function bkey(s) {
   return fold(s).replace(/&/g, ' et ')
-    .replace(/\b(\d+)\s*(?:eme|e|er|re|nd|nde)\b/g, '$1')
+    .replace(/\b(\d+)\s*(?:eme|ere|e|er|re|nd|nde)\b/g, '$1')
+    .replace(/\bpartie (\d+)\b/g, '$1 partie')
     .replace(/\b(viii|vii|vi|iv|ix|iii|ii|i|v|x)\b/g, w => ROMAN[w])
     .replace(/[^a-z0-9]+/g, '');
 }
