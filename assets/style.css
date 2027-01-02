@@ -119,6 +119,15 @@ img{display:block;max-width:100%}
 .pill.blue{color:var(--blue);border-color:rgba(90,169,255,.35)}
 .pill.purple{color:var(--purple);border-color:rgba(179,140,255,.35)}
 .pill.red{color:#ff8a8c;border-color:rgba(229,56,59,.4)}
+.pill.rar{position:relative;cursor:pointer;color:var(--muted)}
+.pill.rar select{position:absolute;inset:-9px 0;width:100%;height:calc(100% + 18px);opacity:0;cursor:pointer;font-size:16px}
+.pill.rar.r-1{border-style:dashed}
+.pill.rar.r0{color:#c9ccd4}
+.pill.rar.r1{color:#7fd6c2;border-color:rgba(127,214,194,.4)}
+.pill.rar.r2{color:#ffb066;border-color:rgba(255,150,60,.45)}
+.pill.rar.r3{color:#ff8fc7;border-color:rgba(255,100,175,.5);background:rgba(255,100,175,.1)}
+.pill.rar:has(:focus-visible){outline:2px solid var(--accent2);outline-offset:2px}
+@media (hover:hover){.pill.rar:hover{background:rgba(255,255,255,.08)}}
 @media (max-width:820px){
   .hero{--hh:max(420px,62vh);margin-bottom:-6px}
   .hero-slide .amb,.hero-kicker .since{display:none}

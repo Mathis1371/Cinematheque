@@ -89,7 +89,7 @@ const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); 
 const S = {
   raw: [], movies: [], byKey: new Map(),
   source: 'none', fileAvailable: false, unexported: false, savedAt: null,
-  canSave: false, etag: '', base: '', ch: {}, clash: null,
+  canSave: false, etag: '', base: '', ch: {}, chx: {}, clash: null,
   user: readJSON(LS.user, { seen: {}, ratings: {}, migrated: false }),
   ui: readJSON(LS.ui, {}),
   heroTimer: null,
@@ -106,6 +106,15 @@ const onePer = arr => { const g = new Map(); arr.forEach(m => { const x = g.get(
 const editionsOf = m => S.movies.filter(x => x.fk === m.fk);
 const edName = m => [m.fmt, m.ed].filter(Boolean).join(' ') || 'Édition non précisée';
 const nEditions = arr => { const n = onePer(arr).length; return n === arr.length ? '' : ` · ${arr.length} éditions`; };
+
+/* Rareté d'une édition (champ « rarity » de movies.json), choisie à la main */
+const RARITY = ['Courant', 'Peu courant', 'Rare', 'Très rare'];
+const rarPick = m => `<label class="pill rar r${RARITY.indexOf(m.rarity)}"><span>◆ ${m.rarity || 'Rareté'}</span><select id="mRar" aria-label="Rareté de cette édition"><option value="">Non précisée</option>${RARITY.map(x => `<option${x === m.rarity ? ' selected' : ''}>${x}</option>`).join('')}</select></label>`;
+function setRarity(m, v) {
+  const o = { ...m.raw, rarity: v }; if (!v) delete o.rarity;
+  derive(o, m.raw); touch(o); S.raw[m.i] = o;
+  build(); persist(); return S.movies[m.i];
+}
 
 /* ---------- Normalisation ---------- */
 function normHdr(s) { s = fold(s); if (!s) return ''; if (s.includes('vision')) return 'Dolby Vision'; if (s.includes('hdr')) return 'HDR10'; return s; }
@@ -149,6 +158,7 @@ function build() {
       cats: cats.filter(c => fold(c) !== 'wishlist'), tags, tl,
       country: r.country || '', added, ean: r.ean ? String(r.ean) : '', specs,
       publisher: String(r.publisher || r.editeur || r['éditeur'] || '').trim(),
+      rarity: RARITY.includes(r.rarity) ? r.rarity : '',
       wish, soon, owned: !wish && !soon, status: wish ? 'wish' : soon ? 'soon' : 'owned',
       fmt, steel: tl.some(t => t.includes('steel')), amaray: tl.includes('amaray'), imax: tl.includes('imax'),
       hdr: normHdr(specs.hdr), audio: normAudio(specs.audio), res,
@@ -210,7 +220,7 @@ async function load() {
   S.fileAvailable = !!file;
   if (!file) {
     S.raw = local?.movies || []; S.source = local?.movies ? 'local' : 'none'; S.unexported = !!local?.unexported; S.savedAt = local?.savedAt;
-    S.base = local?.base || ''; S.ch = local?.ch || {};
+    S.base = local?.base || ''; S.ch = local?.ch || {}; S.chx = local?.chx || {};
     build(); return;
   }
   S.raw = file.movies; S.source = 'file'; S.base = hash(file.text);
@@ -218,8 +228,12 @@ async function load() {
     const same = norm(local.movies) === norm(file.movies);
     if (same) localStorage.removeItem(LS.col);              // le fichier contient déjà tout
     else if (local.base) {                                  // modifications en attente : on les rejoue sur le fichier actuel
-      S.raw = local.base === S.base ? local.movies : replay(file.movies, local.movies, local.ch || {});
-      S.ch = local.ch || {}; S.source = 'local'; S.unexported = true;
+      // avant la v35, les films déjà exportés n'étaient pas distingués des autres
+      const old = !local.chx && !local.unexported;
+      S.ch = old ? {} : local.ch || {}; S.chx = old ? local.ch || {} : local.chx || {};
+      S.raw = local.base === S.base ? local.movies : rebase(file.movies, local.movies);
+      if (norm(S.raw) === norm(file.movies)) { S.raw = file.movies; S.ch = {}; S.chx = {}; localStorage.removeItem(LS.col); build(); return; } // tout est déjà dans le fichier
+      S.source = 'local'; S.unexported = true;
       if (local.base === S.base) adopt(file.movies);        // garde la mise en forme d'origine des films inchangés
       if (local.base !== S.base) setTimeout(() => toast('movies.json a changé : tes modifications du site ont été conservées'), 900);
       if (S.canSave || local.base !== S.base) setTimeout(() => persist(), 0);
@@ -229,6 +243,14 @@ async function load() {
     }
   }
   build();
+}
+/* Repart du fichier actuel. Un film déjà exporté (S.chx) a pu être corrigé depuis dans le fichier : c'est alors le fichier
+   qui compte ; on ne garde que les ajouts et suppressions qui n'y sont pas encore. Le reste (S.ch) est rejoué tel quel. */
+function rebase(file, mine) {
+  const sig = r => r.id ? `${r.id}|${r.copy || 1}` : rawKey(r), F = new Set(file.map(sig)), M = new Map(mine.map(r => [rawKey(r), r]));
+  const left = Object.keys(S.chx).filter(k => { const r = M.get(k); return !r || !F.has(sig(r)); });
+  const ids = new Set(mine.map(sig)), gone = new Set(file.filter(r => ids.has(sig(r))).map(rawKey)); // titre corrigé : ce n'est pas une suppression
+  return replay(file, mine, { ...Object.fromEntries(left.filter(k => M.has(k) || !gone.has(k)).map(k => [k, 1])), ...S.ch });
 }
 /* Rejoue sur « base » les films modifiés dans « mine » */
 function replay(base, mine, ch) {
@@ -247,7 +269,7 @@ function diffMovies(a, b) {
 let saving = Promise.resolve();
 function persist(unexported = true) {
   S.unexported = unexported; S.savedAt = new Date().toISOString(); S.source = 'local'; S.clash = null;
-  writeJSON(LS.col, { savedAt: S.savedAt, unexported, base: S.base, ch: S.ch, movies: S.raw }); // filet de sécurité
+  writeJSON(LS.col, { savedAt: S.savedAt, unexported, base: S.base, ch: S.ch, chx: S.chx, movies: S.raw }); // filet de sécurité
   if (S.canSave) saving = saving.then(saveFile);
   else renderNotice();
   return saving;
@@ -261,10 +283,10 @@ async function saveFile(retry = true) {
     res = await fetch('data/movies.json', { method: 'PUT', body: text, headers: { 'Content-Type': 'application/json', 'If-Match': S.etag, 'X-Cinematheque': '1' } });
   } catch (e) { S.canSave = false; renderNotice(); toast('Le serveur du Mac ne répond plus : modifications gardées dans ce navigateur'); return; }
   if (res.status === 412 && retry) {
-    try { const f = await readFile(); S.raw = replay(f.movies, S.raw, S.ch); S.base = hash(f.text); build(); refreshBehind(); return saveFile(false); } catch (e) { /* fichier illisible : on garde la copie du navigateur */ }
+    try { const f = await readFile(); S.raw = rebase(f.movies, S.raw); S.base = hash(f.text); build(); refreshBehind(); return saveFile(false); } catch (e) { /* fichier illisible : on garde la copie du navigateur */ }
   }
   if (!res.ok) { renderNotice(); toast(`movies.json n'a pas pu être enregistré (${(await res.text().catch(() => '')) || res.status})`); return; }
-  S.etag = res.headers.get('ETag') || ''; S.base = hash(text); S.ch = {}; S.unexported = false; S.source = 'file';
+  S.etag = res.headers.get('ETag') || ''; S.base = hash(text); S.ch = {}; S.chx = {}; S.unexported = false; S.source = 'file';
   adoptText(text);
   localStorage.removeItem(LS.col);
   renderNotice(); savedPing();
@@ -293,10 +315,10 @@ async function exportCollection() {
   // page restée ouverte pendant une mise à jour du fichier : on repart de la version actuelle, comme saveFile()
   if (S.fileAvailable && !S.canSave && !S.clash) try {
     const f = await readFile(), h = hash(f.text);
-    if (h !== S.base) { S.raw = replay(f.movies, S.raw, S.ch); S.base = h; build(); refreshBehind(); }
+    if (h !== S.base) { S.raw = rebase(f.movies, S.raw); S.base = h; build(); refreshBehind(); }
   } catch (e) { /* hors ligne : on exporte ce qu'on a */ }
   download('movies.json', serialize(S.raw));
-  if (S.source === 'local') persist(false);
+  if (S.source === 'local') { S.chx = { ...S.chx, ...S.ch }; S.ch = {}; persist(false); }
   toast('movies.json téléchargé — remplace celui du dossier data/');
 }
 
@@ -732,6 +754,7 @@ function countdown(d) { const n = daysUntil(d); return n <= 0 ? "aujourd'hui" : 
 const FACETS = {
   fmt: { t: 'Format', get: m => [m.fmt], lab: v => v === '4K' ? '4K UHD' : v },
   ed: { t: 'Édition', get: m => [m.ed] },
+  rar: { t: 'Rareté', get: m => [m.rarity || 'Non précisée'], order: [...RARITY, 'Non précisée'] },
   seen: { t: 'Visionnage', own: true, get: m => [isSeen(m) ? 'yes' : 'no'], lab: v => v === 'yes' ? 'Vus' : 'Pas encore vus' },
   dur: { t: 'Durée', get: m => [!m.runtime ? '' : m.runtime < 105 ? 's' : m.runtime <= 140 ? 'm' : 'x'], lab: v => ({ s: '< 1h45', m: '1h45 – 2h20', x: '> 2h20' })[v], order: ['s', 'm', 'x'] },
   decade: { t: 'Décennie', get: m => [m.decade], lab: v => `${v.slice(2)}s`, chip: v => `Années ${v}`, num: true },
@@ -746,7 +769,7 @@ const fVals = (k, m) => FACETS[k].get(m).filter(Boolean).map(String);
 const fHit = (k, m, sel) => { if (!sel.length) return true; const v = fVals(k, m); return FACETS[k].all ? sel.every(x => v.includes(x)) : sel.some(x => v.includes(x)); };
 const DEF_F = { q: '', ...Object.fromEntries(FKEYS.map(k => [k, []])), min: 0, sort: 'title', dir: 'asc', view: 'grid', group: '', open: false };
 const SORTS = { title: 'Titre', added: "Date d'ajout", year: 'Année', rating: 'Note', mine: 'Ma note', runtime: 'Durée', price: "Prix d'achat", value: 'Valeur estimée', gain: 'Plus-value' };
-const GROUPS = { '': 'Sans regroupement', director: 'Par réalisateur', genre: 'Par genre', decade: 'Par décennie', year: 'Par année', country: 'Par pays', fmt: 'Par format', ed: 'Par édition', pub: 'Par éditeur', saga: 'Par saga' };
+const GROUPS = { '': 'Sans regroupement', director: 'Par réalisateur', genre: 'Par genre', decade: 'Par décennie', year: 'Par année', country: 'Par pays', fmt: 'Par format', ed: 'Par édition', pub: 'Par éditeur', rar: 'Par rareté', saga: 'Par saga' };
 function fOf(scope) {
   const f = S.ui.filters[scope] = { ...DEF_F, ...(S.ui.filters[scope] || {}) };
   FKEYS.forEach(k => { if (!Array.isArray(f[k])) f[k] = f[k] ? [String(f[k])] : []; }); // réglages d'avant les choix multiples
@@ -856,11 +879,12 @@ function renderCatalog(scope) {
 
 function groupHTML(res, f, scope) {
   const g = {};
-  const keyOf = { director: m => m.directors.length ? m.directors : ['Inconnu'], genre: m => m.genres.length ? m.genres : ['Non classé'], decade: m => [m.decade ? `Années ${m.decade}` : 'Inconnue'], year: m => [String(m.year || 'Inconnue')], country: m => [m.country || 'Inconnu'], fmt: m => [m.fmt || 'Autre'], ed: m => [m.ed || 'Standard'], pub: m => [m.publisher || 'Non précisé'], saga: m => sagasOf(m).length ? sagasOf(m) : ['Hors saga'] }[f.group];
+  const keyOf = { director: m => m.directors.length ? m.directors : ['Inconnu'], genre: m => m.genres.length ? m.genres : ['Non classé'], decade: m => [m.decade ? `Années ${m.decade}` : 'Inconnue'], year: m => [String(m.year || 'Inconnue')], country: m => [m.country || 'Inconnu'], fmt: m => [m.fmt || 'Autre'], ed: m => [m.ed || 'Standard'], pub: m => [m.publisher || 'Non précisé'], rar: m => [m.rarity || 'Non précisée'], saga: m => sagasOf(m).length ? sagasOf(m) : ['Hors saga'] }[f.group];
   res.forEach(m => keyOf(m).forEach(k => (g[k] ||= []).push(m)));
   let keys = Object.keys(g);
   if (['decade', 'year'].includes(f.group)) keys.sort((a, b) => b.localeCompare(a));
   else if (['director', 'genre', 'country', 'pub', 'saga'].includes(f.group)) keys.sort((a, b) => (a === 'Hors saga') - (b === 'Hors saga') || g[b].length - g[a].length || a.localeCompare(b, 'fr'));
+  else if (f.group === 'rar') keys = [...RARITY].reverse().concat('Non précisée').filter(k => g[k]);
   else keys.sort();
   if (f.group === 'saga') keys.forEach(k => k !== 'Hors saga' && g[k].sort((a, b) => (a.year || 0) - (b.year || 0)));
   return keys.map(k => `<div class="group"><h2 class="group-title">${f.group === 'director' && k !== 'Inconnu' ? `<a href="#/personne/${encodeURIComponent(k)}">${esc(k)}</a>` : f.group === 'saga' && k !== 'Hors saga' ? `<a href="${bhref('sagas', k)}">${esc(k)}</a>` : esc(k)} <small>${g[k].length}</small></h2>
@@ -1020,7 +1044,7 @@ function fillFilm(ov, m) {
   const sim = similar(m);
   const g = m.value != null && m.price != null ? m.value - m.price : null;
   const statusPill = m.wish ? `<span class="pill purple">${ico('gift')} Wishlist</span>` : m.soon ? `<span class="pill blue">${ico('cal')} Arrive le ${fmtDate(m.added)}</span>` : `<span class="pill green">${ico('check')} Dans ma collection</span>`;
-  const specs = [['Format', m.fmt === '4K' ? '4K Ultra HD' : m.fmt], ['Édition', m.ed], ['Éditeur', m.publisher ? `<span class="plink" data-pub="${esc(m.publisher)}">${esc(m.publisher)}</span>` : ''], ['Master', m.res], ['HDR', m.specs.hdr], ['Audio VO', m.specs.audio], ['Débit', m.specs.bitrate], ['Disque', m.specs.diskType], ['Image', m.specs.aspectRatio], ['EAN', m.ean],
+  const specs = [['Format', m.fmt === '4K' ? '4K Ultra HD' : m.fmt], ['Édition', m.ed], ['Rareté', m.rarity], ['Éditeur', m.publisher ? `<span class="plink" data-pub="${esc(m.publisher)}">${esc(m.publisher)}</span>` : ''], ['Master', m.res], ['HDR', m.specs.hdr], ['Audio VO', m.specs.audio], ['Débit', m.specs.bitrate], ['Disque', m.specs.diskType], ['Image', m.specs.aspectRatio], ['EAN', m.ean],
   [m.soon ? 'Arrivée' : 'Ajouté le', fmtDate(m.added)], ["Prix d'achat", m.price != null ? (m.price === 0 ? 'Offert' : money(m.price, 2)) : ''], ['Valeur estimée', m.value != null ? money(m.value, 2) : ''],
   ['Plus-value', g != null && m.price ? `<span class="${g >= 0 ? 'up' : 'down'}">${g >= 0 ? '+' : ''}${money(g, 2)}</span>` : '']].filter(x => x[1]);
   const mine = myRating(m);
@@ -1033,7 +1057,7 @@ function fillFilm(ov, m) {
       <div class="m-info">
         <h2 class="m-title">${esc(m.title)}</h2>
         <div class="m-meta">${[m.year, fmtRt(m.runtime), m.rating && `★ ${m.rating}`, esc(m.country)].map((x, i) => x ? `<span${i === 2 ? ' class="rating"' : ''}>${x}</span>` : '').join('')}</div>
-        <div class="m-pills">${statusPill}${m.fmt ? `<span class="pill ${m.fmt === '4K' ? 'k4' : 'br'}">${m.fmt === '4K' ? '4K UHD' : 'Blu-ray'}</span>` : ''}${m.steel ? '<span class="pill steel">Steelbook</span>' : ''}${m.imax ? '<span class="pill">IMAX</span>' : ''}${m.publisher ? `<span class="pill" role="button" tabindex="0" data-pub="${esc(m.publisher)}" title="Voir tous les films de cet éditeur" style="cursor:pointer">${esc(m.publisher)}</span>` : ''}</div>
+        <div class="m-pills">${statusPill}${m.fmt ? `<span class="pill ${m.fmt === '4K' ? 'k4' : 'br'}">${m.fmt === '4K' ? '4K UHD' : 'Blu-ray'}</span>` : ''}${m.steel ? '<span class="pill steel">Steelbook</span>' : ''}${m.imax ? '<span class="pill">IMAX</span>' : ''}${m.publisher ? `<span class="pill" role="button" tabindex="0" data-pub="${esc(m.publisher)}" title="Voir tous les films de cet éditeur" style="cursor:pointer">${esc(m.publisher)}</span>` : ''}${rarPick(m)}</div>
         ${m.wish && typeof wishSheetHTML === 'function' ? wishSheetHTML(m) : ''}
         <div class="m-actions">
           ${m.wish ? '' : `<button class="btn sm${isSeen(m) ? ' on' : ''}" id="mSeen">${ICON.eye} ${isSeen(m) ? 'Vu' : 'Marquer comme vu'}</button>`}
@@ -1090,6 +1114,7 @@ function fillFilm(ov, m) {
     // Petit écran : la rangée prend toute la largeur, sous l'affiche
     if (matchMedia('(max-width:700px)').matches) q('.m-info').after(stars);
   }
+  q('#mRar').onchange = e => { const x = setRarity(m, e.target.value); fillFilm(ov, x); refreshBehind(); toast(x.rarity ? `Rareté : ${x.rarity}` : 'Rareté retirée'); q('#mRar').focus({ preventScroll: true }); };
   q('#mEdit').onclick = () => openEditor(m);
   if (matchMedia('(max-width:700px)').matches) (stars || q('.m-info')).after(q('#mEds'));
   q('#mAddEd').onclick = () => openEditor(null, { edition: m, wish: false, prefill: editionBase(m) });
@@ -1115,7 +1140,7 @@ function refreshBehind() { updateCounts(); const y = window.scrollY; route(); wi
    ========================================================== */
 /* Ce qui appartient au film, sans ce qui est propre à une édition (prix, code-barres, photo du boîtier, technique…) */
 function editionBase(m) {
-  const { copy, price, marketValue, ean, publisher, editeur, 'éditeur': ed2, altPoster, technicalSpecs, tags, added, ...film } = m.raw;
+  const { copy, price, marketValue, ean, publisher, editeur, 'éditeur': ed2, altPoster, technicalSpecs, tags, added, rarity, ...film } = m.raw;
   return film;
 }
 /* Le même film est-il déjà enregistré ? Même identifiant, ou même titre et même année à un an près */
@@ -1149,8 +1174,9 @@ function openEditor(m, opt = {}) {
       <div class="c2"><label>Autres tags</label><input class="input" name="otags" placeholder="IMAX, Collector…" value="${v([...(tl.includes('imax') ? ['IMAX'] : []), ...otherTags].join(', '))}"></div>
       <div class="c2"><label>Prix d'achat (€)</label><input class="input" name="price" type="number" step="0.01" value="${v(r.price)}" ${opt.bought ? 'autofocus' : ''}></div>
       <div class="c2"><label>Valeur estimée (€)</label><input class="input" name="marketValue" type="number" step="0.01" value="${v(r.marketValue)}"></div>
-      <div class="c3"><label>EAN (code-barres)</label><input class="input" name="ean" value="${v(r.ean)}"></div>
-      <div class="c3"><label>Identifiant IMDb</label><input class="input" name="id" placeholder="tt1234567" value="${v(r.id)}"></div>
+      <div class="c2"><label>Rareté de l'édition</label><select class="select" name="rarity"><option value="">Non précisée</option>${RARITY.map(x => `<option${x === r.rarity ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
+      <div class="c2"><label>EAN (code-barres)</label><input class="input" name="ean" value="${v(r.ean)}"></div>
+      <div class="c2"><label>Identifiant IMDb</label><input class="input" name="id" placeholder="tt1234567" value="${v(r.id)}"></div>
       <div class="c6"><label>Synopsis</label><textarea class="input" name="overview" rows="3">${v(r.overview)}</textarea></div>
       <div class="c3"><label>Réalisateur(s) — séparés par des virgules</label><input class="input" name="directors" value="${v((r.directors || []).join(', '))}"></div>
       <div class="c3"><label>Genres</label><input class="input" name="genres" value="${v((r.genres || []).join(', '))}"></div>
@@ -1209,7 +1235,7 @@ function openEditor(m, opt = {}) {
     return cleanRaw({
       ...base, id, title: cleanTitle(val('title')), year: num('year'), price: isW ? undefined : num('price'), marketValue: isW ? undefined : num('marketValue'), ean: val('ean'),
       genres: list('genres'), people: list('people'), directors: list('directors'), runtime: num('runtime'), rating: num('rating'), overview: val('overview'),
-      poster: val('poster'), netflixPoster: val('netflixPoster'), altPoster: val('altPoster'), categories: uniq(cats2), technicalSpecs: specs, tags: uniq(tags), country: val('country'), publisher: val('publisher'), added: val('added') || TODAY,
+      poster: val('poster'), netflixPoster: val('netflixPoster'), altPoster: val('altPoster'), categories: uniq(cats2), technicalSpecs: specs, tags: uniq(tags), country: val('country'), publisher: val('publisher'), rarity: val('rarity'), added: val('added') || TODAY,
     });
   };
   $('#edCopy', ov).onclick = () => { const o = collect(); if (!o) return; navigator.clipboard?.writeText(JSON.stringify(o, null, 2) + ',').then(() => toast('JSON copié'), () => toast('Copie impossible')); };
