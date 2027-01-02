@@ -11,7 +11,7 @@ const referenceFilmographies = {
        "Paul Thomas Anderson": ["Double Mise", "Boogie Nights", "Magnolia", "Punch-Drunk Love", "There Will Be Blood", "The Master", "Inherent Vice", "Phantom Thread", "Licorice Pizza", "Une bataille après l'autre"],
        "Ridley Scott": ["Alien", "Blade Runner", "Legend", "Black Rain", "Thelma & Louise", "Gladiator", "Hannibal", "La Chute du faucon noir", "Les Associés", "Kingdom of Heaven", "Une grande année", "American Gangster", "Mensonges d'état", "Robin des Bois", "Prometheus", "Cartel", "Exodus : Gods and Kings", "Seul sur Mars", "Alien : Covenant", "Tout l'argent du monde", "Le Dernier Duel", "House of Gucci", "Napoléon", "Gladiator II", "The Dog Stars"],
        "Damien Chazelle": ["Whiplash", "La La Land", "First Man", "Babylon"],
-       "Tim Burton": ["Pee-wee Big Adventure", "Beetlejuice", "Batman", "Edward aux mains d'argent", "Batman : Le Défi", "Ed Wood", "Mars Attacks!", "Sleepy Hollow", "La Planète des singes", "Big Fish", "Charlie et la Chocolaterie", "Les Noces funèbres", "Sweeney Todd", "Alice au pays des merveilles", "Dark Shadows", "Frankenweenie", "Big Eyes", "Miss Peregrine et les Enfants particuliers", "Dumbo", "Beetlejuice Beetlejuice"],
+       "Tim Burton": ["Pee-wee Big Adventure", "Beetlejuice", "Batman", "Edward aux mains d'argent", "Batman : Le Défi", "Ed Wood", "Mars Attacks!", "Sleepy Hollow", "La Planète des singes (2001)", "Big Fish", "Charlie et la Chocolaterie", "Les Noces funèbres", "Sweeney Todd", "Alice au pays des merveilles", "Dark Shadows", "Frankenweenie", "Big Eyes", "Miss Peregrine et les Enfants particuliers", "Dumbo", "Beetlejuice Beetlejuice"],
        "Robert Zemeckis": ["À la poursuite du diamant vert", "Retour vers le futur", "Qui veut la peau de Roger Rabbit", "Retour vers le futur II", "Retour vers le futur III", "La Mort vous va si bien", "Forrest Gump", "Contact", "Apparences", "Seul au monde", "Le Pôle Express", "La Légende de Beowulf", "Le Drôle de Noël de Scrooge", "Flight", "The Walk", "Alliés", "Bienvenue à Marwen", "Sacrées sorcières", "Pinocchio", "Here"],
        "Sam Mendes": ["American Beauty", "Les Sentiers de la perdition", "Jarhead : La Fin de l'innocence", "Les Noces rebelles", "Away We Go", "Skyfall", "Spectre", "1917", "Empire of Light"],
        "Frank Darabont": ["Les Évadés", "La Ligne verte", "The Majestic", "The Mist"],
@@ -62,7 +62,8 @@ const referenceFilmographies = {
        "Christopher McQuarrie": ["Way of the Gun", "Jack Reacher", "Mission : Impossible - Rogue Nation", "Mission : Impossible - Fallout", "Mission : Impossible - Dead Reckoning", "Mission : Impossible - The Final Reckoning"],
        "Zack Snyder": ["L'Armée des morts", "300", "Watchmen : Les Gardiens", "Le Royaume de Ga'Hoole : La Légende des gardiens", "Sucker Punch", "Man of Steel", "Batman v Superman : L'Aube de la justice", "Justice League", "Zack Snyder's Justice League", "Army of the Dead", "Rebel Moon - Partie 1 : Enfant du feu", "Rebel Moon - Partie 2 : L'Entailleuse"],
        "J.J. Abrams": ["Mission : Impossible 3", "Star Trek", "Super 8", "Star Trek Into Darkness", "Star Wars, épisode VII : Le Réveil de la Force", "Star Wars, épisode IX : L'Ascension de Skywalker"],
-       "Mel Gibson": ["L'Homme sans visage", "Braveheart", "La Passion du Christ", "Apocalypto", "Tu ne tueras point", "Vol à haut risque"]
+       "Mel Gibson": ["L'Homme sans visage", "Braveheart", "La Passion du Christ", "Apocalypto", "Tu ne tueras point", "Vol à haut risque"],
+       "Brian De Palma": ["Sœurs de sang", "Phantom of the Paradise", "Obsession", "Carrie au bal du diable", "Furie", "Pulsions", "Blow Out", "Scarface", "Body Double", "Les Incorruptibles", "Outrages", "Le Bûcher des vanités", "L'Esprit de Caïn", "L'Impasse", "Mission : Impossible", "Snake Eyes", "Mission to Mars", "Femme fatale", "Le Dahlia noir", "Redacted", "Passion", "Domino : La Guerre silencieuse"]
    };
 
 const directorPhotos = {
@@ -122,7 +123,8 @@ const directorPhotos = {
        "Christopher McQuarrie": "https://media.themoviedb.org/t/p/w440_and_h660_face/7FcybX1uFpMKHSI0p15LGPG3O3x.jpg",
        "Zack Snyder": "https://media.themoviedb.org/t/p/w440_and_h660_face/iD0GDqkvJXDXiNEZej198hjt3Tt.jpg",
        "J.J. Abrams": "https://media.themoviedb.org/t/p/w440_and_h660_face/uiEVOx3QclxnN76t8PU6v5IcUUP.jpg",
-       "Mel Gibson": "https://media.themoviedb.org/t/p/w440_and_h660_face/jnqHMaOslt8cef2atSmOpGRvNla.jpg"
+       "Mel Gibson": "https://media.themoviedb.org/t/p/w440_and_h660_face/jnqHMaOslt8cef2atSmOpGRvNla.jpg",
+       "Brian De Palma": "https://media.themoviedb.org/t/p/w440_and_h660_face/4xleWFdhtVC7faer6Ru2eyEgfTv.jpg"
    };
 
 const referenceSagas = {
@@ -153,7 +155,11 @@ const referenceSagas = {
        "Le Parrain": ["Le Parrain", "Le Parrain, 2ème partie", "Le Parrain, 3ème partie"],
        "Trilogie du dollar": ["Pour une poignée de dollars", "…Et pour quelques dollars de plus", "Le Bon, la Brute et le Truand"],
        "Rocky et Creed": ["Rocky", "Rocky II : La Revanche", "Rocky III : L'Œil du tigre", "Rocky IV", "Rocky V", "Rocky Balboa", "Creed : L'Héritage de Rocky Balboa", "Creed II", "Creed III"],
-       "Indiana Jones": ["Les Aventuriers de l'arche perdue", "Indiana Jones et le Temple maudit", "Indiana Jones et la Dernière Croisade", "Indiana Jones et le Royaume du crâne de cristal", "Indiana Jones et le Cadran de la destinée"]
+       "Indiana Jones": ["Les Aventuriers de l'arche perdue", "Indiana Jones et le Temple maudit", "Indiana Jones et la Dernière Croisade", "Indiana Jones et le Royaume du crâne de cristal", "Indiana Jones et le Cadran de la destinée"],
+       "La Planète des singes": ["La Planète des singes", "Le Secret de la planète des singes", "Les Évadés de la planète des singes", "La Conquête de la planète des singes", "La Bataille de la planète des singes", "La Planète des singes (2001)", "La Planète des singes : Les Origines", "La Planète des singes : L'Affrontement", "La Planète des singes : Suprématie", "La Planète des singes : Le Nouveau Royaume"],
+       "X-Men et Wolverine": ["X-Men", "X-Men 2", "X-Men : L'Affrontement final", "X-Men Origins : Wolverine", "X-Men : Le Commencement", "Wolverine : Le Combat de l'immortel", "X-Men : Days of Future Past", "X-Men : Apocalypse", "Logan", "X-Men : Dark Phoenix", "Deadpool et Wolverine"],
+       "Pirates des Caraïbes": ["Pirates des Caraïbes : La Malédiction du Black Pearl", "Pirates des Caraïbes : Le Secret du coffre maudit", "Pirates des Caraïbes : Jusqu'au bout du monde", "Pirates des Caraïbes : La Fontaine de jouvence", "Pirates des Caraïbes : La Vengeance de Salazar"],
+       "Hunger Games": ["Hunger Games", "Hunger Games : L'Embrasement", "Hunger Games : La Révolte, 1ère partie", "Hunger Games : La Révolte, 2ème partie", "Hunger Games : La Ballade du serpent et de l'oiseau chanteur", "Hunger Games : Lever de soleil sur la moisson"]
    };
 
 const sagaPhotos = {
