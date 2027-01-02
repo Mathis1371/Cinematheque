@@ -7031,6 +7031,25 @@
       "publisher": "Warner Bros",
       "country": "États-Unis",
       "added": "2027-04-22"
+    },
+    {
+      "id": "tt1201607",
+      "title": "Harry Potter et les Reliques de la Mort - 2ème partie",
+      "year": 2011,
+      "genres": ["Fantastique", "Aventure"],
+      "people": ["Daniel Radcliffe", "Rupert Grint", "Emma Watson", "Ralph Fiennes", "Michael Gambon", "Alan Rickman", "Maggie Smith", "Helena Bonham Carter", "Tom Felton", "Jason Isaacs", "Helen McCrory", "Matthew Lewis", "Gary Oldman"],
+      "directors": ["David Yates"],
+      "runtime": 130,
+      "rating": 8.1,
+      "overview": "Harry, Ron et Hermione recherchent les Horcruxes restants de Voldemort pour pouvoir détruire le Seigneur des Ténèbres alors que la bataille finale fait rage à Poudlard.",
+      "poster": "https://image.tmdb.org/t/p/original/alQOPmKEPHkH4BLMEla1vTNYrUr.jpg",
+      "netflixPoster": "https://image.tmdb.org/t/p/original/5IRnK96O5VAGos49xuk42ziyArk.jpg",
+      "altPoster": "https://cdn.chocobonplan.com/medias/122145/KsA4mlJVine7GyR.jpg",
+      "categories": ["wishlist"],
+      "tags": ["4K", "steelbook"],
+      "publisher": "Warner Bros",
+      "country": "Royaume-Uni",
+      "added": "2026-12-31"
     }
   ]
 }
