@@ -7050,6 +7050,25 @@
       "publisher": "Warner Bros",
       "country": "Royaume-Uni",
       "added": "2026-12-31"
+    },
+    {
+      "id": "tt35514120",
+      "title": "Werwulf : La Bête maudite",
+      "year": 2026,
+      "price": 34.99,
+      "genres": ["Horreur"],
+      "people": ["Aaron Taylor-Johnson", "Lily-Rose Depp", "Willem Dafoe", "Ralph Ineson", "Bodhi Rae Breathnach"],
+      "directors": ["Robert Eggers"],
+      "runtime": 120,
+      "rating": 7.5,
+      "overview": "Dans la Grande-Bretagne médiévale, une créature mystérieuse rôde dans la campagne brumeuse, transformant le folklore local en réalité terrifiante alors que les villageois affrontent une menace surnaturelle ancestrale.",
+      "poster": "https://image.tmdb.org/t/p/original/imnkSt4PSQpxIuyiRpJCiLk3SZz.jpg",
+      "netflixPoster": "https://image.tmdb.org/t/p/original/rzi3kkrkZZrLEo3JS0Y54cSzRMe.jpg",
+      "altPoster": "https://cdn.hmv.com/r/w-640/hmv/files/e0/e0d4721c-93d5-49fe-a662-7706fad99b48.png",
+      "tags": ["4K", "steelbook"],
+      "publisher": "Universal",
+      "country": "Royaume-Uni",
+      "added": "2027-05-05"
     }
   ]
 }

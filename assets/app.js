@@ -289,7 +289,12 @@ function download(name, data, type = 'application/json') {
   a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
-function exportCollection() {
+async function exportCollection() {
+  // page restée ouverte pendant une mise à jour du fichier : on repart de la version actuelle, comme saveFile()
+  if (S.fileAvailable && !S.canSave && !S.clash) try {
+    const f = await readFile(), h = hash(f.text);
+    if (h !== S.base) { S.raw = replay(f.movies, S.raw, S.ch); S.base = h; build(); refreshBehind(); }
+  } catch (e) { /* hors ligne : on exporte ce qu'on a */ }
   download('movies.json', serialize(S.raw));
   if (S.source === 'local') persist(false);
   toast('movies.json téléchargé — remplace celui du dossier data/');
